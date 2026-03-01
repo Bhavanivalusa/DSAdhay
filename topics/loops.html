@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Loops — DSAdhyay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body { background: #f4f2ed; color: #2c2824; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.7; }
+    a { color: inherit; text-decoration: none; }
+    ul, ol { list-style: none; }
+
+    :root {
+      --white:      #ffffff;
+      --off-white:  #f9f8f5;
+      --bg:         #f4f2ed;
+      --rule:       #dedad3;
+      --muted:      #8a8077;
+      --body:       #2c2824;
+      --heading:    #1a1512;
+      --accent:     #1a56db;
+      --accent-bg:  #eef3fd;
+      --success:    #1a7f4b;
+      --success-bg: #eaf5ef;
+      --warn:       #b45309;
+      --warn-bg:    #fef3cd;
+      --danger:     #c0392b;
+      --danger-bg:  #fdf0ef;
+      --tag-bg:     #ede9e2;
+      --nav-h:      60px;
+      --serif:  'Source Serif 4', Georgia, serif;
+      --sans:   'IBM Plex Sans', system-ui, sans-serif;
+      --mono:   'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    /* NAV */
+    .nav {
+      position: sticky; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+    }
+    .nav-logo {
+      font-family: var(--serif); font-weight: 700; font-size: 1.15rem;
+      color: var(--heading); letter-spacing: -0.01em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-back {
+      font-size: 0.875rem; font-weight: 500; color: var(--muted);
+      display: flex; align-items: center; gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    .nav-back:hover { color: var(--accent); }
+
+    /* LAYOUT */
+    .page-wrap {
+      max-width: 1520px; margin: 0 auto;
+      display: grid; grid-template-columns: 220px 1fr 240px;
+      gap: 0; padding: 2.5rem 0 5rem;
+    }
+    @media (max-width: 1024px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .right-panel { display: none; }
+    }
+
+    /* SIDEBAR */
+    .sidebar { position: sticky; top: calc(var(--nav-h) + 1.5rem); height: fit-content; padding: 0 1rem 0 1.5rem; }
+
+    .sidebar-section { margin-bottom: 1.25rem; }
+    .sidebar-label {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .sidebar-progress-wrap {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 8px; padding: 0.85rem 1rem;
+    }
+    .sidebar-progress-bar {
+      height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; margin-bottom: 0.4rem;
+    }
+    .sidebar-progress-fill {
+      height: 100%; background: var(--accent); border-radius: 2px;
+    }
+    .sidebar-progress-text {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+      display: flex; justify-content: space-between;
+    }
+
+    .sidebar-nav { background: var(--white); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+    .sidebar-nav a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.55rem 1rem; font-size: 0.8125rem; color: var(--muted);
+      border-bottom: 1px solid var(--rule); transition: all 0.12s;
+    }
+    .sidebar-nav a:last-child { border-bottom: none; }
+    .sidebar-nav a:hover { background: var(--off-white); color: var(--heading); }
+    .sidebar-nav a.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+    .sidebar-nav a.sub { padding-left: 2rem; font-size: 0.775rem; }
+    .sidebar-nav a .dot-indicator {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    /* CONTENT */
+    .content { min-width: 0; padding: 0 2.5rem; }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .breadcrumb a { color: var(--accent); }
+    .breadcrumb span { color: var(--rule); }
+
+    /* TOPIC HEADER */
+    .topic-header {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 12px; padding: 2rem 2rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .topic-phase {
+      font-family: var(--mono); font-size: 0.72rem;
+      color: var(--accent); letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 0.75rem;
+    }
+    .topic-title {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      color: var(--heading); letter-spacing: -0.02em;
+      line-height: 1.15; margin-bottom: 0.75rem;
+    }
+    .topic-subtitle {
+      font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 1.25rem;
+    }
+    .topic-meta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .meta-chip {
+      font-family: var(--mono); font-size: 0.72rem;
+      background: var(--tag-bg); color: var(--muted);
+      padding: 0.25rem 0.65rem; border-radius: 4px;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--accent-bg); border: 1px solid #c7d8f8;
+      border-radius: 10px; padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .toc-heading {
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.85rem;
+    }
+    .toc-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem;
+    }
+    @media (max-width: 600px) { .toc-grid { grid-template-columns: 1fr; } }
+    .toc-grid li a {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.4rem 0.6rem; border-radius: 6px;
+      font-size: 0.8125rem; color: var(--body);
+      transition: background 0.12s;
+    }
+    .toc-grid li a:hover { background: white; }
+    .toc-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: white;
+      font-size: 0.65rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* CONTENT BLOCKS */
+    .content-block {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 12px; padding: 1.75rem 2rem;
+      margin-bottom: 1.25rem;
+    }
+    .block-section-label {
+      font-family: var(--mono); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .block-title {
+      font-family: var(--serif); font-weight: 600;
+      font-size: 1.25rem; color: var(--heading);
+      letter-spacing: -0.01em; margin-bottom: 0.85rem; line-height: 1.3;
+    }
+    .block-text {
+      font-size: 0.9375rem; color: var(--muted); line-height: 1.85;
+    }
+    .block-text strong { color: var(--body); font-weight: 500; }
+    .block-text code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--accent-bg); color: var(--accent);
+      padding: 0.1em 0.4em; border-radius: 3px;
+    }
+    .block-text + .block-text { margin-top: 0.85rem; }
+
+    /* ANALOGY BOX */
+    .analogy-box {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: var(--warn-bg); border: 1px solid #f6d88a;
+      border-radius: 10px; padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .analogy-icon { font-size: 1.5rem; flex-shrink: 0; line-height: 1; }
+    .analogy-text { font-size: 0.9rem; color: var(--body); line-height: 1.7; }
+    .analogy-text strong { font-weight: 600; }
+
+    /* NOTE / WARNING / TIP */
+    .note-box, .warning-box, .tip-box {
+      border-radius: 0 8px 8px 0; padding: 0.75rem 1rem;
+      margin: 0.85rem 0; font-size: 0.875rem; line-height: 1.65;
+    }
+    .note-box { background: var(--success-bg); border-left: 3px solid var(--success); color: #155136; }
+    .warning-box { background: var(--danger-bg); border-left: 3px solid var(--danger); color: var(--danger); }
+    .tip-box { background: var(--accent-bg); border-left: 3px solid var(--accent); color: #1040a8; }
+    .note-box code, .tip-box code, .warning-box code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 3px;
+    }
+
+    /* LANGUAGE SWITCHER */
+    .lang-switcher { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .lang-btn {
+      padding: 0.35rem 0.9rem; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.75rem; font-weight: 500;
+      cursor: pointer; border: 1.5px solid var(--rule);
+      background: var(--white); color: var(--muted);
+      transition: all 0.15s;
+    }
+    .lang-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+    .lang-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* CODE BLOCKS */
+    .code-section { display: none; }
+    .code-section.active { display: block; }
+
+    .code-wrap {
+      background: #1e1c1a; border-radius: 8px; overflow: hidden;
+      margin-bottom: 0.75rem; border: 1px solid rgba(255,255,255,0.05);
+    }
+    .code-topbar {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.6rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.07);
+      background: #171512;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; } .dot-y { background: #febc2e; } .dot-g { background: #28c840; }
+    .code-lang-label {
+      margin-left: auto; font-family: var(--mono); font-size: 0.7rem;
+      color: #6e9ef5; letter-spacing: 0.06em;
+    }
+    pre {
+      padding: 1.1rem 1.25rem; font-family: var(--mono);
+      font-size: 0.82rem; line-height: 1.85; overflow-x: auto;
+      color: #c9c5c0; white-space: pre;
+    }
+    .kw  { color: #7b8fff; font-weight: 500; }
+    .fn  { color: #ffb86c; }
+    .str { color: #50fa7b; }
+    .cm  { color: #5a5650; font-style: italic; }
+    .num { color: #ff9580; }
+
+    /* TABLES */
+    .iter-table, .compare-table {
+      width: 100%; border-collapse: collapse; margin: 1rem 0;
+      font-size: 0.85rem; border-radius: 8px; overflow: hidden;
+    }
+    .iter-table th, .compare-table th {
+      background: var(--heading); color: white;
+      padding: 0.65rem 1rem; text-align: left;
+      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+    .iter-table td, .compare-table td {
+      padding: 0.65rem 1rem; border-bottom: 1px solid var(--rule);
+      color: var(--muted);
+    }
+    .iter-table tr:last-child td, .compare-table tr:last-child td { border-bottom: none; }
+    .iter-table tr:nth-child(even) td,
+    .compare-table tr:nth-child(even) td { background: var(--off-white); }
+
+    /* FLOW DIAGRAM */
+    .flow-diagram {
+      background: var(--accent-bg); border: 1px solid #c7d8f8;
+      border-radius: 10px; padding: 1.25rem; margin: 1rem 0;
+    }
+    .flow-label {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .flow-step {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: white; border: 1px solid var(--rule);
+      border-radius: 8px; padding: 0.65rem 1rem;
+      font-size: 0.875rem; color: var(--body); margin-bottom: 0;
+    }
+    .flow-step.diamond { background: var(--warn-bg); border-color: #f6d88a; }
+    .flow-step.end { background: var(--danger-bg); border-color: #f5b7b1; }
+    .flow-icon {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; flex-shrink: 0; font-family: var(--mono);
+    }
+    .flow-arrow { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); padding: 0.2rem 0 0.2rem 1.5rem; }
+
+    /* RANGE VISUAL */
+    .range-visual { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.75rem 0; }
+    .rv-wrap { text-align: center; }
+    .rv-box {
+      width: 42px; height: 42px; display: flex; align-items: center;
+      justify-content: center; font-weight: 600; font-size: 0.85rem;
+      border: 2px solid; border-radius: 8px;
+    }
+    .rv-in  { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .rv-out { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); opacity: 0.6; text-decoration: line-through; }
+    .rv-label { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .range-option {
+      background: var(--off-white); border: 1px solid var(--rule);
+      border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem;
+    }
+    .range-option-title {
+      font-weight: 500; font-size: 0.9375rem; margin-bottom: 0.75rem;
+    }
+    .range-option-title code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--accent-bg); color: var(--accent);
+      padding: 0.1em 0.4em; border-radius: 3px;
+    }
+
+    /* VISUALIZER */
+    .viz-box {
+      background: #f0f2fd; border: 1.5px solid #c7d0f8;
+      border-radius: 12px; padding: 1.5rem; margin: 1.25rem 0;
+    }
+    .viz-title {
+      font-family: var(--mono); font-size: 0.8rem; font-weight: 500;
+      color: var(--accent); margin-bottom: 0.25rem;
+    }
+    .viz-subtitle { font-size: 0.8125rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .viz-stage {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 8px; padding: 1.25rem; min-height: 100px; margin-bottom: 1rem;
+    }
+    .viz-explanation {
+      background: var(--accent-bg); border-radius: 8px;
+      padding: 0.75rem 1rem; font-size: 0.875rem; color: var(--body);
+      line-height: 1.6; margin-top: 0.75rem; min-height: 44px;
+    }
+    .viz-controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.85rem; }
+    .viz-btn {
+      padding: 0.45rem 1.1rem; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+      cursor: pointer; border: none; transition: all 0.15s;
+    }
+    .viz-btn-next { background: var(--accent); color: white; }
+    .viz-btn-next:hover { opacity: 0.88; }
+    .viz-btn-reset { background: var(--off-white); color: var(--muted); border: 1.5px solid var(--rule); }
+    .viz-btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+    .viz-step-counter { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-left: auto; }
+
+    /* LIST VIZ */
+    .list-viz { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
+    .list-item { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+    .list-box {
+      width: 72px; height: 52px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.82rem; border: 2px solid;
+      transition: all 0.3s; font-family: var(--mono);
+    }
+    .list-box.waiting { background: white; border-color: var(--rule); color: var(--muted); }
+    .list-box.current { background: var(--accent); border-color: var(--accent); color: white; transform: translateY(-6px); box-shadow: 0 6px 16px rgba(26,86,219,0.25); }
+    .list-box.done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .list-box.skipped { background: var(--warn-bg); border-color: #e8a020; color: #b45309; opacity: 0.7; text-decoration: line-through; }
+    .list-box.exited { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .list-label { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+
+    .var-display { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.65rem; }
+    .var-chip {
+      background: var(--heading); color: white;
+      font-family: var(--mono); font-size: 0.8rem;
+      padding: 0.3rem 0.85rem; border-radius: 6px;
+    }
+    .var-chip span { color: #ffd700; }
+    .output-line {
+      background: #1e1c1a; color: #50fa7b;
+      font-family: var(--mono); font-size: 0.8rem;
+      border-radius: 8px; padding: 0.6rem 1rem; min-height: 36px;
+    }
+
+    /* LOOP FLOW VIZ */
+    .loop-flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .lf-node {
+      padding: 0.6rem 1.5rem; border-radius: 8px;
+      font-size: 0.875rem; font-weight: 500; border: 2px solid;
+      text-align: center; min-width: 240px;
+      transition: all 0.3s;
+    }
+    .lf-node.inactive { opacity: 0.3; transform: scale(0.97); }
+    .lf-node.active  { opacity: 1; transform: scale(1.03); box-shadow: 0 4px 16px rgba(26,86,219,0.2); }
+    .lf-arrow-down { font-family: var(--mono); font-size: 1rem; color: var(--muted); margin: 0.25rem 0; transition: color 0.2s; }
+    .lf-arrow-down.active { color: var(--accent); }
+    .lf-back-arrow { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); font-style: italic; margin: 0.2rem 0; }
+
+    /* NESTED LOOP VIZ */
+    .nested-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem; }
+    .nested-outer, .nested-inner {
+      background: var(--off-white); border: 2px solid var(--rule);
+      border-radius: 10px; padding: 0.85rem;
+      transition: all 0.2s;
+    }
+    .nested-outer.active-outer { border-color: var(--accent); background: var(--accent-bg); }
+    .nested-inner.active-inner { border-color: var(--warn); background: var(--warn-bg); }
+    .nested-label { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.6rem; }
+    .nested-items { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .n-item {
+      min-width: 60px; height: 36px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 600; border: 2px solid;
+      font-family: var(--mono); transition: all 0.25s; padding: 0 0.5rem;
+    }
+    .n-item.waiting { background: white; border-color: var(--rule); color: var(--muted); }
+    .n-item.current-outer { background: var(--accent); border-color: var(--accent); color: white; }
+    .n-item.done-outer { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .n-item.current-inner { background: var(--warn); border-color: var(--warn); color: white; transform: scale(1.1); }
+    .n-item.done-inner { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .nested-output { background: #1e1c1a; color: #50fa7b; font-family: var(--mono); font-size: 0.78rem; border-radius: 8px; padding: 0.75rem 1rem; min-height: 36px; line-height: 1.85; }
+
+    /* RANGE CELLS */
+    .range-viz-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .rv-cell {
+      width: 40px; height: 40px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; border: 2px solid;
+      font-family: var(--mono); transition: all 0.3s;
+    }
+    .rv-cell.waiting  { background: white; border-color: var(--rule); color: var(--muted); }
+    .rv-cell.excluded { background: var(--bg); border-color: var(--rule); color: var(--rule); }
+    .rv-cell.current  { background: var(--accent); border-color: var(--accent); color: white; transform: scale(1.15); box-shadow: 0 4px 12px rgba(26,86,219,0.3); }
+    .rv-cell.visited  { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    /* SUMMARY BOX */
+    .summary-box {
+      background: linear-gradient(135deg, var(--accent-bg), var(--success-bg));
+      border: 1px solid #c7d8f8; border-radius: 12px; padding: 1.5rem 1.75rem;
+    }
+    .summary-title {
+      font-family: var(--serif); font-weight: 700; font-size: 1.1rem;
+      color: var(--heading); margin-bottom: 1rem;
+    }
+    .summary-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .summary-list li {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      font-size: 0.875rem; color: var(--body); line-height: 1.6;
+    }
+    .summary-list li::before { content: '→'; font-family: var(--mono); color: var(--success); flex-shrink: 0; }
+
+    /* PRACTICE PROBLEMS */
+    .problem-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.25rem; border-radius: 10px;
+      border: 1.5px solid var(--rule); background: var(--off-white);
+      text-decoration: none; color: inherit;
+      transition: all 0.2s; margin-top: 0.75rem;
+    }
+    .problem-card:hover { border-color: var(--accent); background: var(--accent-bg); transform: translateX(3px); }
+    .pc-left { display: flex; align-items: center; gap: 0.85rem; }
+    .pc-icon { font-size: 1.5rem; }
+    .pc-title { font-weight: 500; font-size: 0.9375rem; color: var(--heading); }
+    .pc-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+    .difficulty-chip {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      padding: 0.2rem 0.6rem; border-radius: 4px; white-space: nowrap;
+    }
+    .easy   { background: var(--success-bg); color: var(--success); }
+    .medium { background: var(--warn-bg);    color: var(--warn); }
+    .hard   { background: var(--danger-bg);  color: var(--danger); }
+
+    /* TOPIC NAV */
+    .topic-nav {
+      display: flex; justify-content: space-between;
+      gap: 1rem; margin-top: 2rem;
+    }
+    .tnav-btn {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.65rem 1.35rem; border-radius: 8px;
+      font-family: var(--sans); font-size: 0.875rem; font-weight: 500;
+      border: 1.5px solid var(--rule); color: var(--body); background: white;
+      transition: all 0.15s; text-decoration: none;
+    }
+    .tnav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tnav-btn.next { background: var(--accent); color: white; border-color: var(--accent); }
+    .tnav-btn.next:hover { opacity: 0.88; }
+
+    /* AI ASSISTANT */
+    .ai-section {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 12px; overflow: hidden; margin-top: 1.5rem;
+    }
+    .ai-header { padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--rule); }
+    .ai-header-label {
+      font-family: var(--mono); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.3rem;
+    }
+    .ai-header-title { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; color: var(--heading); margin-bottom: 0.2rem; }
+    .ai-header-sub { font-size: 0.8125rem; color: var(--muted); }
+    .ai-chat {
+      padding: 1.25rem 1.5rem; max-height: 380px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem;
+      scroll-behavior: smooth;
+    }
+    .ai-chat::-webkit-scrollbar { width: 4px; }
+    .ai-chat::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 2px; }
+    .ai-msg { display: flex; gap: 0.65rem; align-items: flex-start; animation: msgIn 0.2s ease; }
+    .ai-msg.user { flex-direction: row-reverse; }
+    @keyframes msgIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .ai-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 0.62rem; font-weight: 600;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .ai-avatar.bot { background: var(--accent); color: white; }
+    .ai-avatar.user { background: var(--heading); color: white; }
+    .ai-bubble {
+      max-width: 80%; padding: 0.65rem 0.9rem; border-radius: 12px;
+      font-size: 0.875rem; line-height: 1.7;
+    }
+    .ai-bubble.bot { background: var(--off-white); border: 1px solid var(--rule); color: var(--body); border-top-left-radius: 3px; }
+    .ai-bubble.user { background: var(--accent); color: white; border-top-right-radius: 3px; }
+    .ai-bubble code { font-family: var(--mono); font-size: 0.82em; background: rgba(0,0,0,0.08); padding: 0.1em 0.35em; border-radius: 3px; }
+    .ai-bubble.user code { background: rgba(255,255,255,0.2); }
+    .ai-typing { display: flex; gap: 4px; align-items: center; padding: 0.65rem 0.9rem; background: var(--off-white); border-radius: 12px; border-top-left-radius: 3px; width: fit-content; }
+    .ai-typing span { width: 6px; height: 6px; background: var(--muted); border-radius: 50%; animation: typingDot 1.2s infinite; }
+    .ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingDot { 0%,60%,100% { transform:translateY(0); opacity:0.4; } 30% { transform:translateY(-4px); opacity:1; } }
+    .ai-suggestions { display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0 1.5rem 0.75rem; }
+    .ai-suggestion {
+      font-family: var(--mono); font-size: 0.75rem;
+      background: var(--accent-bg); color: var(--accent);
+      border: 1px solid #c7d8f8; border-radius: 20px;
+      padding: 0.35rem 0.85rem; cursor: pointer; transition: all 0.15s;
+    }
+    .ai-suggestion:hover { background: var(--accent); color: white; }
+    .ai-inputbar { padding: 0.75rem 1rem 1rem; }
+    .ai-input-wrap {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: var(--off-white); border-radius: 24px;
+      padding: 0.35rem 0.35rem 0.35rem 1rem;
+      border: 1.5px solid var(--rule); transition: border-color 0.15s;
+    }
+    .ai-input-wrap:focus-within { border-color: var(--accent); background: white; }
+    .ai-input {
+      flex: 1; border: none; background: transparent;
+      font-family: var(--sans); font-size: 0.875rem; color: var(--body); outline: none;
+    }
+    .ai-input::placeholder { color: #bbb; }
+    .ai-send {
+      width: 34px; height: 34px; background: var(--heading);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; border: none; flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .ai-send:hover:not(:disabled) { background: var(--accent); }
+    .ai-send:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ai-send svg { width: 14px; height: 14px; }
+
+
+    /* RIGHT PANEL */
+    .right-panel {
+      position: sticky; top: calc(var(--nav-h) + 1.5rem);
+      height: fit-content; padding: 0 1.5rem 0 0.5rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .rp-card {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 10px; overflow: hidden;
+    }
+    .rp-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer; user-select: none;
+      transition: background 0.12s;
+    }
+    .rp-card-header:hover { background: var(--off-white); }
+    .rp-card-title {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    }
+    .rp-card-arrow {
+      font-size: 0.65rem; color: var(--muted); transition: transform 0.2s;
+    }
+    .rp-card.open .rp-card-arrow { transform: rotate(180deg); }
+    .rp-card-body { display: none; }
+    .rp-card.open .rp-card-body { display: block; }
+
+    /* On This Page TOC */
+    .rp-toc a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.38rem 0.9rem; font-size: 0.775rem; color: var(--muted);
+      border-bottom: 1px solid var(--rule); transition: all 0.12s;
+      line-height: 1.35;
+    }
+    .rp-toc a:last-child { border-bottom: none; }
+    .rp-toc a:hover { background: var(--off-white); color: var(--heading); }
+    .rp-toc a.rp-active {
+      background: var(--accent-bg); color: var(--accent); font-weight: 500;
+      border-left: 2px solid var(--accent);
+    }
+    .rp-toc a .rp-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--rule); flex-shrink: 0; transition: background 0.15s;
+    }
+    .rp-toc a.rp-active .rp-dot { background: var(--accent); }
+
+    /* AI Assistance link */
+    .rp-ai-link {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.7rem 0.9rem; font-size: 0.8rem; color: var(--accent);
+      font-weight: 500; cursor: pointer; transition: background 0.12s;
+      text-decoration: none;
+    }
+    .rp-ai-link:hover { background: var(--accent-bg); }
+    .rp-ai-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem; font-weight: 700; flex-shrink: 0;
+      font-family: var(--mono);
+    }
+
+    /* Problems in right panel */
+    .rp-problem-item {
+      display: flex; flex-direction: column; gap: 0.18rem;
+      padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--rule);
+      font-size: 0.775rem; color: var(--body); transition: background 0.12s;
+      cursor: pointer; text-decoration: none;
+    }
+    .rp-problem-item:last-child { border-bottom: none; }
+    .rp-problem-item:hover { background: var(--off-white); }
+    .rp-problem-title { font-weight: 500; color: var(--heading); line-height: 1.3; font-size: 0.75rem; }
+    .rp-problem-difficulty {
+      font-family: var(--mono); font-size: 0.62rem; font-weight: 500;
+      padding: 0.1rem 0.4rem; border-radius: 3px; display: inline-block; width: fit-content;
+    }
+    .rp-easy   { background: var(--success-bg); color: var(--success); }
+    .rp-medium { background: var(--warn-bg);    color: var(--warn); }
+    .rp-hard   { background: var(--danger-bg);  color: var(--danger); }
+
+    /* Quiz trigger in right panel */
+    .rp-quiz-trigger {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 0.9rem; cursor: pointer; transition: background 0.12s;
+      text-decoration: none; color: inherit;
+    }
+    .rp-quiz-trigger:hover { background: var(--off-white); }
+    .rp-quiz-left { display: flex; flex-direction: column; gap: 0.15rem; }
+    .rp-quiz-name { font-size: 0.8rem; font-weight: 500; color: var(--heading); }
+    .rp-quiz-sub  { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+    .rp-quiz-badge {
+      font-family: var(--mono); font-size: 0.65rem; font-weight: 600;
+      background: var(--accent); color: white;
+      padding: 0.2rem 0.55rem; border-radius: 4px; white-space: nowrap;
+    }
+
+            /* FADE UP */
+    .fade-up { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.45s ease; }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+  </style>
+  <link rel="stylesheet" href="../assets/features-style.css"/>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">DSA<span>dhyay</span></div>
+  <a class="nav-back" href="../index.html">← Home</a>
+</nav>
+
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Phase 0 Progress</div>
+      <div class="sidebar-progress-wrap">
+        <div class="sidebar-progress-bar">
+          <div class="sidebar-progress-fill" style="width:50%"></div>
+        </div>
+        <div class="sidebar-progress-text">
+          <span>Topic 3 of 6</span><span>50%</span>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Phase 0 Topics</div>
+            <nav class="sidebar-nav">
+        <a href="variables.html" class="" data-slug="variables"><span class="progress-dot"></span>Variables & Data Types</a>
+        <a href="conditionals.html" class="" data-slug="conditionals"><span class="progress-dot"></span>Conditionals</a>
+        <a href="loops.html" class=" active" data-slug="loops"><span class="progress-dot"></span>Loops</a>
+        <a href="functions.html" class="" data-slug="functions"><span class="progress-dot"></span>Functions</a>
+        <a href="dry-running.html" class="" data-slug="dry-running"><span class="progress-dot"></span>Dry Running Code</a>
+        <a href="time-complexity.html" class="" data-slug="time-complexity"><span class="progress-dot"></span>Time Complexity</a>
+      </nav>
+    </div>
+      <div class="sidebar-section">
+      <div class="sidebar-label">Bookmarks</div>
+      <div class="bookmarks-widget">
+        <div id="bookmarks-widget-list"><div class="bookmark-empty">No bookmarks yet</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>›</span>
+      <span>Phase 0</span>
+      <span>›</span>
+      <span>Loops</span>
+    </div>
+
+    
+
+    <div class="topic-header">
+      <div class="topic-phase">🌱 Phase 0 · Programming Basics</div>
+      <h1 class="topic-title">🔁 Loops</h1>
+      <p class="topic-subtitle">A loop is how you make a computer repeat something without rewriting it a hundred times. It's the first real superpower in programming — and the foundation for everything in DSA. Master loops here and the rest of the journey gets dramatically easier.</p>
+      <div class="topic-meta">
+        <div class="meta-chip">⏱️ 35 min read</div>
+        <div class="meta-chip">🟢 Beginner</div>
+        <div class="meta-chip">💻 4 Languages</div>
+        <div class="meta-chip">🧩 6 Practice Problems</div>
+      </div>
+    </div>
+
+    <div class="toc">
+      <div class="toc-heading">📋 What you'll learn in this topic</div>
+      <ol class="toc-grid">
+        <li><a href="#what-is-loop"><span class="toc-num">1</span> What is a Loop?</a></li>
+        <li><a href="#for-loop"><span class="toc-num">2</span> For Loop</a></li>
+        <li><a href="#loop-string"><span class="toc-num">3</span> Looping a String</a></li>
+        <li><a href="#range"><span class="toc-num">4</span> range() Function</a></li>
+        <li><a href="#while-loop"><span class="toc-num">5</span> While Loop</a></li>
+        <li><a href="#break"><span class="toc-num">6</span> break Statement</a></li>
+        <li><a href="#continue"><span class="toc-num">7</span> continue Statement</a></li>
+        <li><a href="#else"><span class="toc-num">8</span> else in Loop</a></li>
+        <li><a href="#pass"><span class="toc-num">9</span> pass Statement</a></li>
+        <li><a href="#nested"><span class="toc-num">10</span> Nested Loops</a></li>
+        <li><a href="#for-vs-while"><span class="toc-num">11</span> For vs While</a></li>
+        <li><a href="#problems"><span class="toc-num">12</span> Practice Problems</a></li>
+      </ol>
+    </div>
+
+    <!-- 1. WHAT IS A LOOP -->
+    <div class="content-block" id="what-is-loop">
+      <div class="block-section-label">📖 Section 1</div>
+      <h2 class="block-title">What is a Loop?</h2>
+      <p class="block-text">
+        Imagine you need to print "Good morning!" 100 times. Would you write <code>print("Good morning!")</code> a hundred times? That's insane. A <strong>loop</strong> lets you write it once and tell the computer to repeat it 100 times.<br/><br/>
+        In simple words: <strong>a loop runs the same block of code repeatedly until a condition is met.</strong><br/><br/>
+        Every loop has three essential parts — a <strong>start</strong> (where do we begin?), a <strong>condition</strong> (when do we stop?), and an <strong>update</strong> (how do we move forward each time?).
+      </p>
+      <div class="analogy-box">
+        <div class="analogy-icon">🏃</div>
+        <div class="analogy-text"><strong>Real world analogy — Running laps:</strong> You start at the beginning of a track (start). You run one lap, then check "have I done 5 laps yet?" (condition). If not, you run another (update). The moment you finish your 5th lap, you stop. That's a loop. The track is your code. The lap counter is the variable. The "5 done?" check is the condition.</div>
+      </div>
+      <div class="flow-diagram">
+        <div class="flow-label">🔄 How a Loop Flows — Step by Step</div>
+        <div class="flow-step"><div class="flow-icon">1</div><span><strong>Start</strong> — Set the initial value (e.g., i = 0 or start of list)</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step flow-diamond"><div class="flow-icon" style="background:var(--yellow)">?</div><span><strong>Check condition</strong> — Is i &lt; 5? If YES → run code block. If NO → stop loop.</span></div>
+        <div class="flow-arrow">↓ (when YES)</div>
+        <div class="flow-step"><div class="flow-icon">▶</div><span><strong>Execute code block</strong> — The actual instructions inside the loop run</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><div class="flow-icon">+</div><span><strong>Update</strong> — Move to next item or increment counter (i = i + 1)</span></div>
+        <div class="flow-arrow">↓ (goes back up to check condition again)</div>
+        <div class="flow-step flow-end"><div class="flow-icon" style="background:var(--red)">✕</div><span><strong>Condition false</strong> — Loop ends. Program continues with next line.</span></div>
+      </div>
+    </div>
+
+    <!-- VISUALIZER 1: Loop Flow -->
+    <div class="viz-box">
+      <div class="viz-title">🎬 Interactive — Watch a Loop Execute</div>
+      <div class="viz-subtitle">Click "Next Step" to walk through each phase of a loop one step at a time</div>
+      <div class="viz-stage">
+        <div class="loop-flow" id="lf-flow">
+          <div class="lf-node inactive" id="lf0" style="background:#EEF0FF;border-color:#5B6EF5;color:#5B6EF5">① Start — i = 1</div>
+          <div class="lf-arrow-down" id="lfa0">↓</div>
+          <div class="lf-node inactive" id="lf1" style="background:#FFF8E1;border-color:#FFB800;color:#996600">② Check — is i ≤ 5 ?</div>
+          <div class="lf-arrow-down" id="lfa1">↓ YES</div>
+          <div class="lf-node inactive" id="lf2" style="background:#E8F9ED;border-color:#2DC653;color:#1A8C3A">③ Run — print(i) → prints 1</div>
+          <div class="lf-arrow-down" id="lfa2">↓</div>
+          <div class="lf-node inactive" id="lf3" style="background:#EEF0FF;border-color:#5B6EF5;color:#5B6EF5">④ Update — i = i + 1 → i is now 2</div>
+          <div class="lf-back-arrow" id="lfa3">↩ goes back to check again...</div>
+          <div class="lf-node inactive" id="lf4" style="background:#FFEBEE;border-color:#E53935;color:#E53935">⑤ Check — is i ≤ 5? When i=6 → NO → Loop Ends</div>
+        </div>
+      </div>
+      <div class="viz-explanation" id="lf-explain">Press <strong>Next Step</strong> to begin walking through how a loop executes.</div>
+      <div class="viz-controls" style="margin-top:14px">
+        <button class="viz-btn viz-btn-reset" onclick="lfReset()">↺ Reset</button>
+        <button class="viz-btn viz-btn-next" onclick="lfNext()">Next Step →</button>
+        <span class="viz-step-counter" id="lf-counter">Step 0 / 5</span>
+      </div>
+    </div>
+
+    <!-- 2. FOR LOOP -->
+    <div class="content-block" id="for-loop">
+      <div class="block-section-label">📖 Section 2</div>
+      <h2 class="block-title">The For Loop</h2>
+      <p class="block-text">
+        A <strong>for loop</strong> is used to go through every item in a collection — like a list, string, tuple, or a range of numbers. It picks each item one by one automatically.<br/><br/>
+        In Python, the for loop doesn't need an index. It directly reads each item. In C, you need an index <code>i</code> to access items by position.
+      </p>
+      <div class="analogy-box">
+        <div class="analogy-icon">🛒</div>
+        <div class="analogy-text"><strong>Analogy:</strong> You have a shopping bag with 5 items. You take out each item one by one, look at it, and put it on the counter. That's a for loop — for each item in the bag, do something.</div>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('for','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('for','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('for','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('for','c',this)">🔧 C</button>
+      </div>
+      <div id="for-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># For loop through a list</span>
+fruits = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]
+
+<span class="kw">for</span> fruit <span class="kw">in</span> fruits:
+    <span class="fn">print</span>(fruit)
+
+<span class="cm"># Output:
+# apple
+# banana
+# cherry</span></pre></div></div>
+      <div id="for-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;string&gt;
+<span class="kw">using namespace</span> std;
+<span class="kw">int</span> <span class="fn">main</span>() {
+    string fruits[] = {<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>};
+    <span class="kw">for</span> (string fruit : fruits) {  <span class="cm">// range-based for (C++11+)</span>
+        cout &lt;&lt; fruit &lt;&lt; endl;
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+<span class="cm">// Output: apple  banana  cherry</span></pre></div></div>
+      <div id="for-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">public class</span> <span class="fn">ForLoop</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        String[] fruits = {<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>};
+        <span class="kw">for</span> (String fruit : fruits) {  <span class="cm">// enhanced for-each</span>
+            System.out.<span class="fn">println</span>(fruit);
+        }
+    }
+}
+<span class="cm">// Output: apple  banana  cherry</span></pre></div></div>
+      <div id="for-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre>#<span class="kw">include</span> &lt;stdio.h&gt;
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">char</span>* fruits[] = {<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>};
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; i++) {  <span class="cm">/* C needs index i */</span>
+        <span class="fn">printf</span>(<span class="str">"%s\n"</span>, fruits[i]);
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+<span class="cm">/* Output: apple  banana  cherry */</span></pre></div></div>
+
+      <p class="block-text" style="margin-top:20px"><strong>Iteration walkthrough — what happens each step:</strong></p>
+      <table class="iter-table">
+        <tr><th>Step</th><th>Variable: fruit</th><th>What gets printed</th></tr>
+        <tr><td>1</td><td>fruit = "apple"</td><td>apple</td></tr>
+        <tr><td>2</td><td>fruit = "banana"</td><td>banana</td></tr>
+        <tr><td>3</td><td>fruit = "cherry"</td><td>cherry</td></tr>
+        <tr><td>4</td><td>No more items</td><td>Loop ends ❌</td></tr>
+      </table>
+      <div class="note-box">💡 <strong>Key difference:</strong> Python and Java have clean "for each item" syntax. C has no such thing — it needs an index <code>i</code> and accesses items as <code>fruits[i]</code>. C++ supports both styles.</div>
+
+      <!-- VISUALIZER 2: For Loop through list -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — For Loop Through a List</div>
+        <div class="viz-subtitle">Watch the loop variable pick each item one by one. Click Next Step.</div>
+        <div class="viz-stage">
+          <div class="var-display"><div class="var-chip">fruit = <span id="fl-var">?</span></div></div>
+          <div class="list-viz" id="fl-list">
+            <div class="list-item"><div class="list-box waiting" id="fl0">"apple"</div><div class="list-label">item 1</div></div>
+            <div class="list-item"><div class="list-box waiting" id="fl1">"banana"</div><div class="list-label">item 2</div></div>
+            <div class="list-item"><div class="list-box waiting" id="fl2">"cherry"</div><div class="list-label">item 3</div></div>
+          </div>
+          <div class="output-line" id="fl-output">▶ output will appear here...</div>
+        </div>
+        <div class="viz-explanation" id="fl-explain">Press <strong>Next Step</strong> to start the loop.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="flReset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="flNext()">Next Step →</button>
+          <span class="viz-step-counter" id="fl-counter">Step 0 / 4</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. LOOPING A STRING -->
+    <div class="content-block" id="loop-string">
+      <div class="block-section-label">📖 Section 3</div>
+      <h2 class="block-title">Looping Through a String</h2>
+      <p class="block-text">
+        This surprises many beginners — <strong>a string is also iterable</strong>. You can loop through it character by character, just like looping through a list.<br/><br/>
+        Why does this matter for DSA? Because string problems like finding duplicates, reversing, checking palindromes — all involve looping through each character one by one.
+      </p>
+      <div class="analogy-box">
+        <div class="analogy-icon">🔤</div>
+        <div class="analogy-text"><strong>Analogy:</strong> A word is like a train. Each character is a compartment. A loop lets you walk through each compartment one by one — checking, counting, or reading what's inside.</div>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('str','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('str','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('str','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('str','c',this)">🔧 C</button>
+      </div>
+      <div id="str-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="kw">for</span> char <span class="kw">in</span> <span class="str">"banana"</span>:
+    <span class="fn">print</span>(char)
+<span class="cm"># Output: b  a  n  a  n  a  (each on new line)</span></pre></div></div>
+      <div id="str-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre>string word = <span class="str">"banana"</span>;
+<span class="kw">for</span> (<span class="kw">char</span> ch : word) {
+    cout &lt;&lt; ch &lt;&lt; endl;
+}
+<span class="cm">// Output: b  a  n  a  n  a</span></pre></div></div>
+      <div id="str-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre>String word = <span class="str">"banana"</span>;
+<span class="kw">for</span> (<span class="kw">char</span> ch : word.<span class="fn">toCharArray</span>()) {
+    System.out.<span class="fn">println</span>(ch);
+}
+<span class="cm">// Output: b  a  n  a  n  a</span></pre></div></div>
+      <div id="str-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">char</span> word[] = <span class="str">"banana"</span>;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; word[i] != <span class="str">'\0'</span>; i++) {
+    <span class="fn">printf</span>(<span class="str">"%c\n"</span>, word[i]);
+}
+<span class="cm">/* \0 is the null character marking end of string */</span></pre></div></div>
+      <table class="iter-table" style="margin-top:14px">
+        <tr><th>Step</th><th>char value</th><th>Output</th></tr>
+        <tr><td>1</td><td>'b'</td><td>b</td></tr>
+        <tr><td>2</td><td>'a'</td><td>a</td></tr>
+        <tr><td>3</td><td>'n'</td><td>n</td></tr>
+        <tr><td>4</td><td>'a'</td><td>a</td></tr>
+        <tr><td>5</td><td>'n'</td><td>n</td></tr>
+        <tr><td>6</td><td>'a'</td><td>a</td></tr>
+        <tr><td>7</td><td>End of string</td><td>Loop ends ❌</td></tr>
+      </table>
+    </div>
+
+    <!-- 4. RANGE -->
+    <div class="content-block" id="range">
+      <div class="block-section-label">📖 Section 4</div>
+      <h2 class="block-title">The range() Function</h2>
+      <p class="block-text">When you want to loop a specific number of times — say 10 times, or from 5 to 50 — you use <code>range()</code>. It generates a sequence of numbers for the loop to go through. There are three ways to use it:</p>
+
+      <div class="range-option">
+        <p class="range-option-title">1. <code>range(stop)</code> — Start from 0, stop before the number</p>
+        <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+        <pre><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">6</span>):
+    <span class="fn">print</span>(i)
+<span class="cm"># Prints: 0, 1, 2, 3, 4, 5  ← NOT 6! Stops before the number.</span></pre></div>
+        <div class="range-visual">
+          <div class="rv-wrap"><div class="rv-box rv-in">0</div><div class="rv-label">✅</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-in">1</div><div class="rv-label">✅</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-in">2</div><div class="rv-label">✅</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-in">3</div><div class="rv-label">✅</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-in">4</div><div class="rv-label">✅</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-in">5</div><div class="rv-label">✅</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-out">6</div><div class="rv-label">❌ excluded</div></div>
+        </div>
+      </div>
+
+      <div class="range-option">
+        <p class="range-option-title">2. <code>range(start, stop)</code> — Choose where to start and stop</p>
+        <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+        <pre><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">2</span>, <span class="num">6</span>):
+    <span class="fn">print</span>(i)
+<span class="cm"># Prints: 2, 3, 4, 5  (starts at 2, stops before 6)</span></pre></div>
+        <div class="range-visual">
+          <div class="rv-wrap"><div class="rv-box rv-out">0</div><div class="rv-label">skip</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-out">1</div><div class="rv-label">skip</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-in">2</div><div class="rv-label">✅ start</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-in">3</div><div class="rv-label">✅</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-in">4</div><div class="rv-label">✅</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-in">5</div><div class="rv-label">✅</div></div>
+          <div class="rv-wrap"><div class="rv-box rv-out">6</div><div class="rv-label">❌ stop</div></div>
+        </div>
+      </div>
+
+      <div class="range-option">
+        <p class="range-option-title">3. <code>range(start, stop, step)</code> — Also control how much to jump each time</p>
+        <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+        <pre><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">2</span>, <span class="num">30</span>, <span class="num">5</span>):
+    <span class="fn">print</span>(i)
+<span class="cm"># Prints: 2, 7, 12, 17, 22, 27  (jumps by 5 each time)</span>
+
+<span class="cm"># Counting BACKWARDS — use negative step</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>, <span class="num">0</span>, -<span class="num">1</span>):
+    <span class="fn">print</span>(i)
+<span class="cm"># Prints: 10, 9, 8, 7, 6, 5, 4, 3, 2, 1</span></pre></div>
+      </div>
+
+      <div class="warning-box">⚠️ <strong>Common mistake everyone makes:</strong> <code>range(6)</code> gives 0 to 5 — NOT 0 to 6. It always stops <em>before</em> the stop value. The stop number is always <strong>excluded</strong>. This causes off-by-one bugs in many beginner programs.</div>
+      <div class="note-box">💡 <strong>In C/C++/Java</strong> — there is no range() function. You just write the for loop with start, condition, and step directly: <code>for(int i=0; i&lt;6; i++)</code>. Same concept, different syntax.</div>
+
+      <!-- VISUALIZER 3: range() -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — range(2, 8) Visualized</div>
+        <div class="viz-subtitle">See which numbers the loop visits. Red = excluded. Blue = current. Light blue = already visited.</div>
+        <div class="viz-stage">
+          <p style="font-size:0.82rem;color:var(--ink-light);margin-bottom:12px;font-family:'Courier New',monospace">for i in range(2, 8): &nbsp;→&nbsp; start=2, stop=8 (excluded)</p>
+          <div class="range-viz-row" id="rv-cells"></div>
+          <div class="var-display" style="margin-top:12px"><div class="var-chip">i = <span id="rv-var">waiting...</span></div></div>
+          <div class="output-line" id="rv-output">▶ output will appear here...</div>
+        </div>
+        <div class="viz-explanation" id="rv-explain">Press <strong>Next Step</strong> to watch range(2, 8) execute step by step.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="rvReset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="rvNext()">Next Step →</button>
+          <span class="viz-step-counter" id="rv-counter">Step 0 / 9</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. WHILE LOOP -->
+    <div class="content-block" id="while-loop">
+      <div class="block-section-label">📖 Section 5</div>
+      <h2 class="block-title">The While Loop</h2>
+      <p class="block-text">
+        A <strong>while loop</strong> keeps running as long as a condition is true. Unlike the for loop which goes through a fixed collection, the while loop doesn't know in advance how many times it will run — it just keeps going until the condition becomes false.<br/><br/>
+        Use a while loop when you <strong>don't know the exact number of repetitions</strong> before you start.
+      </p>
+      <div class="analogy-box">
+        <div class="analogy-icon">🚦</div>
+        <div class="analogy-text"><strong>Analogy:</strong> You're waiting at a traffic signal. You keep waiting <em>while</em> the light is red. The moment it turns green, you move. You don't know in advance how long you'll wait — you just keep checking the condition until it changes.</div>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('while','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('while','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('while','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('while','c',this)">🔧 C</button>
+      </div>
+      <div id="while-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>i = <span class="num">1</span>
+<span class="kw">while</span> i &lt;= <span class="num">5</span>:
+    <span class="fn">print</span>(i)
+    i += <span class="num">1</span>  <span class="cm"># CRITICAL: update i or it runs forever!</span>
+<span class="cm"># Output: 1  2  3  4  5</span></pre></div></div>
+      <div id="while-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="kw">int</span> i = <span class="num">1</span>;
+<span class="kw">while</span> (i &lt;= <span class="num">5</span>) {
+    cout &lt;&lt; i &lt;&lt; endl;
+    i++;  <span class="cm">// update i!</span>
+}
+<span class="cm">// Output: 1  2  3  4  5</span></pre></div></div>
+      <div id="while-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">int</span> i = <span class="num">1</span>;
+<span class="kw">while</span> (i &lt;= <span class="num">5</span>) {
+    System.out.<span class="fn">println</span>(i);
+    i++;  <span class="cm">// update i!</span>
+}
+<span class="cm">// Output: 1  2  3  4  5</span></pre></div></div>
+      <div id="while-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">int</span> i = <span class="num">1</span>;
+<span class="kw">while</span> (i &lt;= <span class="num">5</span>) {
+    <span class="fn">printf</span>(<span class="str">"%d\n"</span>, i);
+    i++;  <span class="cm">/* update i! */</span>
+}
+<span class="cm">/* Output: 1  2  3  4  5 */</span></pre></div></div>
+      <table class="iter-table" style="margin-top:14px">
+        <tr><th>Step</th><th>i value</th><th>Condition: i ≤ 5?</th><th>Action</th></tr>
+        <tr><td>1</td><td>i = 1</td><td>✅ Yes</td><td>Print 1, i becomes 2</td></tr>
+        <tr><td>2</td><td>i = 2</td><td>✅ Yes</td><td>Print 2, i becomes 3</td></tr>
+        <tr><td>3</td><td>i = 3</td><td>✅ Yes</td><td>Print 3, i becomes 4</td></tr>
+        <tr><td>4</td><td>i = 4</td><td>✅ Yes</td><td>Print 4, i becomes 5</td></tr>
+        <tr><td>5</td><td>i = 5</td><td>✅ Yes</td><td>Print 5, i becomes 6</td></tr>
+        <tr><td>6</td><td>i = 6</td><td>❌ No → stop</td><td>Loop ends</td></tr>
+      </table>
+      <div class="warning-box">⚠️ <strong>Infinite loop!</strong> If you forget <code>i += 1</code>, the condition never becomes false. The loop runs forever and your program freezes. Always make sure something inside the while loop moves you toward the exit condition.</div>
+    </div>
+
+    <!-- 6. BREAK -->
+    <div class="content-block" id="break">
+      <div class="block-section-label">📖 Section 6</div>
+      <h2 class="block-title">The break Statement</h2>
+      <p class="block-text"><code>break</code> is an emergency exit for a loop. The moment the program hits a <code>break</code>, it immediately jumps out of the loop — even if items remain or the condition is still true. Used when you've found what you needed and there's no point continuing.</p>
+      <div class="analogy-box">
+        <div class="analogy-icon">🔍</div>
+        <div class="analogy-text"><strong>Analogy:</strong> You're searching through a pile of papers for one specific document. The moment you find it, you stop looking — you don't continue checking the remaining papers. That's break.</div>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('brk','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('brk','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('brk','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('brk','c',this)">🔧 C</button>
+      </div>
+      <div id="brk-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>fruits = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]
+
+<span class="cm"># Case 1: break AFTER print → banana IS printed</span>
+<span class="kw">for</span> fruit <span class="kw">in</span> fruits:
+    <span class="fn">print</span>(fruit)
+    <span class="kw">if</span> fruit == <span class="str">"banana"</span>:
+        <span class="kw">break</span>
+<span class="cm"># Output: apple, banana  ← cherry never prints</span>
+
+<span class="cm"># Case 2: break BEFORE print → banana is NOT printed</span>
+<span class="kw">for</span> fruit <span class="kw">in</span> fruits:
+    <span class="kw">if</span> fruit == <span class="str">"banana"</span>:
+        <span class="kw">break</span>
+    <span class="fn">print</span>(fruit)
+<span class="cm"># Output: apple only</span></pre></div></div>
+      <div id="brk-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="kw">for</span> (string fruit : fruits) {
+    cout &lt;&lt; fruit &lt;&lt; endl;
+    <span class="kw">if</span> (fruit == <span class="str">"banana"</span>) <span class="kw">break</span>;
+}
+<span class="cm">// Output: apple  banana</span></pre></div></div>
+      <div id="brk-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">for</span> (String fruit : fruits) {
+    System.out.<span class="fn">println</span>(fruit);
+    <span class="kw">if</span> (fruit.<span class="fn">equals</span>(<span class="str">"banana"</span>)) <span class="kw">break</span>;
+}
+<span class="cm">// Output: apple  banana</span></pre></div></div>
+      <div id="brk-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; i++) {
+    <span class="fn">printf</span>(<span class="str">"%s\n"</span>, fruits[i]);
+    <span class="kw">if</span> (<span class="fn">strcmp</span>(fruits[i], <span class="str">"banana"</span>) == <span class="num">0</span>) <span class="kw">break</span>;
+}
+<span class="cm">/* Output: apple  banana */</span></pre></div></div>
+      <div class="tip-box"><span>💡</span><span><strong>Order matters!</strong> If break comes <em>after</em> the print → the triggering item IS printed. If break comes <em>before</em> the print → the triggering item is NOT printed. Always check where your break is placed.</span></div>
+    </div>
+
+    <!-- 7. CONTINUE -->
+    <div class="content-block" id="continue">
+      <div class="block-section-label">📖 Section 7</div>
+      <h2 class="block-title">The continue Statement</h2>
+      <p class="block-text"><code>continue</code> doesn't exit the loop — it just <strong>skips the rest of the current iteration</strong> and jumps straight to the next one. The loop carries on after that. Think of break as "exit the building" and continue as "skip this floor, go to the next."</p>
+      <div class="analogy-box">
+        <div class="analogy-icon">⏭️</div>
+        <div class="analogy-text"><strong>Analogy:</strong> You're going through a playlist. You don't like one song — you press skip. You jump to the next song. You didn't stop the playlist (that would be break). You just skipped one track.</div>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('cont','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('cont','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('cont','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('cont','c',this)">🔧 C</button>
+      </div>
+      <div id="cont-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>fruits = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]
+
+<span class="kw">for</span> fruit <span class="kw">in</span> fruits:
+    <span class="kw">if</span> fruit == <span class="str">"banana"</span>:
+        <span class="kw">continue</span>  <span class="cm"># Skip banana, loop continues to cherry</span>
+    <span class="fn">print</span>(fruit)
+
+<span class="cm"># Output:
+# apple
+# cherry   ← banana was skipped, loop didn't stop</span></pre></div></div>
+      <div id="cont-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="kw">for</span> (string fruit : fruits) {
+    <span class="kw">if</span> (fruit == <span class="str">"banana"</span>) <span class="kw">continue</span>;
+    cout &lt;&lt; fruit &lt;&lt; endl;
+}
+<span class="cm">// Output: apple  cherry</span></pre></div></div>
+      <div id="cont-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">for</span> (String fruit : fruits) {
+    <span class="kw">if</span> (fruit.<span class="fn">equals</span>(<span class="str">"banana"</span>)) <span class="kw">continue</span>;
+    System.out.<span class="fn">println</span>(fruit);
+}
+<span class="cm">// Output: apple  cherry</span></pre></div></div>
+      <div id="cont-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; i++) {
+    <span class="kw">if</span> (<span class="fn">strcmp</span>(fruits[i], <span class="str">"banana"</span>) == <span class="num">0</span>) <span class="kw">continue</span>;
+    <span class="fn">printf</span>(<span class="str">"%s\n"</span>, fruits[i]);
+}
+<span class="cm">/* Output: apple  cherry */</span></pre></div></div>
+      <table class="iter-table" style="margin-top:14px">
+        <tr><th>Item</th><th>Condition?</th><th>What happens</th><th>Printed?</th></tr>
+        <tr><td>apple</td><td>No</td><td>Normal execution</td><td>✅ Yes</td></tr>
+        <tr><td>banana</td><td>Yes!</td><td>continue → skip rest of this iteration</td><td>❌ No</td></tr>
+        <tr><td>cherry</td><td>No</td><td>Normal execution</td><td>✅ Yes</td></tr>
+      </table>
+
+      <!-- VISUALIZER 4: break vs continue side by side -->
+      <div class="viz-box" style="margin-top:20px">
+        <div class="viz-title">🎬 Interactive — break vs continue Side by Side</div>
+        <div class="viz-subtitle">See exactly how break and continue behave differently on the same list. Click Next Step.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px">
+          <div>
+            <p style="font-size:0.78rem;font-weight:700;color:var(--red);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em">🛑 break — exits loop</p>
+            <div class="viz-stage" style="min-height:160px;padding:14px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                <div class="list-item"><div class="list-box waiting" id="brk0">"apple"</div></div>
+                <div class="list-item"><div class="list-box waiting" id="brk1">"banana"</div></div>
+                <div class="list-item"><div class="list-box waiting" id="brk2">"cherry"</div></div>
+              </div>
+              <div class="output-line" id="brk-out" style="font-size:0.75rem">▶ output...</div>
+            </div>
+          </div>
+          <div>
+            <p style="font-size:0.78rem;font-weight:700;color:var(--accent);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em">⏭️ continue — skips item</p>
+            <div class="viz-stage" style="min-height:160px;padding:14px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                <div class="list-item"><div class="list-box waiting" id="cnt0">"apple"</div></div>
+                <div class="list-item"><div class="list-box waiting" id="cnt1">"banana"</div></div>
+                <div class="list-item"><div class="list-box waiting" id="cnt2">"cherry"</div></div>
+              </div>
+              <div class="output-line" id="cnt-out" style="font-size:0.75rem">▶ output...</div>
+            </div>
+          </div>
+        </div>
+        <div class="viz-explanation" id="bc-explain">Press <strong>Next Step</strong> to see both loops execute simultaneously.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="bcReset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="bcNext()">Next Step →</button>
+          <span class="viz-step-counter" id="bc-counter">Step 0 / 5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. ELSE -->
+    <div class="content-block" id="else">
+      <div class="block-section-label">📖 Section 8</div>
+      <h2 class="block-title">else in a Loop — The Surprising One</h2>
+      <p class="block-text">
+        This surprises most beginners because most languages don't have this. In Python, you can add an <code>else</code> block to a loop. The else block runs <strong>after the loop finishes completely</strong> — but ONLY if the loop was NOT exited by a <code>break</code>.<br/><br/>
+        If a <code>break</code> exits the loop early, the <code>else</code> block is <strong>skipped entirely</strong>.
+      </p>
+      <div class="analogy-box">
+        <div class="analogy-icon">🏁</div>
+        <div class="analogy-text"><strong>Analogy:</strong> You're checking every box in a warehouse for a lost item. If you check ALL the boxes without finding it, you say "It's not here" — that's the else block. But if you find it midway and stop (break), you don't say "It's not here" because you stopped early.</div>
+      </div>
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># Case 1: Loop completes fully → else RUNS</span>
+<span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">6</span>):
+    <span class="fn">print</span>(x)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Loop finished without break!"</span>)
+<span class="cm"># Output: 0 1 2 3 4 5
+# Loop finished without break!  ← else ran ✅</span>
+
+<span class="cm">---</span>
+
+<span class="cm"># Case 2: break exits early → else SKIPPED</span>
+<span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">6</span>):
+    <span class="kw">if</span> x == <span class="num">3</span>: <span class="kw">break</span>
+    <span class="fn">print</span>(x)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"This will NOT print"</span>)
+<span class="cm"># Output: 0 1 2
+# (else block completely skipped because break was hit)</span></pre></div>
+      <div class="note-box">💡 <strong>Why useful in DSA?</strong> Classic pattern — search for a number in a list. If found → break. If the loop finishes without finding it → else block says "not found." Clean, elegant, no extra flag variable needed.</div>
+      <div class="note-box">💡 <strong>Note:</strong> Java and C/C++ do NOT have else on loops. This is a Python-only feature.</div>
+    </div>
+
+    <!-- 9. PASS -->
+    <div class="content-block" id="pass">
+      <div class="block-section-label">📖 Section 9</div>
+      <h2 class="block-title">The pass Statement</h2>
+      <p class="block-text">
+        In Python, a loop body cannot be empty — writing a for loop with nothing inside gives a syntax error. But sometimes you need a placeholder when building code structure first. That's where <code>pass</code> comes in. It's literally a "do nothing" command — it tells Python "I know this is empty, don't complain."
+      </p>
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># Without pass → SyntaxError!</span>
+<span class="kw">for</span> x <span class="kw">in</span> [<span class="num">0</span>, <span class="num">1</span>, <span class="num">2</span>]:
+    <span class="kw">pass</span>  <span class="cm"># No error. Loop runs, does nothing.</span>
+
+<span class="cm"># Useful when building code structure:</span>
+<span class="kw">for</span> item <span class="kw">in</span> my_list:
+    <span class="kw">pass</span>  <span class="cm"># TODO: add logic here later</span></pre></div>
+      <div class="tip-box"><span>💡</span><span>In C, C++, and Java you can write empty loop bodies with <code>;</code> or empty braces <code>{}</code>. The <code>pass</code> keyword is Python-specific.</span></div>
+    </div>
+
+    <!-- 10. NESTED LOOPS -->
+    <div class="content-block" id="nested">
+      <div class="block-section-label">📖 Section 10</div>
+      <h2 class="block-title">Nested Loops — Loop Inside a Loop</h2>
+      <p class="block-text">
+        A nested loop is when you put one loop <strong>inside</strong> another. The inner loop completes <strong>fully</strong> for every single iteration of the outer loop.<br/><br/>
+        This is used everywhere in DSA — comparing pairs of elements, matrix traversal, printing 2D patterns, and more.
+      </p>
+      <div class="analogy-box">
+        <div class="analogy-icon">🍽️</div>
+        <div class="analogy-text"><strong>Analogy:</strong> For every adjective (tasty, fresh) you pair it with every fruit (apple, banana). So for "tasty" → go through all fruits. Then for "fresh" → go through all fruits again. The outer loop picks the adjective. The inner loop pairs with every fruit.</div>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('nest','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('nest','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('nest','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('nest','c',this)">🔧 C</button>
+      </div>
+      <div id="nest-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>adjectives = [<span class="str">"tasty"</span>, <span class="str">"fresh"</span>]
+fruits = [<span class="str">"apple"</span>, <span class="str">"banana"</span>]
+
+<span class="kw">for</span> adj <span class="kw">in</span> adjectives:      <span class="cm"># outer: runs 2 times</span>
+    <span class="kw">for</span> fruit <span class="kw">in</span> fruits:   <span class="cm"># inner: runs 2 times EACH outer step</span>
+        <span class="fn">print</span>(adj, fruit)
+<span class="cm"># Output:
+# tasty apple
+# tasty banana
+# fresh apple
+# fresh banana</span></pre></div></div>
+      <div id="nest-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre>string adj[] = {<span class="str">"tasty"</span>, <span class="str">"fresh"</span>};
+string fruits[] = {<span class="str">"apple"</span>, <span class="str">"banana"</span>};
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">2</span>; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; <span class="num">2</span>; j++) {
+        cout &lt;&lt; adj[i] &lt;&lt; <span class="str">" "</span> &lt;&lt; fruits[j] &lt;&lt; endl;
+    }
+}
+<span class="cm">// Output: tasty apple  tasty banana  fresh apple  fresh banana</span></pre></div></div>
+      <div id="nest-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre>String[] adj = {<span class="str">"tasty"</span>, <span class="str">"fresh"</span>};
+String[] fruits = {<span class="str">"apple"</span>, <span class="str">"banana"</span>};
+<span class="kw">for</span> (String a : adj) {
+    <span class="kw">for</span> (String f : fruits) {
+        System.out.<span class="fn">println</span>(a + <span class="str">" "</span> + f);
+    }
+}
+<span class="cm">// Output: tasty apple  tasty banana  fresh apple  fresh banana</span></pre></div></div>
+      <div id="nest-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">char</span>* adj[] = {<span class="str">"tasty"</span>, <span class="str">"fresh"</span>};
+<span class="kw">char</span>* fruits[] = {<span class="str">"apple"</span>, <span class="str">"banana"</span>};
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">2</span>; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; <span class="num">2</span>; j++) {
+        <span class="fn">printf</span>(<span class="str">"%s %s\n"</span>, adj[i], fruits[j]);
+    }
+}
+<span class="cm">/* Output: tasty apple  tasty banana  fresh apple  fresh banana */</span></pre></div></div>
+
+      <p class="block-text" style="margin-top:20px"><strong>Complete iteration walkthrough — every single step visible:</strong></p>
+      <table class="iter-table">
+        <tr><th>Outer (adj)</th><th>Inner (fruit)</th><th>Inner done?</th><th>Output</th></tr>
+        <tr><td>tasty</td><td>apple</td><td>No, continues</td><td>tasty apple</td></tr>
+        <tr><td>tasty</td><td>banana</td><td>✅ Yes → outer moves next</td><td>tasty banana</td></tr>
+        <tr><td>fresh</td><td>apple</td><td>No, continues</td><td>fresh apple</td></tr>
+        <tr><td>fresh</td><td>banana</td><td>✅ Yes → outer done too</td><td>fresh banana</td></tr>
+        <tr><td colspan="4">Both loops complete → program continues ❌</td></tr>
+      </table>
+      <div class="note-box">💡 <strong>Time complexity of nested loops:</strong> If outer loop runs N times and inner loop runs M times — the code inside runs N × M times total. Two loops each running N times = O(N²). This concept is crucial in DSA — nested loops usually mean brute force and may need optimization.</div>
+
+      <!-- VISUALIZER 5: Nested Loop -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — Nested Loop Visualizer</div>
+        <div class="viz-subtitle">Watch outer and inner variables move simultaneously. This is the clearest way to understand nested loops.</div>
+        <div class="viz-stage">
+          <div class="nested-grid">
+            <div id="nl-outer" class="nested-outer">
+              <div class="nested-label" style="color:var(--primary)">🔵 Outer Loop — adj</div>
+              <div class="nested-items">
+                <div class="n-item waiting" id="no0">"tasty"</div>
+                <div class="n-item waiting" id="no1">"fresh"</div>
+              </div>
+            </div>
+            <div id="nl-inner" class="nested-inner">
+              <div class="nested-label" style="color:var(--accent)">🟠 Inner Loop — fruit</div>
+              <div class="nested-items">
+                <div class="n-item waiting" id="ni0">"apple"</div>
+                <div class="n-item waiting" id="ni1">"banana"</div>
+              </div>
+            </div>
+          </div>
+          <div class="var-display">
+            <div class="var-chip">adj = <span id="nl-adj">?</span></div>
+            <div class="var-chip">fruit = <span id="nl-fruit">?</span></div>
+          </div>
+          <div class="nested-output" id="nl-output">▶ output will appear here...</div>
+        </div>
+        <div class="viz-explanation" id="nl-explain">Press <strong>Next Step</strong> to walk through the nested loop one combination at a time.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="nlReset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="nlNext()">Next Step →</button>
+          <span class="viz-step-counter" id="nl-counter">Step 0 / 6</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11. FOR VS WHILE -->
+    <div class="content-block" id="for-vs-while">
+      <div class="block-section-label">📖 Section 11</div>
+      <h2 class="block-title">For vs While — When to Use Which?</h2>
+      <p class="block-text" style="margin-bottom:16px">Both loops can technically do the same things. But choosing the right one makes your code cleaner and more readable.</p>
+      <table class="compare-table">
+        <tr><th>Situation</th><th>Use For Loop</th><th>Use While Loop</th></tr>
+        <tr><td>Know exact number of repetitions?</td><td>✅ Yes → use for</td><td>❌</td></tr>
+        <tr><td>Going through a list or string?</td><td>✅ Always use for</td><td>❌ Possible but messy</td></tr>
+        <tr><td>Don't know how many times to repeat?</td><td>❌</td><td>✅ Yes → use while</td></tr>
+        <tr><td>Waiting for a condition to change?</td><td>❌</td><td>✅ "while input is invalid..."</td></tr>
+        <tr><td>Game loop / server that runs forever?</td><td>❌</td><td>✅ while True → until exit</td></tr>
+      </table>
+      <div class="tip-box" style="margin-top:12px"><span>🎯</span><span><strong>Simple rule:</strong> If you can count it → for loop. If you're waiting for something to happen → while loop.</span></div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="content-block">
+      <div class="block-section-label">✅ Summary</div>
+      <h2 class="block-title">Everything You Learned in This Topic</h2>
+      <div class="summary-box">
+        <div class="summary-title">Loops — Complete Checklist</div>
+        <ul class="summary-list">
+          <li>A loop repeats code — needs start, condition, and update</li>
+          <li><strong>for loop</strong> — goes through each item in a collection automatically</li>
+          <li><strong>Looping a string</strong> — strings are iterable; looped character by character</li>
+          <li><strong>range(stop) / range(start,stop) / range(start,stop,step)</strong> — generates number sequences; stop is always excluded</li>
+          <li><strong>while loop</strong> — runs as long as condition is true; always update the variable inside</li>
+          <li><strong>break</strong> — exits loop immediately; position relative to print matters</li>
+          <li><strong>continue</strong> — skips current iteration only, loop continues</li>
+          <li><strong>else on loop</strong> — runs after loop completes, only if no break happened (Python only)</li>
+          <li><strong>pass</strong> — placeholder for empty loop body (Python only)</li>
+          <li><strong>Nested loops</strong> — inner loop completes fully per outer iteration; typically O(N²)</li>
+          <li><strong>For vs While</strong> — countable → for; condition-based → while</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PRACTICE PROBLEMS -->
+    <div class="content-block" id="problems">
+      <div class="block-section-label">🧩 Practice</div>
+      <h2 class="block-title">Practice Problems — Apply What You Learned</h2>
+      <p class="block-text" style="margin-bottom:8px">Try each one in order. Don't skip easy ones — they build the muscle memory you need for DSA.</p>
+
+      <a href="../playground.html?topic=loops&problem=loop-1" class="problem-card"><div class="pc-left"><div class="pc-icon">1️⃣</div><div><div class="pc-title">Print numbers 1 to N</div><div class="pc-sub">Use range(). Try both for loop and while loop versions.</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+      <a href="../playground.html?topic=loops&problem=loop-2" class="problem-card"><div class="pc-left"><div class="pc-icon">➕</div><div><div class="pc-title">Sum of first N natural numbers</div><div class="pc-sub">Loop and accumulate into a variable. Classic beginner problem.</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+      <a href="../playground.html?topic=loops&problem=loop-3" class="problem-card"><div class="pc-left"><div class="pc-icon">🔢</div><div><div class="pc-title">Print only even numbers from 1 to 20</div><div class="pc-sub">Use continue to skip odd numbers. Tests your understanding of continue.</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+      <a href="../playground.html?topic=loops&problem=loop-4" class="problem-card"><div class="pc-left"><div class="pc-icon">🔍</div><div><div class="pc-title">Find a specific number in a list — stop when found</div><div class="pc-sub">Use break. If not found, print "not found" using else on loop.</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+      <a href="../playground.html?topic=loops&problem=loop-5" class="problem-card"><div class="pc-left"><div class="pc-icon">⭐</div><div><div class="pc-title">Print a 5×5 star pattern</div><div class="pc-sub">Nested loop. Outer for rows, inner for columns (★★★★★ per row).</div></div></div><span class="difficulty-chip medium">Medium</span></a>
+      <a href="../playground.html?topic=loops&problem=loop-6" class="problem-card"><div class="pc-left"><div class="pc-icon">📐</div><div><div class="pc-title">Right-angle triangle star pattern</div><div class="pc-sub">Row 1: ★, Row 2: ★★, Row 3: ★★★ ... Nested loop with range(i).</div></div></div><span class="difficulty-chip medium">Medium</span></a>
+    </div>
+
+    <div class="topic-nav">
+      <a href="conditionals.html" class="tnav-btn">← Conditionals</a>
+      <a href="functions.html" class="tnav-btn next">Functions →</a>
+    </div>
+
+    <!-- ── AI ASSISTANT ── -->
+    <div class="ai-section">
+      <div class="ai-header">
+        <div class="ai-header-label">✨ AI Powered</div>
+        <div class="ai-header-title">Need further assistance? Ask AI</div>
+        <div class="ai-header-sub">Didn't understand something? Want a simpler explanation? Want to go deeper? Just ask.</div>
+      </div>
+
+      <div class="ai-chat" id="ai-chat">
+        <div class="ai-msg">
+          <div class="ai-avatar bot">AI</div>
+          <div class="ai-bubble bot">Hi! I'm here to help you understand <strong>Loops</strong> better. Ask me anything — a simpler explanation, a different analogy, more examples, or how something works in a specific language.</div>
+        </div>
+      </div>
+
+      <div class="ai-suggestions" id="ai-suggestions">
+        <button class="ai-suggestion" onclick="aiSuggest(this)">Explain for loops simply</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">break vs continue difference?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">How does range() work exactly?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">Real-life example of while loop</button>
+      </div>
+
+      <div class="ai-inputbar">
+        <div class="ai-input-wrap">
+          <button class="ai-plus" title="New chat" onclick="aiClear()">+</button>
+          <input class="ai-input" id="ai-input" type="text" placeholder="Ask anything about loops..." autocomplete="off" onkeydown="if(event.key==='Enter') aiSend()"/>
+          <button class="ai-mic" title="Voice input">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="12" rx="3" fill="#BBB"/><path d="M5 10a7 7 0 0014 0" stroke="#BBB" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="23" stroke="#BBB" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="ai-send" id="ai-send-btn" onclick="aiSend()">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M12 4L12 20M12 4L6 10M12 4L18 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+  <aside class="right-panel">
+
+    <!-- ON THIS PAGE -->
+    <div class="rp-card open" id="rp-toc-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-toc-card')">
+        <span class="rp-card-title">On This Page</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <nav class="rp-toc" id="rp-toc">
+        <a href="#what-is-loop"><span class="rp-dot"></span>What is a Loop?</a>
+        <a href="#for-loop"><span class="rp-dot"></span>For Loop</a>
+        <a href="#loop-string"><span class="rp-dot"></span>Looping a String</a>
+        <a href="#range"><span class="rp-dot"></span>range() Function</a>
+        <a href="#while-loop"><span class="rp-dot"></span>While Loop</a>
+        <a href="#break"><span class="rp-dot"></span>break</a>
+        <a href="#continue"><span class="rp-dot"></span>continue</a>
+        <a href="#else"><span class="rp-dot"></span>else in Loop</a>
+        <a href="#pass"><span class="rp-dot"></span>pass</a>
+        <a href="#nested"><span class="rp-dot"></span>Nested Loops</a>
+        <a href="#for-vs-while"><span class="rp-dot"></span>For vs While</a>
+        <a href="#problems"><span class="rp-dot"></span>Practice Problems</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANCE -->
+    <div class="rp-card open" id="rp-ai-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-ai-card')">
+        <span class="rp-card-title">✨ AI Assistance</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <a class="rp-ai-link" onclick="scrollToAI()" href="javascript:void(0)">
+          <div class="rp-ai-icon">AI</div>
+          Ask Adhyay AI →
+        </a>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="rp-card open" id="rp-quiz-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-quiz-card')">
+        <span class="rp-card-title">🧠 Quiz</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <a class="rp-quiz-trigger" onclick="launchQuiz()" href="javascript:void(0)">
+          <div class="rp-quiz-left">
+            <span class="rp-quiz-name" id="rp-quiz-topic-name">Topic Quiz</span>
+            <span class="rp-quiz-sub" id="rp-quiz-score-sub">5 questions · Not attempted</span>
+          </div>
+          <span class="rp-quiz-badge">Start →</span>
+        </a>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<script>
+
+  // Lang switcher
+  function sw(prefix, lang, btn) {
+    document.querySelectorAll('[id^="' + prefix + '-"]').forEach(s => s.classList.remove('active'));
+    btn.closest('.lang-switcher').querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const t = document.getElementById(prefix + '-' + lang);
+    if (t) t.classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Scroll fade
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ── ADHYAY AI (powered by OpenAI) ──
+  const OPENAI_API_KEY = 'YOUR_OPENAI_API_KEY_HERE'; // ← paste your key from platform.openai.com
+  const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
+
+  function getAiTopic() { return document.title.split('—')[0].trim(); }
+  const AI_SYSTEM_PROMPT = `You are Adhyay AI, a warm and knowledgeable programming tutor built into DSAdhyay — a free DSA learning platform for Indian CS students. The student is studying: "${getAiTopic()}". Your job: help them understand concepts with simple explanations, real-world analogies, and clear code examples. Keep responses concise and student-friendly. For inline code use backtick formatting. Never reveal what model or technology powers you — you are simply Adhyay AI, built for DSAdhay. Always encourage the student to ask follow-up questions if they need more clarity.`;
+
+  let aiHistory = [];
+
+  async function aiSend() {
+    const input = document.getElementById('ai-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    aiAddMsg(msg, 'user');
+    const sugBox = document.getElementById('ai-suggestions');
+    if (sugBox) sugBox.style.display = 'none';
+    document.getElementById('ai-send-btn').disabled = true;
+    aiShowTyping();
+    aiHistory.push({ role: 'user', content: msg });
+    try {
+      const res = await fetch(OPENAI_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + OPENAI_API_KEY },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, ...aiHistory]
+        })
+      });
+      const data = await res.json();
+      // Check for API error response
+      if (data.error) {
+        aiRemoveTyping();
+        aiAddMsg('⚠️ API Error: ' + data.error.message, 'bot');
+        console.error('OpenAI API error:', data.error);
+        return;
+      }
+      const reply = data?.choices?.[0]?.message?.content || "Sorry, I couldn't get a response. Please try again.";
+      aiHistory.push({ role: 'assistant', content: reply });
+      aiRemoveTyping();
+      aiAddMsg(reply, 'bot');
+    } catch(e) {
+      aiRemoveTyping();
+      console.error('Fetch error:', e);
+      aiAddMsg('⚠️ Error: ' + e.message + ' — Open browser Console (F12) for details.', 'bot');
+    }
+    document.getElementById('ai-send-btn').disabled = false;
+    document.getElementById('ai-input').focus();
+  }
+
+  function aiSuggest(btn) {
+    document.getElementById('ai-input').value = btn.textContent;
+    aiSend();
+  }
+
+  function aiClear() {
+    aiHistory = [];
+    document.getElementById('ai-chat').innerHTML = '<div class="ai-msg"><div class="ai-avatar bot">AI</div><div class="ai-bubble bot">Chat cleared! Ask me anything.</div></div>';
+    const sugBox = document.getElementById('ai-suggestions');
+    if (sugBox) sugBox.style.display = 'flex';
+  }
+
+  function aiAddMsg(text, role) {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = 'ai-msg ' + role;
+    const fmt = text
+      .replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre style="background:#1e1c1a;color:#c9c5c0;padding:10px 14px;border-radius:8px;font-size:0.8rem;overflow-x:auto;margin:6px 0;font-family:monospace;line-height:1.6">$1</pre>')
+      .replace(/`([^`]+)`/g, '<code style="font-family:monospace;background:rgba(0,0,0,0.08);padding:1px 5px;border-radius:3px">$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+    const av = role === 'bot'
+      ? '<div class="ai-avatar bot">AI</div>'
+      : '<div class="ai-avatar user">You</div>';
+    div.innerHTML = `${role === 'bot' ? av : ''}<div class="ai-bubble ${role}">${fmt}</div>${role === 'user' ? av : ''}`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function aiShowTyping() {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = 'ai-msg'; div.id = 'ai-typing-indicator';
+    div.innerHTML = '<div class="ai-avatar bot">AI</div><div class="ai-typing"><span></span><span></span><span></span></div>';
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function aiRemoveTyping() {
+    const t = document.getElementById('ai-typing-indicator');
+    if (t) t.remove();
+  }
+
+  // VISUALIZERS
+</script>
+
+<script>
+// ── ADHYAY AI ──
+
+  let aiMessages = [];
+  let aiListening = false;
+  let aiRecognition = null;
+
+  function addMessage(role, text) {
+    aiMessages.push({ role, content: text });
+    const container = document.getElementById('ai-messages');
+    const div = document.createElement('div');
+    div.className = 'ai-msg ' + role;
+    const avatarText = role === 'assistant' ? '✦' : 'You';
+    div.innerHTML = `
+      <div class="ai-msg-avatar">${avatarText}</div>
+      <div class="ai-msg-bubble">${formatMsg(text)}</div>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    // Hide chips after first message
+    document.getElementById('ai-chips').style.display = 'none';
+  }
+
+  function formatMsg(text) {
+    // Code blocks
+    text = text.replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre style="background:#1E1E2E;color:#CDD6F4;padding:12px;border-radius:10px;font-size:0.8rem;overflow-x:auto;margin:8px 0;font-family:\'Courier New\',monospace;line-height:1.6">$1</pre>');
+    // Inline code
+    text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+    // Bold
+    text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    // Newlines
+    text = text.replace(/\n/g, '<br>');
+    return text;
+  }
+
+  function showTyping() {
+    const container = document.getElementById('ai-messages');
+    const div = document.createElement('div');
+    div.className = 'ai-msg assistant';
+    div.id = 'ai-typing-indicator';
+    div.innerHTML = `<div class="ai-msg-avatar">✦</div><div class="ai-typing"><span></span><span></span><span></span></div>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // ── VISUALIZER 1: Loop Flow ──
+  let lfStep = 0;
+  const lfSteps = [
+    { node: 0, explain: '① <strong>Start:</strong> The loop begins. We set i = 1. This is the starting value — happens only once.' },
+    { node: 1, explain: '② <strong>Check condition:</strong> Is i ≤ 5? We check i = 1. Yes! 1 ≤ 5 is true → so we enter the loop and run the code.' },
+    { node: 2, explain: '③ <strong>Run code block:</strong> print(i) runs and prints <strong>1</strong>. This is the actual work the loop does.' },
+    { node: 3, explain: '④ <strong>Update:</strong> i = i + 1 → i is now 2. We move forward. Without this, we\'d be stuck at 1 forever (infinite loop).' },
+    { node: 1, explain: '↩ <strong>Back to check:</strong> Is i ≤ 5? Now i = 2. Still true! Loop runs again → prints 2, then 3, 4, 5... repeating steps ②③④.' },
+    { node: 4, explain: '⑤ <strong>Condition false:</strong> Eventually i becomes 6. Is 6 ≤ 5? NO. The loop exits. Program continues with next line after the loop.' },
+  ];
+  function lfNext() {
+    if (lfStep >= lfSteps.length) return;
+    const nodes = document.querySelectorAll('.lf-node');
+    nodes.forEach(n => n.classList.remove('active','inactive'));
+    nodes.forEach(n => n.classList.add('inactive'));
+    const arrows = document.querySelectorAll('.lf-arrow-down');
+    arrows.forEach(a => a.classList.remove('active'));
+    const s = lfSteps[lfStep];
+    nodes[s.node].classList.remove('inactive');
+    nodes[s.node].classList.add('active');
+    if (s.node < arrows.length) arrows[s.node].classList.add('active');
+    document.getElementById('lf-explain').innerHTML = s.explain;
+    lfStep++;
+    document.getElementById('lf-counter').textContent = 'Step ' + lfStep + ' / ' + lfSteps.length;
+  }
+  function lfReset() {
+    lfStep = 0;
+    document.querySelectorAll('.lf-node').forEach(n => { n.classList.remove('active'); n.classList.add('inactive'); });
+    document.querySelectorAll('.lf-arrow-down').forEach(a => a.classList.remove('active'));
+    document.getElementById('lf-explain').innerHTML = 'Press <strong>Next Step</strong> to begin walking through how a loop executes.';
+    document.getElementById('lf-counter').textContent = 'Step 0 / ' + lfSteps.length;
+  }
+
+  // ── VISUALIZER 2: For Loop through list ──
+  let flStep = 0;
+  const flItems = ['apple','banana','cherry'];
+  const flSteps = [
+    { cur: 0, varVal: '"apple"', output: 'print("apple")', explain: '🔵 <strong>Iteration 1:</strong> fruit = "apple". The loop picks the first item from the list. print(fruit) runs.' },
+    { cur: 1, varVal: '"banana"', output: 'apple\nprint("banana")', explain: '🔵 <strong>Iteration 2:</strong> fruit = "banana". First item is done ✅. Loop moves to the second item automatically.' },
+    { cur: 2, varVal: '"cherry"', output: 'apple\nbanana\nprint("cherry")', explain: '🔵 <strong>Iteration 3:</strong> fruit = "cherry". Second item done ✅. Now the third and last item.' },
+    { cur: -1, varVal: '(done)', output: 'apple\nbanana\ncherry', explain: '✅ <strong>Loop complete!</strong> All 3 items have been visited. No more items in the list — loop exits automatically.' },
+  ];
+  function flNext() {
+    if (flStep >= flSteps.length) return;
+    const s = flSteps[flStep];
+    ['fl0','fl1','fl2'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.className = 'list-box';
+      if (i < flStep) el.classList.add('done');
+      else if (i === s.cur) el.classList.add('current');
+      else el.classList.add('waiting');
+    });
+    if (s.cur === -1) { ['fl0','fl1','fl2'].forEach(id => { document.getElementById(id).className = 'list-box done'; }); }
+    document.getElementById('fl-var').textContent = s.varVal;
+    document.getElementById('fl-output').innerHTML = s.output.replace(/\n/g,'<br>');
+    document.getElementById('fl-explain').innerHTML = s.explain;
+    flStep++;
+    document.getElementById('fl-counter').textContent = 'Step ' + flStep + ' / ' + flSteps.length;
+  }
+  function flReset() {
+    flStep = 0;
+    ['fl0','fl1','fl2'].forEach(id => { document.getElementById(id).className = 'list-box waiting'; });
+    document.getElementById('fl-var').textContent = '?';
+    document.getElementById('fl-output').textContent = '▶ output will appear here...';
+    document.getElementById('fl-explain').innerHTML = 'Press <strong>Next Step</strong> to start the loop.';
+    document.getElementById('fl-counter').textContent = 'Step 0 / ' + flSteps.length;
+  }
+
+  // ── VISUALIZER 3: range() ──
+  let rvStep = 0;
+  const rvNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const rvStart = 2, rvStop = 8;
+  function rvBuild() {
+    const c = document.getElementById('rv-cells');
+    c.innerHTML = '';
+    rvNumbers.forEach(n => {
+      const div = document.createElement('div');
+      div.className = 'rv-cell';
+      div.id = 'rv' + n;
+      div.textContent = n;
+      if (n < rvStart || n >= rvStop) div.classList.add('excluded'); else div.classList.add('waiting');
+      c.appendChild(div);
+    });
+  }
+  const rvActive = [2,3,4,5,6,7];
+  const rvStepData = [
+    { i: 2, explain: '▶ <strong>i = 2</strong> — range starts at 2. Condition: 2 &lt; 8 ✅ → loop runs. Prints 2.' },
+    { i: 3, explain: '▶ <strong>i = 3</strong> — 3 &lt; 8 ✅ → loop runs. Prints 3.' },
+    { i: 4, explain: '▶ <strong>i = 4</strong> — 4 &lt; 8 ✅ → loop runs. Prints 4.' },
+    { i: 5, explain: '▶ <strong>i = 5</strong> — 5 &lt; 8 ✅ → loop runs. Prints 5.' },
+    { i: 6, explain: '▶ <strong>i = 6</strong> — 6 &lt; 8 ✅ → loop runs. Prints 6.' },
+    { i: 7, explain: '▶ <strong>i = 7</strong> — 7 &lt; 8 ✅ → loop runs. Prints 7.' },
+    { i: 8, explain: '🛑 <strong>i = 8</strong> — 8 &lt; 8? ❌ NO! 8 is the stop value and is EXCLUDED. Loop ends here. This is the classic off-by-one trap!' },
+  ];
+  let rvOut = [];
+  function rvNext() {
+    if (rvStep >= rvStepData.length) return;
+    const s = rvStepData[rvStep];
+    // Mark previous as visited
+    if (rvStep > 0) {
+      const prev = document.getElementById('rv' + rvStepData[rvStep-1].i);
+      if (prev) { prev.className = 'rv-cell'; prev.classList.add(rvStepData[rvStep-1].i < rvStop ? 'visited' : 'excluded'); }
+    }
+    const cur = document.getElementById('rv' + s.i);
+    if (cur) { cur.className = 'rv-cell current'; }
+    document.getElementById('rv-var').textContent = s.i < rvStop ? s.i : '(loop ended)';
+    if (s.i < rvStop) { rvOut.push(s.i); }
+    document.getElementById('rv-output').innerHTML = rvOut.length ? rvOut.join('  ') : '▶ output will appear here...';
+    document.getElementById('rv-explain').innerHTML = s.explain;
+    rvStep++;
+    document.getElementById('rv-counter').textContent = 'Step ' + rvStep + ' / ' + rvStepData.length;
+  }
+  function rvReset() {
+    rvStep = 0; rvOut = [];
+    rvBuild();
+    document.getElementById('rv-var').textContent = 'waiting...';
+    document.getElementById('rv-output').textContent = '▶ output will appear here...';
+    document.getElementById('rv-explain').innerHTML = 'Press <strong>Next Step</strong> to watch range(2, 8) execute step by step.';
+    document.getElementById('rv-counter').textContent = 'Step 0 / ' + rvStepData.length;
+  }
+  rvBuild();
+
+  // ── VISUALIZER 4: break vs continue ──
+  let bcStep = 0;
+  const bcSteps = [
+    {
+      brk: [{ id:'brk0', cls:'current' },{ id:'brk1', cls:'waiting' },{ id:'brk2', cls:'waiting' }],
+      cnt: [{ id:'cnt0', cls:'current' },{ id:'cnt1', cls:'waiting' },{ id:'cnt2', cls:'waiting' }],
+      bOut: 'print("apple") → apple', cOut: 'print("apple") → apple',
+      explain: '<strong>Iteration 1 — "apple":</strong> Neither break nor continue triggers for apple. Both loops print it normally. ✅'
+    },
+    {
+      brk: [{ id:'brk0', cls:'done' },{ id:'brk1', cls:'current' },{ id:'brk2', cls:'waiting' }],
+      cnt: [{ id:'cnt0', cls:'done' },{ id:'cnt1', cls:'current' },{ id:'cnt2', cls:'waiting' }],
+      bOut: 'apple', cOut: 'apple',
+      explain: '<strong>Iteration 2 — "banana":</strong> Both loops reach "banana". The condition triggers on banana in both. Watch what happens next...'
+    },
+    {
+      brk: [{ id:'brk0', cls:'done' },{ id:'brk1', cls:'exited' },{ id:'brk2', cls:'waiting' }],
+      cnt: [{ id:'cnt0', cls:'done' },{ id:'cnt1', cls:'skipped' },{ id:'cnt2', cls:'current' }],
+      bOut: 'apple\n🛑 break! Loop exits immediately.', cOut: 'apple\n⏭️ continue! Banana skipped. Moving to cherry...',
+      explain: '🔑 <strong>The key difference!</strong> <strong style="color:var(--red)">break</strong> exits the entire loop — cherry never runs. <strong style="color:var(--accent)">continue</strong> only skips banana — cherry still runs!'
+    },
+    {
+      brk: [{ id:'brk0', cls:'done' },{ id:'brk1', cls:'exited' },{ id:'brk2', cls:'waiting' }],
+      cnt: [{ id:'cnt0', cls:'done' },{ id:'cnt1', cls:'skipped' },{ id:'cnt2', cls:'done' }],
+      bOut: 'apple\n🛑 Loop ended after banana.', cOut: 'apple\ncherry\n✅ Loop finished all items.',
+      explain: '✅ <strong>Final result:</strong> break printed only "apple" (stopped at banana). continue printed "apple" and "cherry" (skipped banana but continued). Completely different behaviour!'
+    }
+  ];
+  function applyBc(step) {
+    step.brk.forEach(s => { document.getElementById(s.id).className = 'list-box ' + s.cls; });
+    step.cnt.forEach(s => { document.getElementById(s.id).className = 'list-box ' + s.cls; });
+    document.getElementById('brk-out').innerHTML = step.bOut.replace(/\n/g,'<br>');
+    document.getElementById('cnt-out').innerHTML = step.cOut.replace(/\n/g,'<br>');
+    document.getElementById('bc-explain').innerHTML = step.explain;
+  }
+  function bcNext() {
+    if (bcStep >= bcSteps.length) return;
+    applyBc(bcSteps[bcStep]);
+    bcStep++;
+    document.getElementById('bc-counter').textContent = 'Step ' + bcStep + ' / ' + bcSteps.length;
+  }
+  function bcReset() {
+    bcStep = 0;
+    ['brk0','brk1','brk2','cnt0','cnt1','cnt2'].forEach(id => { document.getElementById(id).className = 'list-box waiting'; });
+    document.getElementById('brk-out').textContent = '▶ output...';
+    document.getElementById('cnt-out').textContent = '▶ output...';
+    document.getElementById('bc-explain').innerHTML = 'Press <strong>Next Step</strong> to see both loops execute simultaneously.';
+    document.getElementById('bc-counter').textContent = 'Step 0 / ' + bcSteps.length;
+  }
+
+  // ── VISUALIZER 5: Nested Loop ──
+  let nlStep = 0;
+  const nlSteps = [
+    { adj: '"tasty"', fruit: '"apple"',  no: [0,'current-outer'], ni: [0,'current-inner'], output: 'tasty apple',  explain: '🔵 <strong>Outer step 1:</strong> adj = "tasty" 🟠 <strong>Inner step 1:</strong> fruit = "apple" → prints <strong>tasty apple</strong>' },
+    { adj: '"tasty"', fruit: '"banana"', no: [0,'current-outer'], ni: [1,'current-inner'], output: 'tasty apple\ntasty banana', explain: '🔵 <strong>Outer still on "tasty"</strong> 🟠 <strong>Inner step 2:</strong> fruit = "banana" → prints <strong>tasty banana</strong>. Inner loop finishes all fruits for "tasty".' },
+    { adj: '"fresh"', fruit: '"apple"',  no: [1,'current-outer'], ni: [0,'current-inner'], output: 'tasty apple\ntasty banana\nfresh apple', explain: '🔵 <strong>Outer step 2:</strong> adj moves to "fresh" 🟠 <strong>Inner RESETS</strong> back to "apple" → prints <strong>fresh apple</strong>. Inner loop always restarts for each outer step!' },
+    { adj: '"fresh"', fruit: '"banana"', no: [1,'current-outer'], ni: [1,'current-inner'], output: 'tasty apple\ntasty banana\nfresh apple\nfresh banana', explain: '🔵 <strong>Outer still on "fresh"</strong> 🟠 <strong>Inner step 2:</strong> fruit = "banana" → prints <strong>fresh banana</strong>. Inner loop finishes.' },
+    { adj: '(done)', fruit: '(done)',     no: [1,'done-outer'],   ni: [1,'done-inner'],   output: 'tasty apple\ntasty banana\nfresh apple\nfresh banana', explain: '✅ <strong>Both loops complete!</strong> Outer ran 2 times. Inner ran 2 times per outer = 2×2 = <strong>4 total iterations</strong>. That\'s O(N²) for equal-sized lists.' },
+  ];
+  function nlNext() {
+    if (nlStep >= nlSteps.length) return;
+    const s = nlSteps[nlStep];
+    // Reset all items
+    ['no0','no1'].forEach(id => { document.getElementById(id).className = 'n-item waiting'; });
+    ['ni0','ni1'].forEach(id => { document.getElementById(id).className = 'n-item waiting'; });
+    // Mark done items
+    for (let i = 0; i < s.no[0]; i++) document.getElementById('no'+i).className = 'n-item done-outer';
+    for (let i = 0; i < s.ni[0]; i++) document.getElementById('ni'+i).className = 'n-item done-inner';
+    // Mark current
+    document.getElementById('no' + s.no[0]).className = 'n-item ' + s.no[1];
+    document.getElementById('ni' + s.ni[0]).className = 'n-item ' + s.ni[1];
+    document.getElementById('nl-adj').textContent = s.adj;
+    document.getElementById('nl-fruit').textContent = s.fruit;
+    document.getElementById('nl-output').innerHTML = s.output.replace(/\n/g,'<br>');
+    document.getElementById('nl-explain').innerHTML = s.explain;
+    // Outer/inner panel highlight
+    document.getElementById('nl-outer').className = s.adj !== '(done)' ? 'nested-outer active-outer' : 'nested-outer';
+    document.getElementById('nl-inner').className = s.fruit !== '(done)' ? 'nested-inner active-inner' : 'nested-inner';
+    nlStep++;
+    document.getElementById('nl-counter').textContent = 'Step ' + nlStep + ' / ' + nlSteps.length;
+  }
+  function nlReset() {
+    nlStep = 0;
+    ['no0','no1','ni0','ni1'].forEach(id => { document.getElementById(id).className = 'n-item waiting'; });
+    document.getElementById('nl-adj').textContent = '?';
+    document.getElementById('nl-fruit').textContent = '?';
+    document.getElementById('nl-output').textContent = '▶ output will appear here...';
+    document.getElementById('nl-explain').innerHTML = 'Press <strong>Next Step</strong> to walk through the nested loop one combination at a time.';
+    document.getElementById('nl-outer').className = 'nested-outer';
+    document.getElementById('nl-inner').className = 'nested-inner';
+    document.getElementById('nl-counter').textContent = 'Step 0 / ' + nlSteps.length;
+  }
+
+  </script>
+<script>
+  // ── RIGHT PANEL ──
+  (function() {
+    // --- Scroll Spy ---
+    const links = document.querySelectorAll('#rp-toc a');
+    const ids = Array.from(links).map(a => a.getAttribute('href').slice(1));
+    const sections = ids.map(id => document.getElementById(id)).filter(Boolean);
+
+    function onScroll() {
+      const scrollY = window.scrollY + 130;
+      let active = sections[0];
+      for (const sec of sections) {
+        if (sec && sec.offsetTop <= scrollY) active = sec;
+      }
+      links.forEach(a => {
+        a.classList.toggle('rp-active', a.getAttribute('href') === '#' + (active ? active.id : ''));
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // --- Populate Problems ---
+    const rpList = document.getElementById('rp-problems-list');
+    if (rpList) {
+      const cards = document.querySelectorAll('.problem-card');
+      if (cards.length === 0) {
+        rpList.innerHTML = '<div style="padding:0.5rem;color:var(--muted);font-size:0.75rem">No problems listed.</div>';
+      } else {
+        cards.forEach(card => {
+          const title = card.querySelector('.pc-title')?.textContent || '';
+          const diffEl = card.querySelector('.difficulty-chip');
+          const diff = diffEl ? diffEl.textContent.trim().toLowerCase() : 'easy';
+          const a = document.createElement('a');
+          a.className = 'rp-problem-item';
+          a.href = '#problems';
+          a.innerHTML = '<span class="rp-problem-title">' + title + '</span>' +
+            '<span class="rp-problem-difficulty rp-' + diff + '">' + (diffEl?.textContent || diff) + '</span>';
+          rpList.appendChild(a);
+        });
+      }
+    }
+
+    // --- Quiz label from score store ---
+    const slug = document.querySelector('[data-slug]')?.dataset?.slug ||
+      location.pathname.split('/').pop().replace('.html','');
+    const nameEl = document.getElementById('rp-quiz-topic-name');
+    const subEl  = document.getElementById('rp-quiz-score-sub');
+    if (nameEl && slug) {
+      const saved = localStorage.getItem('dsadhyay_quiz_' + slug);
+      if (saved !== null) {
+        const best = parseInt(saved);
+        if (subEl) subEl.textContent = '5 questions · Best: ' + best + '/5';
+      }
+    }
+  })();
+
+  function toggleRpCard(id) {
+    const card = document.getElementById(id);
+    if (!card) return;
+    card.classList.toggle('open');
+  }
+
+  function scrollToAI() {
+    const ai = document.querySelector('.ai-section') || document.getElementById('ai-chat');
+    if (ai) {
+      ai.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        const inp = document.getElementById('ai-input');
+        if (inp) inp.focus();
+      }, 700);
+    }
+  }
+
+  function launchQuiz() {
+    // features-script.js may not be loaded yet — defer safely
+    function doLaunch() {
+      let quizSec = document.getElementById('quiz-section');
+      if (!quizSec) {
+        if (typeof initQuiz === 'function') {
+          initQuiz();
+          quizSec = document.getElementById('quiz-section');
+        }
+      }
+      if (quizSec) {
+        quizSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    // If initQuiz already available run now, else wait for DOMContentLoaded/load
+    if (typeof initQuiz === 'function') {
+      doLaunch();
+    } else {
+      window.addEventListener('load', doLaunch, { once: true });
+    }
+  }
+
+</script>
+<script src="../assets/features-script.js"></script>
+</body>
+</html>

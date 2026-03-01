@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Functions — DSAdhyay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body { background: #f4f2ed; color: #2c2824; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.7; }
+    a { color: inherit; text-decoration: none; }
+    ul, ol { list-style: none; }
+
+    :root {
+      --white:      #ffffff;
+      --off-white:  #f9f8f5;
+      --bg:         #f4f2ed;
+      --rule:       #dedad3;
+      --muted:      #8a8077;
+      --body:       #2c2824;
+      --heading:    #1a1512;
+      --accent:     #1a56db;
+      --accent-bg:  #eef3fd;
+      --success:    #1a7f4b;
+      --success-bg: #eaf5ef;
+      --warn:       #b45309;
+      --warn-bg:    #fef3cd;
+      --danger:     #c0392b;
+      --danger-bg:  #fdf0ef;
+      --tag-bg:     #ede9e2;
+      --nav-h:      60px;
+      --serif:  'Source Serif 4', Georgia, serif;
+      --sans:   'IBM Plex Sans', system-ui, sans-serif;
+      --mono:   'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    /* NAV */
+    .nav {
+      position: sticky; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+    }
+    .nav-logo {
+      font-family: var(--serif); font-weight: 700; font-size: 1.15rem;
+      color: var(--heading); letter-spacing: -0.01em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-back {
+      font-size: 0.875rem; font-weight: 500; color: var(--muted);
+      display: flex; align-items: center; gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    .nav-back:hover { color: var(--accent); }
+
+    /* LAYOUT */
+    .page-wrap {
+      max-width: 1520px; margin: 0 auto;
+      display: grid; grid-template-columns: 220px 1fr 240px;
+      gap: 0; padding: 2.5rem 0 5rem;
+    }
+    @media (max-width: 1024px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .right-panel { display: none; }
+    }
+
+    /* SIDEBAR */
+    .sidebar { position: sticky; top: calc(var(--nav-h) + 1.5rem); height: fit-content; padding: 0 1rem 0 1.5rem; }
+
+    .sidebar-section { margin-bottom: 1.25rem; }
+    .sidebar-label {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .sidebar-progress-wrap {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 8px; padding: 0.85rem 1rem;
+    }
+    .sidebar-progress-bar {
+      height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; margin-bottom: 0.4rem;
+    }
+    .sidebar-progress-fill {
+      height: 100%; background: var(--accent); border-radius: 2px;
+    }
+    .sidebar-progress-text {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+      display: flex; justify-content: space-between;
+    }
+
+    .sidebar-nav { background: var(--white); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+    .sidebar-nav a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.55rem 1rem; font-size: 0.8125rem; color: var(--muted);
+      border-bottom: 1px solid var(--rule); transition: all 0.12s;
+    }
+    .sidebar-nav a:last-child { border-bottom: none; }
+    .sidebar-nav a:hover { background: var(--off-white); color: var(--heading); }
+    .sidebar-nav a.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+    .sidebar-nav a.sub { padding-left: 2rem; font-size: 0.775rem; }
+    .sidebar-nav a .dot-indicator {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    /* CONTENT */
+    .content { min-width: 0; padding: 0 2.5rem; }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .breadcrumb a { color: var(--accent); }
+    .breadcrumb span { color: var(--rule); }
+
+    /* TOPIC HEADER */
+    .topic-header {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 12px; padding: 2rem 2rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .topic-phase {
+      font-family: var(--mono); font-size: 0.72rem;
+      color: var(--accent); letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 0.75rem;
+    }
+    .topic-title {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      color: var(--heading); letter-spacing: -0.02em;
+      line-height: 1.15; margin-bottom: 0.75rem;
+    }
+    .topic-subtitle {
+      font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 1.25rem;
+    }
+    .topic-meta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .meta-chip {
+      font-family: var(--mono); font-size: 0.72rem;
+      background: var(--tag-bg); color: var(--muted);
+      padding: 0.25rem 0.65rem; border-radius: 4px;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--accent-bg); border: 1px solid #c7d8f8;
+      border-radius: 10px; padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .toc-heading {
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.85rem;
+    }
+    .toc-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem;
+    }
+    @media (max-width: 600px) { .toc-grid { grid-template-columns: 1fr; } }
+    .toc-grid li a {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.4rem 0.6rem; border-radius: 6px;
+      font-size: 0.8125rem; color: var(--body);
+      transition: background 0.12s;
+    }
+    .toc-grid li a:hover { background: white; }
+    .toc-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: white;
+      font-size: 0.65rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* CONTENT BLOCKS */
+    .content-block {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 12px; padding: 1.75rem 2rem;
+      margin-bottom: 1.25rem;
+    }
+    .block-section-label {
+      font-family: var(--mono); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .block-title {
+      font-family: var(--serif); font-weight: 600;
+      font-size: 1.25rem; color: var(--heading);
+      letter-spacing: -0.01em; margin-bottom: 0.85rem; line-height: 1.3;
+    }
+    .block-text {
+      font-size: 0.9375rem; color: var(--muted); line-height: 1.85;
+    }
+    .block-text strong { color: var(--body); font-weight: 500; }
+    .block-text code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--accent-bg); color: var(--accent);
+      padding: 0.1em 0.4em; border-radius: 3px;
+    }
+    .block-text + .block-text { margin-top: 0.85rem; }
+
+    /* ANALOGY BOX */
+    .analogy-box {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: var(--warn-bg); border: 1px solid #f6d88a;
+      border-radius: 10px; padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .analogy-icon { font-size: 1.5rem; flex-shrink: 0; line-height: 1; }
+    .analogy-text { font-size: 0.9rem; color: var(--body); line-height: 1.7; }
+    .analogy-text strong { font-weight: 600; }
+
+    /* NOTE / WARNING / TIP */
+    .note-box, .warning-box, .tip-box {
+      border-radius: 0 8px 8px 0; padding: 0.75rem 1rem;
+      margin: 0.85rem 0; font-size: 0.875rem; line-height: 1.65;
+    }
+    .note-box { background: var(--success-bg); border-left: 3px solid var(--success); color: #155136; }
+    .warning-box { background: var(--danger-bg); border-left: 3px solid var(--danger); color: var(--danger); }
+    .tip-box { background: var(--accent-bg); border-left: 3px solid var(--accent); color: #1040a8; }
+    .note-box code, .tip-box code, .warning-box code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 3px;
+    }
+
+    /* LANGUAGE SWITCHER */
+    .lang-switcher { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .lang-btn {
+      padding: 0.35rem 0.9rem; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.75rem; font-weight: 500;
+      cursor: pointer; border: 1.5px solid var(--rule);
+      background: var(--white); color: var(--muted);
+      transition: all 0.15s;
+    }
+    .lang-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+    .lang-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* CODE BLOCKS */
+    .code-section { display: none; }
+    .code-section.active { display: block; }
+
+    .code-wrap {
+      background: #1e1c1a; border-radius: 8px; overflow: hidden;
+      margin-bottom: 0.75rem; border: 1px solid rgba(255,255,255,0.05);
+    }
+    .code-topbar {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.6rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.07);
+      background: #171512;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; } .dot-y { background: #febc2e; } .dot-g { background: #28c840; }
+    .code-lang-label {
+      margin-left: auto; font-family: var(--mono); font-size: 0.7rem;
+      color: #6e9ef5; letter-spacing: 0.06em;
+    }
+    pre {
+      padding: 1.1rem 1.25rem; font-family: var(--mono);
+      font-size: 0.82rem; line-height: 1.85; overflow-x: auto;
+      color: #c9c5c0; white-space: pre;
+    }
+    .kw  { color: #7b8fff; font-weight: 500; }
+    .fn  { color: #ffb86c; }
+    .str { color: #50fa7b; }
+    .cm  { color: #5a5650; font-style: italic; }
+    .num { color: #ff9580; }
+
+    /* TABLES */
+    .iter-table, .compare-table {
+      width: 100%; border-collapse: collapse; margin: 1rem 0;
+      font-size: 0.85rem; border-radius: 8px; overflow: hidden;
+    }
+    .iter-table th, .compare-table th {
+      background: var(--heading); color: white;
+      padding: 0.65rem 1rem; text-align: left;
+      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+    .iter-table td, .compare-table td {
+      padding: 0.65rem 1rem; border-bottom: 1px solid var(--rule);
+      color: var(--muted);
+    }
+    .iter-table tr:last-child td, .compare-table tr:last-child td { border-bottom: none; }
+    .iter-table tr:nth-child(even) td,
+    .compare-table tr:nth-child(even) td { background: var(--off-white); }
+
+    /* FLOW DIAGRAM */
+    .flow-diagram {
+      background: var(--accent-bg); border: 1px solid #c7d8f8;
+      border-radius: 10px; padding: 1.25rem; margin: 1rem 0;
+    }
+    .flow-label {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .flow-step {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: white; border: 1px solid var(--rule);
+      border-radius: 8px; padding: 0.65rem 1rem;
+      font-size: 0.875rem; color: var(--body); margin-bottom: 0;
+    }
+    .flow-step.diamond { background: var(--warn-bg); border-color: #f6d88a; }
+    .flow-step.end { background: var(--danger-bg); border-color: #f5b7b1; }
+    .flow-icon {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; flex-shrink: 0; font-family: var(--mono);
+    }
+    .flow-arrow { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); padding: 0.2rem 0 0.2rem 1.5rem; }
+
+    /* RANGE VISUAL */
+    .range-visual { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.75rem 0; }
+    .rv-wrap { text-align: center; }
+    .rv-box {
+      width: 42px; height: 42px; display: flex; align-items: center;
+      justify-content: center; font-weight: 600; font-size: 0.85rem;
+      border: 2px solid; border-radius: 8px;
+    }
+    .rv-in  { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .rv-out { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); opacity: 0.6; text-decoration: line-through; }
+    .rv-label { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .range-option {
+      background: var(--off-white); border: 1px solid var(--rule);
+      border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem;
+    }
+    .range-option-title {
+      font-weight: 500; font-size: 0.9375rem; margin-bottom: 0.75rem;
+    }
+    .range-option-title code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--accent-bg); color: var(--accent);
+      padding: 0.1em 0.4em; border-radius: 3px;
+    }
+
+    /* VISUALIZER */
+    .viz-box {
+      background: #f0f2fd; border: 1.5px solid #c7d0f8;
+      border-radius: 12px; padding: 1.5rem; margin: 1.25rem 0;
+    }
+    .viz-title {
+      font-family: var(--mono); font-size: 0.8rem; font-weight: 500;
+      color: var(--accent); margin-bottom: 0.25rem;
+    }
+    .viz-subtitle { font-size: 0.8125rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .viz-stage {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 8px; padding: 1.25rem; min-height: 100px; margin-bottom: 1rem;
+    }
+    .viz-explanation {
+      background: var(--accent-bg); border-radius: 8px;
+      padding: 0.75rem 1rem; font-size: 0.875rem; color: var(--body);
+      line-height: 1.6; margin-top: 0.75rem; min-height: 44px;
+    }
+    .viz-controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.85rem; }
+    .viz-btn {
+      padding: 0.45rem 1.1rem; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+      cursor: pointer; border: none; transition: all 0.15s;
+    }
+    .viz-btn-next { background: var(--accent); color: white; }
+    .viz-btn-next:hover { opacity: 0.88; }
+    .viz-btn-reset { background: var(--off-white); color: var(--muted); border: 1.5px solid var(--rule); }
+    .viz-btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+    .viz-step-counter { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-left: auto; }
+
+    /* LIST VIZ */
+    .list-viz { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
+    .list-item { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+    .list-box {
+      width: 72px; height: 52px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.82rem; border: 2px solid;
+      transition: all 0.3s; font-family: var(--mono);
+    }
+    .list-box.waiting { background: white; border-color: var(--rule); color: var(--muted); }
+    .list-box.current { background: var(--accent); border-color: var(--accent); color: white; transform: translateY(-6px); box-shadow: 0 6px 16px rgba(26,86,219,0.25); }
+    .list-box.done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .list-box.skipped { background: var(--warn-bg); border-color: #e8a020; color: #b45309; opacity: 0.7; text-decoration: line-through; }
+    .list-box.exited { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .list-label { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+
+    .var-display { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.65rem; }
+    .var-chip {
+      background: var(--heading); color: white;
+      font-family: var(--mono); font-size: 0.8rem;
+      padding: 0.3rem 0.85rem; border-radius: 6px;
+    }
+    .var-chip span { color: #ffd700; }
+    .output-line {
+      background: #1e1c1a; color: #50fa7b;
+      font-family: var(--mono); font-size: 0.8rem;
+      border-radius: 8px; padding: 0.6rem 1rem; min-height: 36px;
+    }
+
+    /* LOOP FLOW VIZ */
+    .loop-flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .lf-node {
+      padding: 0.6rem 1.5rem; border-radius: 8px;
+      font-size: 0.875rem; font-weight: 500; border: 2px solid;
+      text-align: center; min-width: 240px;
+      transition: all 0.3s;
+    }
+    .lf-node.inactive { opacity: 0.3; transform: scale(0.97); }
+    .lf-node.active  { opacity: 1; transform: scale(1.03); box-shadow: 0 4px 16px rgba(26,86,219,0.2); }
+    .lf-arrow-down { font-family: var(--mono); font-size: 1rem; color: var(--muted); margin: 0.25rem 0; transition: color 0.2s; }
+    .lf-arrow-down.active { color: var(--accent); }
+    .lf-back-arrow { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); font-style: italic; margin: 0.2rem 0; }
+
+    /* NESTED LOOP VIZ */
+    .nested-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem; }
+    .nested-outer, .nested-inner {
+      background: var(--off-white); border: 2px solid var(--rule);
+      border-radius: 10px; padding: 0.85rem;
+      transition: all 0.2s;
+    }
+    .nested-outer.active-outer { border-color: var(--accent); background: var(--accent-bg); }
+    .nested-inner.active-inner { border-color: var(--warn); background: var(--warn-bg); }
+    .nested-label { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.6rem; }
+    .nested-items { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .n-item {
+      min-width: 60px; height: 36px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 600; border: 2px solid;
+      font-family: var(--mono); transition: all 0.25s; padding: 0 0.5rem;
+    }
+    .n-item.waiting { background: white; border-color: var(--rule); color: var(--muted); }
+    .n-item.current-outer { background: var(--accent); border-color: var(--accent); color: white; }
+    .n-item.done-outer { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .n-item.current-inner { background: var(--warn); border-color: var(--warn); color: white; transform: scale(1.1); }
+    .n-item.done-inner { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .nested-output { background: #1e1c1a; color: #50fa7b; font-family: var(--mono); font-size: 0.78rem; border-radius: 8px; padding: 0.75rem 1rem; min-height: 36px; line-height: 1.85; }
+
+    /* RANGE CELLS */
+    .range-viz-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .rv-cell {
+      width: 40px; height: 40px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; border: 2px solid;
+      font-family: var(--mono); transition: all 0.3s;
+    }
+    .rv-cell.waiting  { background: white; border-color: var(--rule); color: var(--muted); }
+    .rv-cell.excluded { background: var(--bg); border-color: var(--rule); color: var(--rule); }
+    .rv-cell.current  { background: var(--accent); border-color: var(--accent); color: white; transform: scale(1.15); box-shadow: 0 4px 12px rgba(26,86,219,0.3); }
+    .rv-cell.visited  { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    /* SUMMARY BOX */
+    .summary-box {
+      background: linear-gradient(135deg, var(--accent-bg), var(--success-bg));
+      border: 1px solid #c7d8f8; border-radius: 12px; padding: 1.5rem 1.75rem;
+    }
+    .summary-title {
+      font-family: var(--serif); font-weight: 700; font-size: 1.1rem;
+      color: var(--heading); margin-bottom: 1rem;
+    }
+    .summary-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .summary-list li {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      font-size: 0.875rem; color: var(--body); line-height: 1.6;
+    }
+    .summary-list li::before { content: '→'; font-family: var(--mono); color: var(--success); flex-shrink: 0; }
+
+    /* PRACTICE PROBLEMS */
+    .problem-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.25rem; border-radius: 10px;
+      border: 1.5px solid var(--rule); background: var(--off-white);
+      text-decoration: none; color: inherit;
+      transition: all 0.2s; margin-top: 0.75rem;
+    }
+    .problem-card:hover { border-color: var(--accent); background: var(--accent-bg); transform: translateX(3px); }
+    .pc-left { display: flex; align-items: center; gap: 0.85rem; }
+    .pc-icon { font-size: 1.5rem; }
+    .pc-title { font-weight: 500; font-size: 0.9375rem; color: var(--heading); }
+    .pc-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+    .difficulty-chip {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      padding: 0.2rem 0.6rem; border-radius: 4px; white-space: nowrap;
+    }
+    .easy   { background: var(--success-bg); color: var(--success); }
+    .medium { background: var(--warn-bg);    color: var(--warn); }
+    .hard   { background: var(--danger-bg);  color: var(--danger); }
+
+    /* TOPIC NAV */
+    .topic-nav {
+      display: flex; justify-content: space-between;
+      gap: 1rem; margin-top: 2rem;
+    }
+    .tnav-btn {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.65rem 1.35rem; border-radius: 8px;
+      font-family: var(--sans); font-size: 0.875rem; font-weight: 500;
+      border: 1.5px solid var(--rule); color: var(--body); background: white;
+      transition: all 0.15s; text-decoration: none;
+    }
+    .tnav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tnav-btn.next { background: var(--accent); color: white; border-color: var(--accent); }
+    .tnav-btn.next:hover { opacity: 0.88; }
+
+    /* AI ASSISTANT */
+    .ai-section {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 12px; overflow: hidden; margin-top: 1.5rem;
+    }
+    .ai-header { padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--rule); }
+    .ai-header-label {
+      font-family: var(--mono); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.3rem;
+    }
+    .ai-header-title { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; color: var(--heading); margin-bottom: 0.2rem; }
+    .ai-header-sub { font-size: 0.8125rem; color: var(--muted); }
+    .ai-chat {
+      padding: 1.25rem 1.5rem; max-height: 380px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem;
+      scroll-behavior: smooth;
+    }
+    .ai-chat::-webkit-scrollbar { width: 4px; }
+    .ai-chat::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 2px; }
+    .ai-msg { display: flex; gap: 0.65rem; align-items: flex-start; animation: msgIn 0.2s ease; }
+    .ai-msg.user { flex-direction: row-reverse; }
+    @keyframes msgIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .ai-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 0.62rem; font-weight: 600;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .ai-avatar.bot { background: var(--accent); color: white; }
+    .ai-avatar.user { background: var(--heading); color: white; }
+    .ai-bubble {
+      max-width: 80%; padding: 0.65rem 0.9rem; border-radius: 12px;
+      font-size: 0.875rem; line-height: 1.7;
+    }
+    .ai-bubble.bot { background: var(--off-white); border: 1px solid var(--rule); color: var(--body); border-top-left-radius: 3px; }
+    .ai-bubble.user { background: var(--accent); color: white; border-top-right-radius: 3px; }
+    .ai-bubble code { font-family: var(--mono); font-size: 0.82em; background: rgba(0,0,0,0.08); padding: 0.1em 0.35em; border-radius: 3px; }
+    .ai-bubble.user code { background: rgba(255,255,255,0.2); }
+    .ai-typing { display: flex; gap: 4px; align-items: center; padding: 0.65rem 0.9rem; background: var(--off-white); border-radius: 12px; border-top-left-radius: 3px; width: fit-content; }
+    .ai-typing span { width: 6px; height: 6px; background: var(--muted); border-radius: 50%; animation: typingDot 1.2s infinite; }
+    .ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingDot { 0%,60%,100% { transform:translateY(0); opacity:0.4; } 30% { transform:translateY(-4px); opacity:1; } }
+    .ai-suggestions { display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0 1.5rem 0.75rem; }
+    .ai-suggestion {
+      font-family: var(--mono); font-size: 0.75rem;
+      background: var(--accent-bg); color: var(--accent);
+      border: 1px solid #c7d8f8; border-radius: 20px;
+      padding: 0.35rem 0.85rem; cursor: pointer; transition: all 0.15s;
+    }
+    .ai-suggestion:hover { background: var(--accent); color: white; }
+    .ai-inputbar { padding: 0.75rem 1rem 1rem; }
+    .ai-input-wrap {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: var(--off-white); border-radius: 24px;
+      padding: 0.35rem 0.35rem 0.35rem 1rem;
+      border: 1.5px solid var(--rule); transition: border-color 0.15s;
+    }
+    .ai-input-wrap:focus-within { border-color: var(--accent); background: white; }
+    .ai-input {
+      flex: 1; border: none; background: transparent;
+      font-family: var(--sans); font-size: 0.875rem; color: var(--body); outline: none;
+    }
+    .ai-input::placeholder { color: #bbb; }
+    .ai-send {
+      width: 34px; height: 34px; background: var(--heading);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; border: none; flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .ai-send:hover:not(:disabled) { background: var(--accent); }
+    .ai-send:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ai-send svg { width: 14px; height: 14px; }
+
+
+    /* RIGHT PANEL */
+    .right-panel {
+      position: sticky; top: calc(var(--nav-h) + 1.5rem);
+      height: fit-content; padding: 0 1.5rem 0 0.5rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .rp-card {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 10px; overflow: hidden;
+    }
+    .rp-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer; user-select: none;
+      transition: background 0.12s;
+    }
+    .rp-card-header:hover { background: var(--off-white); }
+    .rp-card-title {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    }
+    .rp-card-arrow {
+      font-size: 0.65rem; color: var(--muted); transition: transform 0.2s;
+    }
+    .rp-card.open .rp-card-arrow { transform: rotate(180deg); }
+    .rp-card-body { display: none; }
+    .rp-card.open .rp-card-body { display: block; }
+
+    /* On This Page TOC */
+    .rp-toc a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.38rem 0.9rem; font-size: 0.775rem; color: var(--muted);
+      border-bottom: 1px solid var(--rule); transition: all 0.12s;
+      line-height: 1.35;
+    }
+    .rp-toc a:last-child { border-bottom: none; }
+    .rp-toc a:hover { background: var(--off-white); color: var(--heading); }
+    .rp-toc a.rp-active {
+      background: var(--accent-bg); color: var(--accent); font-weight: 500;
+      border-left: 2px solid var(--accent);
+    }
+    .rp-toc a .rp-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--rule); flex-shrink: 0; transition: background 0.15s;
+    }
+    .rp-toc a.rp-active .rp-dot { background: var(--accent); }
+
+    /* AI Assistance link */
+    .rp-ai-link {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.7rem 0.9rem; font-size: 0.8rem; color: var(--accent);
+      font-weight: 500; cursor: pointer; transition: background 0.12s;
+      text-decoration: none;
+    }
+    .rp-ai-link:hover { background: var(--accent-bg); }
+    .rp-ai-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem; font-weight: 700; flex-shrink: 0;
+      font-family: var(--mono);
+    }
+
+    /* Problems in right panel */
+    .rp-problem-item {
+      display: flex; flex-direction: column; gap: 0.18rem;
+      padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--rule);
+      font-size: 0.775rem; color: var(--body); transition: background 0.12s;
+      cursor: pointer; text-decoration: none;
+    }
+    .rp-problem-item:last-child { border-bottom: none; }
+    .rp-problem-item:hover { background: var(--off-white); }
+    .rp-problem-title { font-weight: 500; color: var(--heading); line-height: 1.3; font-size: 0.75rem; }
+    .rp-problem-difficulty {
+      font-family: var(--mono); font-size: 0.62rem; font-weight: 500;
+      padding: 0.1rem 0.4rem; border-radius: 3px; display: inline-block; width: fit-content;
+    }
+    .rp-easy   { background: var(--success-bg); color: var(--success); }
+    .rp-medium { background: var(--warn-bg);    color: var(--warn); }
+    .rp-hard   { background: var(--danger-bg);  color: var(--danger); }
+
+    /* Quiz trigger in right panel */
+    .rp-quiz-trigger {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 0.9rem; cursor: pointer; transition: background 0.12s;
+      text-decoration: none; color: inherit;
+    }
+    .rp-quiz-trigger:hover { background: var(--off-white); }
+    .rp-quiz-left { display: flex; flex-direction: column; gap: 0.15rem; }
+    .rp-quiz-name { font-size: 0.8rem; font-weight: 500; color: var(--heading); }
+    .rp-quiz-sub  { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+    .rp-quiz-badge {
+      font-family: var(--mono); font-size: 0.65rem; font-weight: 600;
+      background: var(--accent); color: white;
+      padding: 0.2rem 0.55rem; border-radius: 4px; white-space: nowrap;
+    }
+
+            /* FADE UP */
+    .fade-up { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.45s ease; }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+  </style>
+  <link rel="stylesheet" href="../assets/features-style.css"/>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">DSA<span>dhyay</span></div>
+  <a class="nav-back" href="../index.html">← Home</a>
+</nav>
+
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Phase 0 Progress</div>
+      <div class="sidebar-progress-wrap">
+        <div class="sidebar-progress-bar">
+          <div class="sidebar-progress-fill" style="width:67%"></div>
+        </div>
+        <div class="sidebar-progress-text">
+          <span>Topic 4 of 6</span><span>67%</span>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Phase 0 Topics</div>
+            <nav class="sidebar-nav">
+        <a href="variables.html" class="" data-slug="variables"><span class="progress-dot"></span>Variables & Data Types</a>
+        <a href="conditionals.html" class="" data-slug="conditionals"><span class="progress-dot"></span>Conditionals</a>
+        <a href="loops.html" class="" data-slug="loops"><span class="progress-dot"></span>Loops</a>
+        <a href="functions.html" class=" active" data-slug="functions"><span class="progress-dot"></span>Functions</a>
+        <a href="dry-running.html" class="" data-slug="dry-running"><span class="progress-dot"></span>Dry Running Code</a>
+        <a href="time-complexity.html" class="" data-slug="time-complexity"><span class="progress-dot"></span>Time Complexity</a>
+      </nav>
+    </div>
+      <div class="sidebar-section">
+      <div class="sidebar-label">Bookmarks</div>
+      <div class="bookmarks-widget">
+        <div id="bookmarks-widget-list"><div class="bookmark-empty">No bookmarks yet</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>›</span>
+      <span>Phase 0</span>
+      <span>›</span>
+      <span>Functions</span>
+    </div>
+
+    
+
+    <div class="topic-header">
+      <div class="topic-phase">🌱 Phase 0 · Programming Basics · Topic 4 of 6</div>
+      <h1 class="topic-title">⚙️ Functions</h1>
+      <p class="topic-subtitle">A function is a named block of code that does one specific job. Instead of writing the same logic ten times in your program, you write it once — give it a name — and call it whenever you need it. Functions are how you stop repeating yourself. They are also how every large program stays manageable. From sorting algorithms to web servers, everything is built from functions.</p>
+      <div class="topic-meta">
+        <div class="meta-chip">⏱️ 40 min read</div>
+        <div class="meta-chip">🟢 Beginner</div>
+        <div class="meta-chip">💻 4 Languages</div>
+        <div class="meta-chip">🎬 3 Visualizers</div>
+      </div>
+    </div>
+
+    <div class="toc">
+      <div class="toc-heading">📋 What you'll learn in this topic</div>
+      <ol class="toc-grid">
+        <li><a href="#what-is"><span class="toc-num">1</span> What is a Function?</a></li>
+        <li><a href="#why"><span class="toc-num">2</span> Why Use Functions? (DRY)</a></li>
+        <li><a href="#anatomy"><span class="toc-num">3</span> Anatomy of a Function</a></li>
+        <li><a href="#define-call"><span class="toc-num">4</span> Defining vs Calling</a></li>
+        <li><a href="#params"><span class="toc-num">5</span> Parameters & Arguments</a></li>
+        <li><a href="#return"><span class="toc-num">6</span> Return Values</a></li>
+        <li><a href="#multiple-params"><span class="toc-num">7</span> Multiple Parameters</a></li>
+        <li><a href="#default-params"><span class="toc-num">8</span> Default Parameters</a></li>
+        <li><a href="#scope"><span class="toc-num">9</span> Scope — Local vs Global</a></li>
+        <li><a href="#return-vs-print"><span class="toc-num">10</span> Return vs Print</a></li>
+        <li><a href="#lang-syntax"><span class="toc-num">11</span> Syntax Across Languages</a></li>
+        <li><a href="#mistakes"><span class="toc-num">12</span> Common Mistakes</a></li>
+        <li><a href="#problems"><span class="toc-num">13</span> Practice Problems</a></li>
+      </ol>
+    </div>
+
+    <!-- ── 1. WHAT IS A FUNCTION ── -->
+    <div class="content-block" id="what-is">
+      <div class="block-section-label">📖 Section 1</div>
+      <h2 class="block-title">What is a Function?</h2>
+      <p class="block-text">
+        A <strong>function</strong> is a named, reusable block of code that performs a specific task. You write it once. You can run it as many times as you want, from anywhere in your program, just by calling its name.<br/><br/>
+        Think about what happens in your code without functions — if you need to find the maximum of two numbers in five different places, you write that logic five times. That's five places to update if you find a bug. Five places to get wrong. Functions solve this. You write the logic once, name it <code>find_max</code>, and call it five times.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">🎛️</div>
+        <div class="analogy-text">
+          <strong>Real world analogy — A vending machine:</strong> A vending machine is a perfect function. You walk up to it (call it), you put in what it needs — money and a selection (inputs), and it gives you back a snack (output). You don't need to understand the mechanics inside — the heating coil, the conveyor, the change machine. You just use it. Every time. The machine does the same job reliably. That's what a function does — it hides complexity, accepts inputs, does its job, and gives you a result.
+        </div>
+      </div>
+
+      <p class="block-text" style="margin-top:16px">
+        Functions appear in all programming languages. The keyword used to define them differs — Python uses <code>def</code>, C and C++ and Java write the return type before the name — but the concept is universal: <strong>a named block of code you can call repeatedly.</strong>
+      </p>
+    </div>
+
+    <!-- ── 2. WHY USE FUNCTIONS ── -->
+    <div class="content-block" id="why">
+      <div class="block-section-label">📖 Section 2</div>
+      <h2 class="block-title">Why Use Functions? — The DRY Principle</h2>
+      <p class="block-text">
+        The most important principle in all of programming is called <strong>DRY — Don't Repeat Yourself.</strong> Every time you write the same code in two places, you've created a problem. If that code has a bug, you have to fix it in two places. If requirements change, you update two places. If you forget one — you have a bug.
+      </p>
+
+      <div class="side-by-side">
+        <div class="sbs-card sbs-bad">
+          <div class="sbs-header">❌ Without functions — repetition everywhere</div>
+          <pre style="font-size:0.78rem;line-height:1.7;background:none;padding:0"><span class="cm"># Want area of 3 rectangles</span>
+area1 = <span class="num">5</span> * <span class="num">3</span>
+<span class="fn">print</span>(area1)
+
+area2 = <span class="num">7</span> * <span class="num">4</span>
+<span class="fn">print</span>(area2)
+
+area3 = <span class="num">9</span> * <span class="num">2</span>
+<span class="fn">print</span>(area3)
+
+<span class="cm"># 3 rectangles = 6 lines</span>
+<span class="cm"># 10 rectangles = 20 lines</span>
+<span class="cm"># Formula wrong? Fix in 3 places.</span></pre>
+        </div>
+        <div class="sbs-card sbs-good">
+          <div class="sbs-header">✅ With a function — write once, use many times</div>
+          <pre style="font-size:0.78rem;line-height:1.7;background:none;padding:0"><span class="kw">def</span> <span class="fn">get_area</span>(length, width):
+    <span class="kw">return</span> length * width
+
+<span class="fn">print</span>(<span class="fn">get_area</span>(<span class="num">5</span>, <span class="num">3</span>))
+<span class="fn">print</span>(<span class="fn">get_area</span>(<span class="num">7</span>, <span class="num">4</span>))
+<span class="fn">print</span>(<span class="fn">get_area</span>(<span class="num">9</span>, <span class="num">2</span>))
+
+<span class="cm"># Formula wrong? Fix in 1 place.</span>
+<span class="cm"># 10 rectangles = still 10 lines</span>
+<span class="cm"># Code tells a story: get area</span></pre>
+        </div>
+      </div>
+
+      <p class="block-text" style="margin-top:4px">Functions give you three things: <strong>no repetition</strong> (write once, call many times), <strong>readability</strong> (code that reads like sentences — <code>calculate_tax()</code>, <code>find_winner()</code>), and <strong>easier debugging</strong> (fix in one place, fixed everywhere).</p>
+    </div>
+
+    <!-- ── 3. ANATOMY OF A FUNCTION ── -->
+    <div class="content-block" id="anatomy">
+      <div class="block-section-label">📖 Section 3</div>
+      <h2 class="block-title">Anatomy of a Function — Every Part Explained</h2>
+      <p class="block-text">
+        Before writing functions, you need to know the name of every part. A function has five components, and each one has a specific job. Let's break down a Python function completely:
+      </p>
+
+      <div class="anatomy">
+        <div><span class="a-keyword">def</span> <span class="a-name">add_marks</span>(<span class="a-param">maths, science</span>):
+          <span class="a-label kw-l">① keyword</span>
+          <span class="a-label name-l">② function name</span>
+          <span class="a-label param-l">③ parameters</span>
+        </div>
+        <div style="margin-left:28px;color:var(--ink-light);font-size:0.8rem">— indent here means: this is the function body —</div>
+        <div style="margin-left:28px"><span class="a-body">    total = maths + science</span>
+          <span class="a-label body-l">④ body (the actual work)</span>
+        </div>
+        <div style="margin-left:28px"><span class="a-return">    return</span> <span class="a-body">total</span>
+          <span class="a-label ret-l">⑤ return statement</span>
+        </div>
+      </div>
+
+      <table class="compare-table" style="margin-top:20px">
+        <tr><th>#</th><th>Part</th><th>What it does</th><th>Required?</th></tr>
+        <tr><td>①</td><td><code>def</code></td><td>Keyword that tells Python: "I am about to define a function"</td><td>Yes</td></tr>
+        <tr><td>②</td><td>Function name</td><td>The name you'll use to call this function. Same naming rules as variables.</td><td>Yes</td></tr>
+        <tr><td>③</td><td>Parameters</td><td>Inputs the function expects, written inside parentheses. Can be empty: <code>()</code></td><td>Parentheses required, params optional</td></tr>
+        <tr><td>④</td><td>Body</td><td>The actual code that runs when the function is called. Must be indented in Python.</td><td>Yes</td></tr>
+        <tr><td>⑤</td><td><code>return</code></td><td>Sends a value back to whoever called the function. Without return, the function gives back <code>None</code>.</td><td>No (but usually needed)</td></tr>
+      </table>
+
+      <div class="note-box">💡 <strong>The parentheses are always required</strong> — even when there are no parameters. <code>def greet():</code> is valid. <code>def greet:</code> is a syntax error. The parentheses are how Python (and every language) knows it's a function definition, not just a variable.</div>
+    </div>
+
+    <!-- ── 4. DEFINING VS CALLING ── -->
+    <div class="content-block" id="define-call">
+      <div class="block-section-label">📖 Section 4</div>
+      <h2 class="block-title">Defining a Function vs Calling a Function</h2>
+      <p class="block-text">
+        This is where many beginners get confused. There are two completely separate things you do with a function — and if you mix them up, nothing works.
+      </p>
+      <p class="block-text" style="margin-top:12px">
+        <strong>Defining</strong> a function means writing the recipe. You're telling the program what this function does. At this point, <em>no code runs.</em> The computer just reads and memorises the definition.<br/><br/>
+        <strong>Calling</strong> a function means actually executing it. You give it the inputs, it runs the code in its body, and it gives back a result. A function can be called zero times, once, or a hundred times — the definition is written only once.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">📋</div>
+        <div class="analogy-text">
+          <strong>Analogy — Recipe vs Cooking:</strong> Writing a recipe in a notebook is defining a function. The food doesn't appear just because you wrote the recipe. Cooking is calling the function — you follow the recipe, use actual ingredients, and get actual food. You can cook the same recipe multiple times with different ingredients (different arguments) and get a result each time.
+        </div>
+      </div>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('dc','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('dc','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('dc','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('dc','c',this)">🔧 C</button>
+      </div>
+      <div id="dc-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># ── DEFINING the function (nothing runs here) ──</span>
+<span class="kw">def</span> <span class="fn">greet</span>(name):
+    <span class="fn">print</span>(<span class="str">"Hello,"</span>, name)
+
+<span class="cm"># ── CALLING the function (this is when code actually runs) ──</span>
+<span class="fn">greet</span>(<span class="str">"Priya"</span>)    <span class="cm"># Output: Hello, Priya</span>
+<span class="fn">greet</span>(<span class="str">"Rahul"</span>)    <span class="cm"># Output: Hello, Rahul</span>
+<span class="fn">greet</span>(<span class="str">"Anjali"</span>)   <span class="cm"># Output: Hello, Anjali</span>
+
+<span class="cm"># One definition. Three calls. Three different results.</span></pre></div></div>
+
+      <div id="dc-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;string&gt;
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// ── DEFINING the function ──</span>
+<span class="kw">void</span> <span class="fn">greet</span>(string name) {
+    cout &lt;&lt; <span class="str">"Hello, "</span> &lt;&lt; name &lt;&lt; endl;
+}
+<span class="cm">// void = no return value. Just does something and exits.</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="cm">// ── CALLING the function ──</span>
+    <span class="fn">greet</span>(<span class="str">"Priya"</span>);
+    <span class="fn">greet</span>(<span class="str">"Rahul"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div id="dc-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">public class</span> Main {
+
+    <span class="cm">// ── DEFINING the function ──</span>
+    <span class="cm">// In Java, functions inside classes are called "methods"</span>
+    <span class="kw">static void</span> <span class="fn">greet</span>(String name) {
+        System.out.<span class="fn">println</span>(<span class="str">"Hello, "</span> + name);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        <span class="cm">// ── CALLING ──</span>
+        <span class="fn">greet</span>(<span class="str">"Priya"</span>);
+        <span class="fn">greet</span>(<span class="str">"Rahul"</span>);
+    }
+}</pre></div></div>
+
+      <div id="dc-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre>#<span class="kw">include</span> &lt;stdio.h&gt;
+
+<span class="cm">/* ── DEFINING the function ── */</span>
+<span class="kw">void</span> <span class="fn">greet</span>(<span class="kw">char</span>* name) {
+    <span class="fn">printf</span>(<span class="str">"Hello, %s\n"</span>, name);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="cm">/* ── CALLING ── */</span>
+    <span class="fn">greet</span>(<span class="str">"Priya"</span>);
+    <span class="fn">greet</span>(<span class="str">"Rahul"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div class="warning-box">⚠️ <strong>In C and C++:</strong> A function must be defined BEFORE the line where it is called — or you must write a "function prototype" at the top. Python and Java are more flexible about order. If you call a function in C before defining it, you'll get a compilation error.</div>
+
+      <!-- VISUALIZER 1: Define vs Call -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — Watch Define vs Call in Action</div>
+        <div class="viz-subtitle">Step through code line by line. See exactly when the function definition is read vs when it actually runs.</div>
+        <div class="viz-stage">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div>
+              <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-light);margin-bottom:10px">Code Lines</p>
+              <div id="dc-lines" style="font-family:'Courier New',monospace;font-size:0.8rem;line-height:2">
+                <div id="dcl0" style="padding:3px 8px;border-radius:6px;transition:all 0.3s">def greet(name):</div>
+                <div id="dcl1" style="padding:3px 8px;border-radius:6px;transition:all 0.3s">&nbsp;&nbsp;&nbsp;&nbsp;print("Hello,", name)</div>
+                <div id="dcl2" style="padding:3px 8px;border-radius:6px;transition:all 0.3s;margin-top:6px">greet("Priya")</div>
+                <div id="dcl3" style="padding:3px 8px;border-radius:6px;transition:all 0.3s">greet("Rahul")</div>
+              </div>
+            </div>
+            <div>
+              <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-light);margin-bottom:10px">What's Happening</p>
+              <div id="dc-status" style="background:var(--cream);border-radius:10px;padding:14px;font-size:0.82rem;min-height:80px;color:var(--ink-light)">Press Next Step to begin.</div>
+              <div class="output-line" id="dc-out" style="margin-top:10px;font-size:0.78rem">▶ output...</div>
+            </div>
+          </div>
+        </div>
+        <div class="viz-explanation" id="dc-explain">Press <strong>Next Step</strong> to walk through code line by line.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="dcReset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="dcNext()">Next Step →</button>
+          <span class="viz-step-counter" id="dc-counter">Step 0 / 5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 5. PARAMETERS & ARGUMENTS ── -->
+    <div class="content-block" id="params">
+      <div class="block-section-label">📖 Section 5</div>
+      <h2 class="block-title">Parameters & Arguments — Inputs to a Function</h2>
+      <p class="block-text">
+        A function without inputs can only do one fixed thing. What makes functions powerful is that you can pass different values in — and get different results out. This is done through <strong>parameters</strong> and <strong>arguments</strong>.<br/><br/>
+        The two words are related but not the same:
+      </p>
+
+      <table class="compare-table" style="margin-top:16px">
+        <tr><th>Term</th><th>When</th><th>What it is</th><th>Example</th></tr>
+        <tr><td><strong>Parameter</strong></td><td>In the function definition</td><td>A placeholder name — the function's "variable slot" waiting for input</td><td><code>def add(a, b)</code> — a and b are parameters</td></tr>
+        <tr><td><strong>Argument</strong></td><td>When calling the function</td><td>The actual value you pass in at the time of calling</td><td><code>add(5, 3)</code> — 5 and 3 are arguments</td></tr>
+      </table>
+
+      <div class="analogy-box" style="margin-top:16px">
+        <div class="analogy-icon">📬</div>
+        <div class="analogy-text">
+          <strong>Analogy — A form with blank fields:</strong> A bank form has fields: "Account Number: ___", "Amount: ___". Those blank fields are like parameters — they're there waiting to be filled. When you actually sit down and write your account number and deposit amount, those are the arguments — the real values going into the slots. The form (function) defines the fields. You (the caller) provide the actual values.
+        </div>
+      </div>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('pa','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('pa','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('pa','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('pa','c',this)">🔧 C</button>
+      </div>
+      <div id="pa-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># Parameters: 'base' and 'height' (names inside the definition)</span>
+<span class="kw">def</span> <span class="fn">triangle_area</span>(base, height):
+    area = <span class="num">0.5</span> * base * height
+    <span class="fn">print</span>(<span class="str">"Area ="</span>, area)
+
+<span class="cm"># Arguments: the actual numbers we pass when calling</span>
+<span class="fn">triangle_area</span>(<span class="num">6</span>, <span class="num">4</span>)    <span class="cm"># base=6, height=4  → Area = 12.0</span>
+<span class="fn">triangle_area</span>(<span class="num">10</span>, <span class="num">5</span>)   <span class="cm"># base=10, height=5 → Area = 25.0</span>
+<span class="fn">triangle_area</span>(<span class="num">3</span>, <span class="num">8</span>)    <span class="cm"># base=3,  height=8 → Area = 12.0</span></pre></div></div>
+
+      <div id="pa-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="cm">// Parameters in C++ must have their type declared</span>
+<span class="kw">void</span> <span class="fn">triangle_area</span>(<span class="kw">double</span> base, <span class="kw">double</span> height) {
+    <span class="kw">double</span> area = <span class="num">0.5</span> * base * height;
+    cout &lt;&lt; <span class="str">"Area = "</span> &lt;&lt; area &lt;&lt; endl;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">triangle_area</span>(<span class="num">6</span>, <span class="num">4</span>);    <span class="cm">// Area = 12</span>
+    <span class="fn">triangle_area</span>(<span class="num">10</span>, <span class="num">5</span>);   <span class="cm">// Area = 25</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div id="pa-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">static void</span> <span class="fn">triangleArea</span>(<span class="kw">double</span> base, <span class="kw">double</span> height) {
+    <span class="kw">double</span> area = <span class="num">0.5</span> * base * height;
+    System.out.<span class="fn">println</span>(<span class="str">"Area = "</span> + area);
+}
+
+<span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+    <span class="fn">triangleArea</span>(<span class="num">6</span>, <span class="num">4</span>);
+    <span class="fn">triangleArea</span>(<span class="num">10</span>, <span class="num">5</span>);
+}</pre></div></div>
+
+      <div id="pa-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">void</span> <span class="fn">triangle_area</span>(<span class="kw">double</span> base, <span class="kw">double</span> height) {
+    <span class="kw">double</span> area = <span class="num">0.5</span> * base * height;
+    <span class="fn">printf</span>(<span class="str">"Area = %.2f\n"</span>, area);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">triangle_area</span>(<span class="num">6</span>, <span class="num">4</span>);
+    <span class="fn">triangle_area</span>(<span class="num">10</span>, <span class="num">5</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div class="warning-box">⚠️ <strong>Arguments must match parameters in order and count.</strong> If your function has two parameters — <code>def fn(a, b)</code> — and you call it with one argument — <code>fn(5)</code> — you'll get an error. Python will say: "fn() missing 1 required positional argument: 'b'". The number of arguments you pass must exactly match the number of parameters defined.</div>
+    </div>
+
+    <!-- ── 6. RETURN VALUES ── -->
+    <div class="content-block" id="return">
+      <div class="block-section-label">📖 Section 6</div>
+      <h2 class="block-title">Return Values — Getting an Answer Back</h2>
+      <p class="block-text">
+        A function doesn't just run code — it can also <strong>send a value back</strong> to whoever called it. This is called the <strong>return value</strong>. You use the keyword <code>return</code> to do this.<br/><br/>
+        Without <code>return</code>, your function just does its work and exits. With <code>return</code>, it hands back a result. The caller can then use that result — store it in a variable, print it, use it in a calculation, pass it to another function.
+      </p>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('rv','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('rv','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('rv','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('rv','c',this)">🔧 C</button>
+      </div>
+      <div id="rv-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># This function RETURNS a value instead of printing it</span>
+<span class="kw">def</span> <span class="fn">square</span>(n):
+    <span class="kw">return</span> n * n
+
+<span class="cm"># The caller RECEIVES the returned value and can use it</span>
+result = <span class="fn">square</span>(<span class="num">5</span>)       <span class="cm"># result = 25</span>
+<span class="fn">print</span>(result)             <span class="cm"># 25</span>
+<span class="fn">print</span>(<span class="fn">square</span>(<span class="num">4</span>) + <span class="num">1</span>)     <span class="cm"># 17 (16 + 1) — use return value in expression</span>
+<span class="fn">print</span>(<span class="fn">square</span>(<span class="fn">square</span>(<span class="num">3</span>))) <span class="cm"># 81 — pass return value into another function call</span>
+
+<span class="cm"># What if we DON'T return?</span>
+<span class="kw">def</span> <span class="fn">square_bad</span>(n):
+    n * n               <span class="cm"># calculated but thrown away — nothing returned!</span>
+
+x = <span class="fn">square_bad</span>(<span class="num">5</span>)
+<span class="fn">print</span>(x)              <span class="cm"># None — because no return statement</span></pre></div></div>
+
+      <div id="rv-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="cm">// In C++, you declare the return TYPE before the function name</span>
+<span class="kw">int</span> <span class="fn">square</span>(<span class="kw">int</span> n) {      <span class="cm">// int = this function returns an int</span>
+    <span class="kw">return</span> n * n;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> result = <span class="fn">square</span>(<span class="num">5</span>);    <span class="cm">// result = 25</span>
+    cout &lt;&lt; result &lt;&lt; endl;     <span class="cm">// 25</span>
+    cout &lt;&lt; <span class="fn">square</span>(<span class="num">4</span>) + <span class="num">1</span>;    <span class="cm">// 17</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="cm">// void = function returns nothing</span>
+<span class="kw">void</span> <span class="fn">just_print</span>(<span class="kw">int</span> n) {
+    cout &lt;&lt; n;   <span class="cm">// no return needed for void</span>
+}</pre></div></div>
+
+      <div id="rv-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="cm">// Java: declare return type before function name</span>
+<span class="kw">static int</span> <span class="fn">square</span>(<span class="kw">int</span> n) {
+    <span class="kw">return</span> n * n;
+}
+
+<span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+    <span class="kw">int</span> result = <span class="fn">square</span>(<span class="num">5</span>);   <span class="cm">// 25</span>
+    System.out.<span class="fn">println</span>(result);
+    System.out.<span class="fn">println</span>(<span class="fn">square</span>(<span class="num">4</span>) + <span class="num">1</span>);  <span class="cm">// 17</span>
+}</pre></div></div>
+
+      <div id="rv-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">int</span> <span class="fn">square</span>(<span class="kw">int</span> n) {
+    <span class="kw">return</span> n * n;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> result = <span class="fn">square</span>(<span class="num">5</span>);
+    <span class="fn">printf</span>(<span class="str">"%d\n"</span>, result);          <span class="cm">/* 25 */</span>
+    <span class="fn">printf</span>(<span class="str">"%d\n"</span>, <span class="fn">square</span>(<span class="num">4</span>) + <span class="num">1</span>); <span class="cm">/* 17 */</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div class="note-box">💡 <strong>return also stops the function immediately.</strong> Any code written after a <code>return</code> statement inside the same function will never run. The function exits at that point and sends back the value.</div>
+    </div>
+
+    <!-- ── 7. MULTIPLE PARAMETERS ── -->
+    <div class="content-block" id="multiple-params">
+      <div class="block-section-label">📖 Section 7</div>
+      <h2 class="block-title">Multiple Parameters — Passing Several Inputs</h2>
+      <p class="block-text">
+        A function can accept any number of parameters — zero, one, two, five, ten. You separate them with commas. Each parameter is assigned the corresponding argument in the same position. First argument goes to first parameter, second to second, and so on. This is called <strong>positional matching</strong>.
+      </p>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('mp','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('mp','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('mp','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('mp','c',this)">🔧 C</button>
+      </div>
+      <div id="mp-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># Function with 3 parameters</span>
+<span class="kw">def</span> <span class="fn">student_report</span>(name, marks, subject):
+    <span class="fn">print</span>(<span class="str">f"{name} scored {marks} in {subject}"</span>)
+
+<span class="fn">student_report</span>(<span class="str">"Priya"</span>, <span class="num">92</span>, <span class="str">"Maths"</span>)
+<span class="cm"># name="Priya", marks=92, subject="Maths"</span>
+<span class="cm"># Output: Priya scored 92 in Maths</span>
+
+<span class="fn">student_report</span>(<span class="str">"Rahul"</span>, <span class="num">78</span>, <span class="str">"Science"</span>)
+<span class="cm"># Output: Rahul scored 78 in Science</span>
+
+<span class="cm"># Returning multiple values (Python only)</span>
+<span class="kw">def</span> <span class="fn">min_max</span>(a, b, c):
+    <span class="kw">return</span> <span class="fn">min</span>(a, b, c), <span class="fn">max</span>(a, b, c)
+
+lowest, highest = <span class="fn">min_max</span>(<span class="num">4</span>, <span class="num">9</span>, <span class="num">2</span>)
+<span class="fn">print</span>(lowest, highest)    <span class="cm"># 2 9</span></pre></div></div>
+
+      <div id="mp-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="kw">void</span> <span class="fn">student_report</span>(string name, <span class="kw">int</span> marks, string subject) {
+    cout &lt;&lt; name &lt;&lt; <span class="str">" scored "</span> &lt;&lt; marks &lt;&lt; <span class="str">" in "</span> &lt;&lt; subject &lt;&lt; endl;
+}
+
+<span class="cm">// In C++: can only return ONE value directly</span>
+<span class="cm">// To return two values, use a struct or pair</span>
+#<span class="kw">include</span> &lt;algorithm&gt;
+pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; <span class="fn">min_max</span>(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> c) {
+    <span class="kw">return</span> {<span class="fn">min</span>({a,b,c}), <span class="fn">max</span>({a,b,c})};
+}</pre></div></div>
+
+      <div id="mp-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">static void</span> <span class="fn">studentReport</span>(String name, <span class="kw">int</span> marks, String subject) {
+    System.out.<span class="fn">println</span>(name + <span class="str">" scored "</span> + marks + <span class="str">" in "</span> + subject);
+}
+
+<span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+    <span class="fn">studentReport</span>(<span class="str">"Priya"</span>, <span class="num">92</span>, <span class="str">"Maths"</span>);
+    <span class="fn">studentReport</span>(<span class="str">"Rahul"</span>, <span class="num">78</span>, <span class="str">"Science"</span>);
+}</pre></div></div>
+
+      <div id="mp-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">void</span> <span class="fn">student_report</span>(<span class="kw">char</span>* name, <span class="kw">int</span> marks, <span class="kw">char</span>* subject) {
+    <span class="fn">printf</span>(<span class="str">"%s scored %d in %s\n"</span>, name, marks, subject);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">student_report</span>(<span class="str">"Priya"</span>, <span class="num">92</span>, <span class="str">"Maths"</span>);
+    <span class="fn">student_report</span>(<span class="str">"Rahul"</span>, <span class="num">78</span>, <span class="str">"Science"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+    </div>
+
+    <!-- ── 8. DEFAULT PARAMETERS ── -->
+    <div class="content-block" id="default-params">
+      <div class="block-section-label">📖 Section 8</div>
+      <h2 class="block-title">Default Parameters — Optional Inputs with Fallback Values</h2>
+      <p class="block-text">
+        Sometimes a function has a parameter that you want to be optional. If the caller passes a value — use that. If they don't pass anything — use a sensible default. This is called a <strong>default parameter.</strong><br/><br/>
+        You define defaults by writing <code>parameter = default_value</code> in the function definition. Parameters with defaults must always come <em>after</em> parameters without defaults.
+      </p>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('dp','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('dp','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('dp','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('dp','c',this)">🔧 C</button>
+      </div>
+      <div id="dp-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># 'language' has a default value of "Python"</span>
+<span class="kw">def</span> <span class="fn">welcome</span>(name, language=<span class="str">"Python"</span>):
+    <span class="fn">print</span>(<span class="str">f"Welcome, {name}! You are learning {language}."</span>)
+
+<span class="fn">welcome</span>(<span class="str">"Priya"</span>)             <span class="cm"># Welcome, Priya! You are learning Python.</span>
+<span class="fn">welcome</span>(<span class="str">"Rahul"</span>, <span class="str">"Java"</span>)    <span class="cm"># Welcome, Rahul! You are learning Java.</span>
+<span class="fn">welcome</span>(<span class="str">"Anjali"</span>, <span class="str">"C++"</span>)   <span class="cm"># Welcome, Anjali! You are learning C++.</span>
+
+<span class="cm"># ❌ WRONG — default params must come AFTER required ones</span>
+<span class="cm"># def wrong(language="Python", name):  ← SyntaxError!</span></pre></div></div>
+
+      <div id="dp-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="cm">// C++ supports default parameters too</span>
+<span class="kw">void</span> <span class="fn">welcome</span>(string name, string language = <span class="str">"C++"</span>) {
+    cout &lt;&lt; <span class="str">"Welcome, "</span> &lt;&lt; name &lt;&lt; <span class="str">"! You are learning "</span> &lt;&lt; language &lt;&lt; endl;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">welcome</span>(<span class="str">"Priya"</span>);            <span class="cm">// Welcome, Priya! You are learning C++.</span>
+    <span class="fn">welcome</span>(<span class="str">"Rahul"</span>, <span class="str">"Java"</span>);   <span class="cm">// Welcome, Rahul! You are learning Java.</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div id="dp-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="cm">// Java does NOT support default parameters directly</span>
+<span class="cm">// Instead, you write OVERLOADED methods (same name, different params)</span>
+
+<span class="kw">static void</span> <span class="fn">welcome</span>(String name, String language) {
+    System.out.<span class="fn">println</span>(<span class="str">"Welcome, "</span> + name + <span class="str">"! You are learning "</span> + language);
+}
+
+<span class="cm">// Overload with just name → uses default "Java"</span>
+<span class="kw">static void</span> <span class="fn">welcome</span>(String name) {
+    <span class="fn">welcome</span>(name, <span class="str">"Java"</span>);  <span class="cm">// calls the version above with "Java" as default</span>
+}
+
+<span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+    <span class="fn">welcome</span>(<span class="str">"Priya"</span>);          <span class="cm">// Welcome, Priya! You are learning Java.</span>
+    <span class="fn">welcome</span>(<span class="str">"Rahul"</span>, <span class="str">"C++"</span>); <span class="cm">// Welcome, Rahul! You are learning C++.</span>
+}</pre></div></div>
+
+      <div id="dp-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="cm">/* C does NOT support default parameters at all */</span>
+<span class="cm">/* You must always pass all arguments explicitly */</span>
+
+<span class="kw">void</span> <span class="fn">welcome</span>(<span class="kw">char</span>* name, <span class="kw">char</span>* language) {
+    <span class="fn">printf</span>(<span class="str">"Welcome, %s! You are learning %s.\n"</span>, name, language);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">welcome</span>(<span class="str">"Priya"</span>, <span class="str">"C"</span>);    <span class="cm">/* must always pass both */</span>
+    <span class="fn">welcome</span>(<span class="str">"Rahul"</span>, <span class="str">"C"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div class="note-box">💡 <strong>Java uses overloading instead of defaults.</strong> Method overloading means defining multiple functions with the same name but different parameter lists. Java picks the right one based on what arguments you pass. C doesn't support either — you always provide all arguments.</div>
+    </div>
+
+    <!-- ── 9. SCOPE ── -->
+    <div class="content-block" id="scope">
+      <div class="block-section-label">📖 Section 9</div>
+      <h2 class="block-title">Scope — Local vs Global Variables</h2>
+      <p class="block-text">
+        <strong>Scope</strong> refers to where in your code a variable can be seen and used. Not every variable is accessible everywhere. A variable created inside a function lives only inside that function — it dies when the function exits. This is called <strong>local scope</strong>.<br/><br/>
+        A variable created outside any function — at the top level of your program — is called a <strong>global variable</strong>. It can be read from anywhere, including inside functions.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">🏠</div>
+        <div class="analogy-text">
+          <strong>Analogy — House vs Room:</strong> Imagine a house. There are things kept in the living room that everyone in the house can see — a TV, a sofa. Those are global. But if you go to your bedroom and put a book on your desk, only you can see it from your bedroom. If someone from the kitchen asks "where's the book?" — they don't know. The book is local to your room. Variables in functions are the same — they exist only inside that function. The function is the room.
+        </div>
+      </div>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('sc','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('sc','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('sc','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('sc','c',this)">🔧 C</button>
+      </div>
+      <div id="sc-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>score = <span class="num">100</span>    <span class="cm"># GLOBAL — lives outside any function</span>
+
+<span class="kw">def</span> <span class="fn">calculate</span>():
+    bonus = <span class="num">10</span>   <span class="cm"># LOCAL — lives only inside this function</span>
+    total = score + bonus  <span class="cm"># can READ global 'score' — okay</span>
+    <span class="fn">print</span>(total)           <span class="cm"># 110</span>
+
+<span class="fn">calculate</span>()
+<span class="fn">print</span>(score)  <span class="cm"># 100 — global still exists</span>
+<span class="cm"># print(bonus) ← NameError! 'bonus' doesn't exist outside the function</span>
+
+<span class="cm"># To MODIFY a global inside a function, you must say 'global'</span>
+<span class="kw">def</span> <span class="fn">update_score</span>():
+    <span class="kw">global</span> score
+    score = <span class="num">150</span>   <span class="cm"># now modifies the global one</span>
+
+<span class="fn">update_score</span>()
+<span class="fn">print</span>(score)   <span class="cm"># 150</span></pre></div></div>
+
+      <div id="sc-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="kw">int</span> score = <span class="num">100</span>;   <span class="cm">// GLOBAL — declared outside all functions</span>
+
+<span class="kw">void</span> <span class="fn">calculate</span>() {
+    <span class="kw">int</span> bonus = <span class="num">10</span>;   <span class="cm">// LOCAL — only exists inside calculate()</span>
+    <span class="kw">int</span> total = score + bonus;
+    cout &lt;&lt; total;   <span class="cm">// 110</span>
+}  <span class="cm">// bonus is destroyed here</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">calculate</span>();
+    <span class="cm">// cout &lt;&lt; bonus; ← error! bonus is out of scope</span>
+    cout &lt;&lt; score;   <span class="cm">// 100 — global accessible here</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div id="sc-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">public class</span> Main {
+    <span class="kw">static int</span> score = <span class="num">100</span>;   <span class="cm">// class-level = accessible by all methods</span>
+
+    <span class="kw">static void</span> <span class="fn">calculate</span>() {
+        <span class="kw">int</span> bonus = <span class="num">10</span>;    <span class="cm">// local to calculate()</span>
+        <span class="kw">int</span> total = score + bonus;
+        System.out.<span class="fn">println</span>(total);   <span class="cm">// 110</span>
+    }   <span class="cm">// bonus gone here</span>
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        <span class="fn">calculate</span>();
+        System.out.<span class="fn">println</span>(score);   <span class="cm">// 100</span>
+        <span class="cm">// System.out.println(bonus); ← error!</span>
+    }
+}</pre></div></div>
+
+      <div id="sc-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">int</span> score = <span class="num">100</span>;   <span class="cm">/* GLOBAL */</span>
+
+<span class="kw">void</span> <span class="fn">calculate</span>() {
+    <span class="kw">int</span> bonus = <span class="num">10</span>;   <span class="cm">/* LOCAL */</span>
+    <span class="kw">int</span> total = score + bonus;
+    <span class="fn">printf</span>(<span class="str">"%d\n"</span>, total);   <span class="cm">/* 110 */</span>
+}   <span class="cm">/* bonus destroyed */</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">calculate</span>();
+    <span class="fn">printf</span>(<span class="str">"%d\n"</span>, score);   <span class="cm">/* 100 */</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div style="margin-top:20px">
+        <p style="font-size:0.85rem;font-weight:600;color:var(--ink);margin-bottom:12px">Visual — What can see what:</p>
+        <div class="scope-box scope-global">
+          <div class="scope-label">🌍 Global Scope — visible everywhere</div>
+          <div class="scope-vars">
+            <div class="scope-var">score = 100</div>
+          </div>
+          <div class="scope-box scope-local" style="margin-top:14px">
+            <div class="scope-label">🔒 Inside calculate() — local scope</div>
+            <div class="scope-vars">
+              <div class="scope-var">bonus = 10</div>
+              <div class="scope-var">total = 110</div>
+            </div>
+            <p style="font-size:0.75rem;color:var(--accent);margin-top:8px;font-style:italic">Can READ 'score' from global ✅ &nbsp;|&nbsp; 'bonus' and 'total' invisible outside this box ❌</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box" style="margin-top:20px"><span>💡</span><span><strong>Best practice — avoid global variables.</strong> Relying on global variables makes your code hard to understand and debug. Always prefer passing values as arguments and returning results. Your functions should be self-contained — they get what they need through parameters and give back what they produce through return.</span></div>
+    </div>
+
+    <!-- ── 10. RETURN VS PRINT ── -->
+    <div class="content-block" id="return-vs-print">
+      <div class="block-section-label">📖 Section 10</div>
+      <h2 class="block-title">Return vs Print — The Confusion That Trips Everyone</h2>
+      <p class="block-text">
+        This is one of the most common points of confusion for beginners — and one of the most important to understand clearly. <strong>return and print are completely different things</strong>. They look like they do the same thing — they seem to "give you the value" — but they do not.
+      </p>
+
+      <table class="compare-table">
+        <tr><th></th><th>print()</th><th>return</th></tr>
+        <tr><td>What it does</td><td>Displays a value on the screen for the <em>human</em> to see</td><td>Sends a value back to the <em>code</em> that called the function</td></tr>
+        <tr><td>Who uses the result</td><td>Nobody — it's for display only. Code cannot use a printed value.</td><td>The caller — can store it, compute with it, pass it further</td></tr>
+        <tr><td>Function continues?</td><td>Yes — print doesn't stop the function</td><td>No — return exits the function immediately</td></tr>
+        <tr><td>Usable in expressions?</td><td>❌ <code>x = print(5)</code> gives x = None</td><td>✅ <code>x = square(5)</code> gives x = 25</td></tr>
+      </table>
+
+      <div class="side-by-side" style="margin-top:20px">
+        <div class="sbs-card sbs-bad">
+          <div class="sbs-header">❌ Using print — result is lost</div>
+          <pre style="font-size:0.78rem;line-height:1.7;background:none;padding:0"><span class="kw">def</span> <span class="fn">add</span>(a, b):
+    <span class="fn">print</span>(a + b)   <span class="cm"># displays 8</span>
+
+result = <span class="fn">add</span>(<span class="num">5</span>, <span class="num">3</span>)
+<span class="fn">print</span>(result)       <span class="cm"># None ← !</span>
+<span class="cm"># You can't use result in</span>
+<span class="cm"># calculations. It's gone.</span></pre>
+        </div>
+        <div class="sbs-card sbs-good">
+          <div class="sbs-header">✅ Using return — result is captured</div>
+          <pre style="font-size:0.78rem;line-height:1.7;background:none;padding:0"><span class="kw">def</span> <span class="fn">add</span>(a, b):
+    <span class="kw">return</span> a + b   <span class="cm"># sends back 8</span>
+
+result = <span class="fn">add</span>(<span class="num">5</span>, <span class="num">3</span>)
+<span class="fn">print</span>(result)       <span class="cm"># 8</span>
+<span class="cm"># result = 8, can use it</span>
+<span class="cm"># tax = result * 0.18</span></pre>
+        </div>
+      </div>
+
+      <div class="analogy-box" style="margin-top:16px">
+        <div class="analogy-icon">📢</div>
+        <div class="analogy-text">
+          <strong>Analogy — Announcing vs Handing over:</strong> Imagine you ask your classmate to calculate your percentage. If they announce it to the whole class — "Her percentage is 87%!" — you heard it, but you can't write it down or use it further. That's <code>print()</code>. If they write it on a piece of paper and hand it to you — that's <code>return</code>. Now you can put it in your notebook, add something to it, show it to someone else. The value is yours to use.
+        </div>
+      </div>
+
+      <!-- VISUALIZER 2: return vs print -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — Return vs Print, Side by Side</div>
+        <div class="viz-subtitle">Walk through both functions simultaneously. See exactly what happens to the value in each case.</div>
+        <div class="viz-stage">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div>
+              <p style="font-size:0.75rem;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">❌ print() version</p>
+              <div style="background:var(--cream);border-radius:10px;padding:12px;font-family:'Courier New',monospace;font-size:0.78rem;line-height:1.9">
+                <div id="rpv0" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">def add_print(a, b):</div>
+                <div id="rpv1" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">&nbsp;&nbsp;print(a + b)</div>
+                <div id="rpv2" style="transition:all 0.3s;padding:2px 6px;border-radius:4px;margin-top:6px">x = add_print(5, 3)</div>
+                <div id="rpv3" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">print("x is:", x)</div>
+              </div>
+              <div class="output-line" id="rp-out-p" style="margin-top:8px;font-size:0.75rem">▶ output...</div>
+            </div>
+            <div>
+              <p style="font-size:0.75rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">✅ return version</p>
+              <div style="background:var(--cream);border-radius:10px;padding:12px;font-family:'Courier New',monospace;font-size:0.78rem;line-height:1.9">
+                <div id="rrv0" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">def add_return(a, b):</div>
+                <div id="rrv1" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">&nbsp;&nbsp;return a + b</div>
+                <div id="rrv2" style="transition:all 0.3s;padding:2px 6px;border-radius:4px;margin-top:6px">y = add_return(5, 3)</div>
+                <div id="rrv3" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">print("y is:", y)</div>
+              </div>
+              <div class="output-line" id="rp-out-r" style="margin-top:8px;font-size:0.75rem">▶ output...</div>
+            </div>
+          </div>
+        </div>
+        <div class="viz-explanation" id="rp-explain">Press <strong>Next Step</strong> to walk through both functions and see what happens to the value in each case.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="rpReset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="rpNext()">Next Step →</button>
+          <span class="viz-step-counter" id="rp-counter">Step 0 / 5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 11. LANGUAGE SYNTAX ── -->
+    <div class="content-block" id="lang-syntax">
+      <div class="block-section-label">📖 Section 11</div>
+      <h2 class="block-title">Function Syntax Across All 4 Languages</h2>
+      <p class="block-text">
+        The concept of functions is the same everywhere. The syntax differs — mainly around how you declare return type and where you place the function. Here's the complete comparison:
+      </p>
+
+      <table class="compare-table">
+        <tr><th>Feature</th><th>Python</th><th>C</th><th>C++</th><th>Java</th></tr>
+        <tr><td>Keyword to define</td><td><code>def</code></td><td>return type before name</td><td>return type before name</td><td>access modifier + return type</td></tr>
+        <tr><td>Return type declared?</td><td>No — Python figures it out</td><td>Yes — must declare</td><td>Yes — must declare</td><td>Yes — must declare</td></tr>
+        <tr><td>No return value</td><td>Just omit return, or return None</td><td><code>void</code></td><td><code>void</code></td><td><code>void</code></td></tr>
+        <tr><td>Parameter types declared?</td><td>No — dynamic</td><td>Yes — every param needs type</td><td>Yes — every param needs type</td><td>Yes — every param needs type</td></tr>
+        <tr><td>Default parameters</td><td>✅ Supported</td><td>❌ Not supported</td><td>✅ Supported</td><td>❌ Use overloading instead</td></tr>
+        <tr><td>Must be in a class?</td><td>No</td><td>No</td><td>No</td><td>Yes — always inside a class</td></tr>
+        <tr><td>Name of "functions"</td><td>functions</td><td>functions</td><td>functions</td><td>methods (same concept)</td></tr>
+      </table>
+
+      <div class="lang-switcher" style="margin-top:20px">
+        <button class="lang-btn active" onclick="sw('ls','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('ls','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('ls','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('ls','c',this)">🔧 C</button>
+      </div>
+      <div id="ls-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python — Complete example</span></div>
+      <pre><span class="cm"># No return type needed. No type for parameters.</span>
+<span class="kw">def</span> <span class="fn">is_pass</span>(marks, passing_mark=<span class="num">35</span>):
+    <span class="kw">if</span> marks >= passing_mark:
+        <span class="kw">return</span> <span class="kw">True</span>
+    <span class="kw">return</span> <span class="kw">False</span>
+
+result = <span class="fn">is_pass</span>(<span class="num">60</span>)          <span class="cm"># True  — uses default 35</span>
+result = <span class="fn">is_pass</span>(<span class="num">30</span>, <span class="num">40</span>)      <span class="cm"># False — custom passing mark</span></pre></div></div>
+
+      <div id="ls-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++ — Complete example</span></div>
+      <pre><span class="cm">// Must declare: return type, and type of each parameter</span>
+<span class="kw">bool</span> <span class="fn">is_pass</span>(<span class="kw">int</span> marks, <span class="kw">int</span> passing_mark = <span class="num">35</span>) {
+    <span class="kw">if</span> (marks >= passing_mark)
+        <span class="kw">return true</span>;
+    <span class="kw">return false</span>;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">bool</span> r1 = <span class="fn">is_pass</span>(<span class="num">60</span>);       <span class="cm">// true</span>
+    <span class="kw">bool</span> r2 = <span class="fn">is_pass</span>(<span class="num">30</span>, <span class="num">40</span>);   <span class="cm">// false</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div id="ls-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java — Complete example</span></div>
+      <pre><span class="kw">public class</span> Main {
+
+    <span class="cm">// No default params in Java — use overloading</span>
+    <span class="kw">static boolean</span> <span class="fn">isPass</span>(<span class="kw">int</span> marks, <span class="kw">int</span> passingMark) {
+        <span class="kw">return</span> marks >= passingMark;
+    }
+
+    <span class="kw">static boolean</span> <span class="fn">isPass</span>(<span class="kw">int</span> marks) {
+        <span class="kw">return</span> <span class="fn">isPass</span>(marks, <span class="num">35</span>);   <span class="cm">// default = 35</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        System.out.<span class="fn">println</span>(<span class="fn">isPass</span>(<span class="num">60</span>));        <span class="cm">// true</span>
+        System.out.<span class="fn">println</span>(<span class="fn">isPass</span>(<span class="num">30</span>, <span class="num">40</span>));    <span class="cm">// false</span>
+    }
+}</pre></div></div>
+
+      <div id="ls-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C — Complete example</span></div>
+      <pre>#<span class="kw">include</span> &lt;stdbool.h&gt;
+
+<span class="cm">/* C: no defaults, must always pass all arguments */</span>
+<span class="kw">bool</span> <span class="fn">is_pass</span>(<span class="kw">int</span> marks, <span class="kw">int</span> passing_mark) {
+    <span class="kw">return</span> marks >= passing_mark;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">printf</span>(<span class="str">"%d\n"</span>, <span class="fn">is_pass</span>(<span class="num">60</span>, <span class="num">35</span>));   <span class="cm">/* 1 = true */</span>
+    <span class="fn">printf</span>(<span class="str">"%d\n"</span>, <span class="fn">is_pass</span>(<span class="num">30</span>, <span class="num">40</span>));   <span class="cm">/* 0 = false */</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+    </div>
+
+    <!-- ── VISUALIZER 3: Call Stack ── -->
+    <div class="content-block">
+      <div class="block-section-label">🎬 Interactive Visualizer</div>
+      <h2 class="block-title">The Call Stack — What Happens Inside the Computer</h2>
+      <p class="block-text">
+        Every time you call a function, the computer creates a temporary workspace for it called a <strong>stack frame</strong>. This frame holds the function's local variables and parameters. When the function returns, the frame is destroyed and control goes back to the caller.<br/><br/>
+        Multiple function calls stack on top of each other — hence the name <strong>call stack</strong>. The topmost frame is the one currently running. When it returns, we go back to the one below it.
+      </p>
+
+      <!-- VISUALIZER 3: Call Stack -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — The Call Stack Visualized</div>
+        <div class="viz-subtitle">Watch stack frames appear and disappear as functions are called and returned from. Click Next Step.</div>
+        <div class="viz-stage" style="min-height:200px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+            <div>
+              <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-light);margin-bottom:10px">Code Being Executed</p>
+              <div id="cs-codebox" style="font-family:'Courier New',monospace;font-size:0.78rem;line-height:1.9;background:var(--cream);border-radius:10px;padding:12px">
+                <div id="csl0" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">def square(n):</div>
+                <div id="csl1" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">&nbsp;&nbsp;result = n * n</div>
+                <div id="csl2" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">&nbsp;&nbsp;return result</div>
+                <div style="margin-top:6px"></div>
+                <div id="csl3" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">x = 4</div>
+                <div id="csl4" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">y = square(x)</div>
+                <div id="csl5" style="transition:all 0.3s;padding:2px 6px;border-radius:4px">print("y =", y)</div>
+              </div>
+            </div>
+            <div>
+              <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-light);margin-bottom:10px">Call Stack</p>
+              <div id="cs-stack">
+                <div id="csf-main" class="stack-frame sf-main" style="display:none">
+                  <div class="sf-header">🟦 main / global</div>
+                  <div class="sf-vars" id="csf-main-vars"></div>
+                </div>
+                <div id="csf-fn" class="stack-frame sf-fn" style="display:none;margin-top:8px">
+                  <div class="sf-header">🟧 square()</div>
+                  <div class="sf-vars" id="csf-fn-vars"></div>
+                  <div class="paused-note" id="csf-fn-note"></div>
+                </div>
+                <div id="cs-empty" style="color:var(--ink-light);font-size:0.8rem;font-style:italic;padding:10px">Stack is empty — program hasn't started yet.</div>
+              </div>
+              <div class="output-line" id="cs-out" style="margin-top:10px;font-size:0.78rem">▶ output...</div>
+            </div>
+          </div>
+        </div>
+        <div class="viz-explanation" id="cs-explain">Press <strong>Next Step</strong> to watch the call stack grow and shrink as functions run.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="csReset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="csNext()">Next Step →</button>
+          <span class="viz-step-counter" id="cs-counter">Step 0 / 7</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 12. COMMON MISTAKES ── -->
+    <div class="content-block" id="mistakes">
+      <div class="block-section-label">⚠️ Section 12</div>
+      <h2 class="block-title">Common Mistakes Students Make with Functions</h2>
+      <p class="block-text">These are the errors that appear again and again — in assignments, exams, and real code. Read each one carefully. Recognising these patterns will save you hours of debugging.</p>
+
+      <div class="warning-box" style="margin-top:16px">
+        <strong>① Calling before defining (C/C++ only)</strong><br/>
+        In C and C++, a function must be declared before the line where it's called. If you write the <code>main()</code> function first and then define <code>greet()</code> below it, the compiler doesn't know greet exists when it reads the call. Either move the definition above, or write a prototype at the top.
+      </div>
+
+      <div class="warning-box">
+        <strong>② Forgetting to call the function</strong><br/>
+        Writing <code>def greet():</code> and then just expecting the code inside to run — it won't. Defining a function does nothing by itself. You must call it: <code>greet()</code>. This is an extremely common beginner mistake. If your code seems to do nothing, check whether you're calling your function.
+      </div>
+
+      <div class="warning-box">
+        <strong>③ Forgetting to use the return value</strong><br/>
+        Writing <code>add(5, 3)</code> on its own when the function returns something. If you don't capture the return value — <code>result = add(5, 3)</code> — or print it — <code>print(add(5, 3))</code> — the returned value is computed and immediately thrown away. The function ran, but nothing useful happened with the result.
+      </div>
+
+      <div class="warning-box">
+        <strong>④ Using a local variable outside the function</strong><br/>
+        Creating a variable inside a function and then trying to access it after the function returns. That variable was destroyed when the function exited. If you need a value that was computed inside a function, return it and store it in a variable outside.
+      </div>
+
+      <div class="warning-box">
+        <strong>⑤ Confusing print with return</strong><br/>
+        Writing <code>print()</code> inside a function and then writing <code>result = my_func()</code> expecting result to have the printed value. result will be <code>None</code>. Only <code>return</code> sends a value back to the caller. print() just displays it.
+      </div>
+
+      <div class="warning-box">
+        <strong>⑥ Wrong number of arguments</strong><br/>
+        Calling a function with fewer or more arguments than it has parameters. Python: "missing required argument". C/C++: compilation error. Java: compilation error. Count your parameters. Count your arguments. They must match (unless defaults are defined).
+      </div>
+    </div>
+
+    <!-- ── SUMMARY ── -->
+    <div class="content-block">
+      <div class="block-section-label">✅ Summary</div>
+      <h2 class="block-title">Everything You Learned in This Topic</h2>
+      <div class="summary-box">
+        <div class="summary-title">Functions — Complete Checklist</div>
+        <ul class="summary-list">
+          <li>A function is a named block of code that does one specific job. Write once, call many times.</li>
+          <li>DRY — Don't Repeat Yourself. Functions eliminate repetition and make bugs easier to fix.</li>
+          <li>Defining a function (writing it) is separate from calling it (running it). Defining alone does nothing.</li>
+          <li>Parameters are the placeholder variables in the definition. Arguments are the actual values you pass when calling.</li>
+          <li>return sends a value back to the caller. The function exits immediately at return.</li>
+          <li>A function without return sends back None automatically.</li>
+          <li>print() displays for humans. return sends to code. They are not the same.</li>
+          <li>Default parameters let some arguments be optional. Defaults come after required params.</li>
+          <li>Local variables exist only inside the function. Global variables exist outside all functions and are visible everywhere.</li>
+          <li>Prefer passing values as arguments and returning results over using globals.</li>
+          <li>In C/C++/Java: declare the return type. void = returns nothing. In Python: no declaration needed.</li>
+          <li>Java doesn't support defaults — use method overloading instead. C supports neither.</li>
+          <li>Every function call creates a stack frame. Return destroys the frame and goes back to the caller.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ── PRACTICE PROBLEMS ── -->
+    <div class="content-block" id="problems">
+      <div class="block-section-label">🧩 Practice</div>
+      <h2 class="block-title">Practice Problems</h2>
+      <p class="block-text" style="margin-bottom:8px">These are ordered by difficulty. Do them in sequence — each one builds on the previous.</p>
+
+      <a href="../playground.html?topic=functions&problem=fn-1" class="problem-card">
+        <div class="pc-left"><div style="font-size:1.6rem">👋</div><div>
+          <div class="pc-title">Write a greet function</div>
+          <div class="pc-sub">Define a function greet(name) that prints "Hello, [name]!" Call it 3 times with different names.</div>
+        </div></div>
+        <span class="difficulty-chip easy">Easy</span>
+      </a>
+
+      <a href="../playground.html?topic=functions&problem=fn-2" class="problem-card">
+        <div class="pc-left"><div style="font-size:1.6rem">➕</div><div>
+          <div class="pc-title">Add two numbers — with return</div>
+          <div class="pc-sub">Write add(a, b) that RETURNS the sum. Store the result in a variable. Then print it and add 10 to it.</div>
+        </div></div>
+        <span class="difficulty-chip easy">Easy</span>
+      </a>
+
+      <a href="../playground.html?topic=functions&problem=fn-3" class="problem-card">
+        <div class="pc-left"><div style="font-size:1.6rem">🔺</div><div>
+          <div class="pc-title">Maximum of three numbers</div>
+          <div class="pc-sub">Write max_of_three(a, b, c) that returns the largest value. Test with (5, 2, 8), (10, 10, 3), (-1, -5, -2).</div>
+        </div></div>
+        <span class="difficulty-chip easy">Easy</span>
+      </a>
+
+      <a href="../playground.html?topic=functions&problem=fn-4" class="problem-card">
+        <div class="pc-left"><div style="font-size:1.6rem">🔢</div><div>
+          <div class="pc-title">Factorial with a function</div>
+          <div class="pc-sub">Write factorial(n) that returns n! (n × n-1 × … × 1) using a loop. Test with n=0, n=1, n=5, n=10.</div>
+        </div></div>
+        <span class="difficulty-chip medium">Medium</span>
+      </a>
+
+      <a href="../playground.html?topic=functions&problem=fn-5" class="problem-card">
+        <div class="pc-left"><div style="font-size:1.6rem">🔍</div><div>
+          <div class="pc-title">Is prime — function version</div>
+          <div class="pc-sub">Write is_prime(n) that returns True if n is prime, False otherwise. Then use it to print all primes from 1 to 50.</div>
+        </div></div>
+        <span class="difficulty-chip medium">Medium</span>
+      </a>
+
+      <a href="../playground.html?topic=functions&problem=fn-6" class="problem-card">
+        <div class="pc-left"><div style="font-size:1.6rem">🧮</div><div>
+          <div class="pc-title">Simple calculator function</div>
+          <div class="pc-sub">Write calculate(a, b, op) where op is "+", "-", "*", or "/". Return the correct result. Handle division by zero.</div>
+        </div></div>
+        <span class="difficulty-chip medium">Medium</span>
+      </a>
+    </div>
+
+    <div class="topic-nav">
+      <a href="loops.html" class="tnav-btn">← Loops</a>
+      <a href="dry-running.html" class="tnav-btn next">Dry Running →</a>
+    </div>
+
+    <!-- ── AI ASSISTANT ── -->
+    <div class="ai-section">
+      <div class="ai-header">
+        <div class="ai-header-label">✨ AI Powered</div>
+        <div class="ai-header-title">Need further assistance? Ask AI</div>
+        <div class="ai-header-sub">Didn't understand something? Want a simpler explanation? Want to go deeper? Just ask.</div>
+      </div>
+
+      <div class="ai-chat" id="ai-chat">
+        <div class="ai-msg">
+          <div class="ai-avatar bot">AI</div>
+          <div class="ai-bubble bot">Hi! I'm here to help you understand <strong>Functions</strong> better. Ask me anything — a simpler explanation, a different analogy, more examples, or how something works in a specific language.</div>
+        </div>
+      </div>
+
+      <div class="ai-suggestions" id="ai-suggestions">
+        <button class="ai-suggestion" onclick="aiSuggest(this)">What is a function in simple terms?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">Parameters vs arguments?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">What is a return value?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">Recursion vs loops — when to use?</button>
+      </div>
+
+      <div class="ai-inputbar">
+        <div class="ai-input-wrap">
+          <button class="ai-plus" title="New chat" onclick="aiClear()">+</button>
+          <input class="ai-input" id="ai-input" type="text" placeholder="Ask anything about functions..." autocomplete="off" onkeydown="if(event.key==='Enter') aiSend()"/>
+          <button class="ai-mic" title="Voice input">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="12" rx="3" fill="#BBB"/><path d="M5 10a7 7 0 0014 0" stroke="#BBB" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="23" stroke="#BBB" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="ai-send" id="ai-send-btn" onclick="aiSend()">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M12 4L12 20M12 4L6 10M12 4L18 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+  <aside class="right-panel">
+
+    <!-- ON THIS PAGE -->
+    <div class="rp-card open" id="rp-toc-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-toc-card')">
+        <span class="rp-card-title">On This Page</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <nav class="rp-toc" id="rp-toc">
+        <a href="#what-is"><span class="rp-dot"></span>What is a Function?</a>
+        <a href="#why"><span class="rp-dot"></span>Why Use Functions?</a>
+        <a href="#anatomy"><span class="rp-dot"></span>Anatomy of a Function</a>
+        <a href="#define-call"><span class="rp-dot"></span>Defining vs Calling</a>
+        <a href="#params"><span class="rp-dot"></span>Parameters & Arguments</a>
+        <a href="#return"><span class="rp-dot"></span>Return Values</a>
+        <a href="#multiple-params"><span class="rp-dot"></span>Multiple Parameters</a>
+        <a href="#default-params"><span class="rp-dot"></span>Default Parameters</a>
+        <a href="#scope"><span class="rp-dot"></span>Scope</a>
+        <a href="#return-vs-print"><span class="rp-dot"></span>Return vs Print</a>
+        <a href="#lang-syntax"><span class="rp-dot"></span>Syntax Across Languages</a>
+        <a href="#mistakes"><span class="rp-dot"></span>Common Mistakes</a>
+        <a href="#problems"><span class="rp-dot"></span>Practice Problems</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANCE -->
+    <div class="rp-card open" id="rp-ai-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-ai-card')">
+        <span class="rp-card-title">✨ AI Assistance</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <a class="rp-ai-link" onclick="scrollToAI()" href="javascript:void(0)">
+          <div class="rp-ai-icon">AI</div>
+          Ask Adhyay AI →
+        </a>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="rp-card open" id="rp-quiz-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-quiz-card')">
+        <span class="rp-card-title">🧠 Quiz</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <a class="rp-quiz-trigger" onclick="launchQuiz()" href="javascript:void(0)">
+          <div class="rp-quiz-left">
+            <span class="rp-quiz-name" id="rp-quiz-topic-name">Topic Quiz</span>
+            <span class="rp-quiz-sub" id="rp-quiz-score-sub">5 questions · Not attempted</span>
+          </div>
+          <span class="rp-quiz-badge">Start →</span>
+        </a>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<script>
+
+  // Lang switcher
+  function sw(prefix, lang, btn) {
+    document.querySelectorAll('[id^="' + prefix + '-"]').forEach(s => s.classList.remove('active'));
+    btn.closest('.lang-switcher').querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const t = document.getElementById(prefix + '-' + lang);
+    if (t) t.classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Scroll fade
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ── ADHYAY AI (powered by OpenAI) ──
+  const OPENAI_API_KEY = 'YOUR_OPENAI_API_KEY_HERE'; // ← paste your key from platform.openai.com
+  const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
+
+  function getAiTopic() { return document.title.split('—')[0].trim(); }
+  const AI_SYSTEM_PROMPT = `You are Adhyay AI, a warm and knowledgeable programming tutor built into DSAdhyay — a free DSA learning platform for Indian CS students. The student is studying: "${getAiTopic()}". Your job: help them understand concepts with simple explanations, real-world analogies, and clear code examples. Keep responses concise and student-friendly. For inline code use backtick formatting. Never say you are ChatGPT or any other AI — you are simply Adhyay AI.`;
+
+  let aiHistory = [];
+
+  async function aiSend() {
+    const input = document.getElementById('ai-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    aiAddMsg(msg, 'user');
+    const sugBox = document.getElementById('ai-suggestions');
+    if (sugBox) sugBox.style.display = 'none';
+    document.getElementById('ai-send-btn').disabled = true;
+    aiShowTyping();
+    aiHistory.push({ role: 'user', content: msg });
+    try {
+      const res = await fetch(OPENAI_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + OPENAI_API_KEY },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, ...aiHistory]
+        })
+      });
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content || "Sorry, I couldn't get a response. Please try again.";
+      aiHistory.push({ role: 'assistant', content: reply });
+      aiRemoveTyping();
+      aiAddMsg(reply, 'bot');
+    } catch(e) {
+      aiRemoveTyping();
+      aiAddMsg("Something went wrong. Please check your connection and try again.", 'bot');
+    }
+    document.getElementById('ai-send-btn').disabled = false;
+    document.getElementById('ai-input').focus();
+  }
+
+  function aiSuggest(btn) {
+    document.getElementById('ai-input').value = btn.textContent;
+    aiSend();
+  }
+
+  function aiClear() {
+    aiHistory = [];
+    document.getElementById('ai-chat').innerHTML = '<div class="ai-msg"><div class="ai-avatar bot">AI</div><div class="ai-bubble bot">Chat cleared! Ask me anything.</div></div>';
+    const sugBox = document.getElementById('ai-suggestions');
+    if (sugBox) sugBox.style.display = 'flex';
+  }
+
+  function aiAddMsg(text, role) {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = 'ai-msg ' + role;
+    const fmt = text
+      .replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre style="background:#1e1c1a;color:#c9c5c0;padding:10px 14px;border-radius:8px;font-size:0.8rem;overflow-x:auto;margin:6px 0;font-family:monospace;line-height:1.6">$1</pre>')
+      .replace(/`([^`]+)`/g, '<code style="font-family:monospace;background:rgba(0,0,0,0.08);padding:1px 5px;border-radius:3px">$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+    const av = role === 'bot'
+      ? '<div class="ai-avatar bot">AI</div>'
+      : '<div class="ai-avatar user">You</div>';
+    div.innerHTML = `${role === 'bot' ? av : ''}<div class="ai-bubble ${role}">${fmt}</div>${role === 'user' ? av : ''}`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function aiShowTyping() {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = 'ai-msg'; div.id = 'ai-typing-indicator';
+    div.innerHTML = '<div class="ai-avatar bot">AI</div><div class="ai-typing"><span></span><span></span><span></span></div>';
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function aiRemoveTyping() {
+    const t = document.getElementById('ai-typing-indicator');
+    if (t) t.remove();
+  }
+
+  // VISUALIZERS
+</script>
+
+<script>
+// ── Language switcher ──
+  function sw(prefix, lang, btn) {
+    document.querySelectorAll('[id^="' + prefix + '-"]').forEach(s => s.classList.remove('active'));
+    btn.closest('.lang-switcher').querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const t = document.getElementById(prefix + '-' + lang);
+    if (t) t.classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── Highlight helper ──
+  function hl(id, color) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.background = color || 'var(--primary-light)';
+    el.style.fontWeight = '700';
+  }
+  function unhighlightAll(ids) {
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.style.background = ''; el.style.fontWeight = ''; }
+    });
+  }
+
+  // ── VISUALIZER 1: Define vs Call ──
+  let dcStep = 0;
+  const dcLineIds = ['dcl0','dcl1','dcl2','dcl3'];
+  const dcSteps = [
+    {
+      lines: ['dcl0','dcl1'], color: 'var(--primary-light)',
+      status: '📖 Reading the function definition…', output: '',
+      explain: '① <strong>Python reads the definition.</strong> It sees "def greet" and memorises it. The code inside (line 2) does NOT run yet. No output. No action. Just memorised.'
+    },
+    {
+      lines: [], color: '',
+      status: '✅ Definition stored in memory. Now moving to the first call…', output: '',
+      explain: '② <strong>Definition complete.</strong> Python now knows that "greet" exists and what it does. It will not run until you call it. Moving to line 3…'
+    },
+    {
+      lines: ['dcl2'], color: '#FFF8E1',
+      status: '📞 greet("Priya") — calling the function!', output: '',
+      explain: '③ <strong>greet("Priya") is called.</strong> Python jumps into the function body. "name" gets the value "Priya". The body runs: print("Hello,", "Priya")'
+    },
+    {
+      lines: ['dcl1'], color: '#E8F9ED',
+      status: '▶ Inside greet — print("Hello,", "Priya")', output: '8',
+      explain: '④ <strong>Function body executes.</strong> print("Hello,", name) runs with name="Priya". Output appears on screen. Function finishes and exits — returns to caller.'
+    },
+    {
+      lines: ['dcl3'], color: '#FFF8E1',
+      status: '📞 greet("Rahul") — calling again!', output: '8',
+      explain: '⑤ <strong>greet("Rahul") is called.</strong> Python jumps into greet AGAIN — same function body, different argument. name="Rahul" now. The same definition is reused!'
+    }
+  ];
+  function dcNext() {
+    if (dcStep >= dcSteps.length) return;
+    unhighlightAll(dcLineIds);
+    const s = dcSteps[dcStep];
+    s.lines.forEach(l => hl(l, s.color));
+    document.getElementById('dc-status').textContent = s.status;
+    const outEl = document.getElementById('dc-out');
+    if (dcStep === 3) outEl.textContent = 'Hello, Priya';
+    else if (dcStep === 4) outEl.textContent = 'Hello, Priya\nHello, Rahul';
+    document.getElementById('dc-explain').innerHTML = s.explain;
+    dcStep++;
+    document.getElementById('dc-counter').textContent = 'Step ' + dcStep + ' / ' + dcSteps.length;
+  }
+  function dcReset() {
+    dcStep = 0;
+    unhighlightAll(dcLineIds);
+    document.getElementById('dc-status').textContent = 'Press Next Step to begin.';
+    document.getElementById('dc-out').textContent = '▶ output...';
+    document.getElementById('dc-explain').innerHTML = 'Press <strong>Next Step</strong> to walk through code line by line.';
+    document.getElementById('dc-counter').textContent = 'Step 0 / ' + dcSteps.length;
+  }
+
+  // ── VISUALIZER 2: Return vs Print ──
+  let rpStep = 0;
+  const rpPrintIds = ['rpv0','rpv1','rpv2','rpv3'];
+  const rpReturnIds = ['rrv0','rrv1','rrv2','rrv3'];
+  const rpSteps = [
+    {
+      pLines: ['rpv0','rpv1'], rLines: ['rrv0','rrv1'],
+      pOut: '', rOut: '',
+      explain: '① <strong>Both functions defined.</strong> add_print uses print inside. add_return uses return inside. Neither has run yet — just memorised.'
+    },
+    {
+      pLines: ['rpv2'], rLines: ['rrv2'],
+      pOut: '', rOut: '',
+      explain: '② <strong>Both are called.</strong> add_print(5,3) runs: 5+3=8 → prints "8" on screen. add_return(5,3) runs: 5+3=8 → RETURNS 8 to the caller.'
+    },
+    {
+      pLines: ['rpv1'], rLines: ['rrv1'],
+      pOut: '8', rOut: '',
+      explain: '③ <strong>Inside each function.</strong> add_print: print(8) runs — screen shows "8". But nothing is sent back. add_return: return 8 — value 8 is handed back to the caller.'
+    },
+    {
+      pLines: ['rpv2'], rLines: ['rrv2'],
+      pOut: '8', rOut: '',
+      explain: '④ <strong>What does x receive?</strong> x = add_print(5,3): add_print returned nothing (None). So x = None. y = add_return(5,3): add_return returned 8. So y = 8. Critical difference!'
+    },
+    {
+      pLines: ['rpv3'], rLines: ['rrv3'],
+      pOut: '8\nx is: None', rOut: 'y is: 8',
+      explain: '⑤ <strong>Final proof.</strong> print(x) → "None" because print() gave no return value. print(y) → "8" because return gave back the actual value. Only return lets you capture and use the result!'
+    }
+  ];
+  function rpHighlight(ids, arr, color) {
+    ids.forEach(id => { const el = document.getElementById(id); if(el) { el.style.background=''; el.style.fontWeight=''; }});
+    arr.forEach(id => { const el = document.getElementById(id); if(el) { el.style.background=color; el.style.fontWeight='700'; }});
+  }
+  function rpNext() {
+    if (rpStep >= rpSteps.length) return;
+    const s = rpSteps[rpStep];
+    rpHighlight(rpPrintIds, s.pLines, '#FFF0EB');
+    rpHighlight(rpReturnIds, s.rLines, '#E8F9ED');
+    document.getElementById('rp-out-p').innerHTML = s.pOut || '▶ output...';
+    document.getElementById('rp-out-r').innerHTML = s.rOut || '▶ output...';
+    document.getElementById('rp-explain').innerHTML = s.explain;
+    rpStep++;
+    document.getElementById('rp-counter').textContent = 'Step ' + rpStep + ' / ' + rpSteps.length;
+  }
+  function rpReset() {
+    rpStep = 0;
+    rpHighlight(rpPrintIds, [], '');
+    rpHighlight(rpReturnIds, [], '');
+    document.getElementById('rp-out-p').textContent = '▶ output...';
+    document.getElementById('rp-out-r').textContent = '▶ output...';
+    document.getElementById('rp-explain').innerHTML = 'Press <strong>Next Step</strong> to walk through both functions and see what happens to the value in each case.';
+    document.getElementById('rp-counter').textContent = 'Step 0 / ' + rpSteps.length;
+  }
+
+  // ── VISUALIZER 3: Call Stack ──
+  let csStep = 0;
+  const csLineIds = ['csl0','csl1','csl2','csl3','csl4','csl5'];
+  const csSteps = [
+    {
+      lines: ['csl3'], lineColor: 'var(--primary-light)',
+      mainVars: ['x = 4'], mainVisible: true,
+      fnVisible: false, fnVars: [], fnNote: '',
+      out: '', explain: '① <strong>x = 4</strong> — Global scope: variable x is created and set to 4. Main\'s stack frame starts building. square() has not been called yet.'
+    },
+    {
+      lines: ['csl4'], lineColor: '#FFF8E1',
+      mainVars: ['x = 4', 'y = ???'], mainVisible: true,
+      fnVisible: true, fnVars: ['n = 4'], fnNote: '⬆ currently running',
+      out: '', explain: '② <strong>y = square(x) — CALL!</strong> square() is called with x=4. A NEW stack frame for square() is created on top of main\'s. Inside it: n=4. Main\'s frame is PAUSED waiting for the return.'
+    },
+    {
+      lines: ['csl1'], lineColor: '#E8F9ED',
+      mainVars: ['x = 4', 'y = ???'], mainVisible: true,
+      fnVisible: true, fnVars: ['n = 4', 'result = 16'], fnNote: '⬆ computing n*n',
+      out: '', explain: '③ <strong>result = n * n</strong> — Inside square(): n=4, so n*n=16. result=16 is created as a LOCAL variable inside square\'s frame. Main\'s frame is still paused.'
+    },
+    {
+      lines: ['csl2'], lineColor: '#E8F9ED',
+      mainVars: ['x = 4', 'y = ???'], mainVisible: true,
+      fnVisible: true, fnVars: ['n = 4', 'result = 16'], fnNote: '⬆ returning 16...',
+      out: '', explain: '④ <strong>return result</strong> — square() returns 16 to the caller. The value 16 is sent back to main. square\'s stack frame is about to be destroyed.'
+    },
+    {
+      lines: ['csl4'], lineColor: 'var(--primary-light)',
+      mainVars: ['x = 4', 'y = 16'], mainVisible: true,
+      fnVisible: false, fnVars: [], fnNote: '',
+      out: '', explain: '⑤ <strong>square\'s frame destroyed.</strong> n and result no longer exist — they were local to square(). Control returns to main. y now receives the returned value: y = 16.'
+    },
+    {
+      lines: ['csl5'], lineColor: '#FFF8E1',
+      mainVars: ['x = 4', 'y = 16'], mainVisible: true,
+      fnVisible: false, fnVars: [], fnNote: '',
+      out: 'y = 16', explain: '⑥ <strong>print("y =", y)</strong> — Back in main, y=16. print runs. Output appears. Program ends. Main\'s frame is also destroyed when program exits.'
+    }
+  ];
+  function csApply(s) {
+    csLineIds.forEach(id => { const el = document.getElementById(id); if(el) { el.style.background=''; el.style.fontWeight=''; }});
+    s.lines.forEach(id => { const el = document.getElementById(id); if(el) { el.style.background=s.lineColor; el.style.fontWeight='700'; }});
+    const mainFrame = document.getElementById('csf-main');
+    const fnFrame = document.getElementById('csf-fn');
+    const empty = document.getElementById('cs-empty');
+    if (s.mainVisible) {
+      mainFrame.style.display = 'block';
+      document.getElementById('csf-main-vars').innerHTML = s.mainVars.map(v => `<div class="sf-var">${v}</div>`).join('');
+    } else { mainFrame.style.display = 'none'; }
+    if (s.fnVisible) {
+      fnFrame.style.display = 'block';
+      document.getElementById('csf-fn-vars').innerHTML = s.fnVars.map(v => `<div class="sf-var">${v}</div>`).join('');
+      document.getElementById('csf-fn-note').textContent = s.fnNote;
+    } else { fnFrame.style.display = 'none'; }
+    empty.style.display = (s.mainVisible || s.fnVisible) ? 'none' : 'block';
+    document.getElementById('cs-out').textContent = s.out || '▶ output...';
+    document.getElementById('cs-explain').innerHTML = s.explain;
+  }
+  function csNext() {
+    if (csStep >= csSteps.length) return;
+    csApply(csSteps[csStep]);
+    csStep++;
+    document.getElementById('cs-counter').textContent = 'Step ' + csStep + ' / ' + csSteps.length;
+  }
+  function csReset() {
+    csStep = 0;
+    csLineIds.forEach(id => { const el = document.getElementById(id); if(el) { el.style.background=''; el.style.fontWeight=''; }});
+    document.getElementById('csf-main').style.display = 'none';
+    document.getElementById('csf-fn').style.display = 'none';
+    document.getElementById('cs-empty').style.display = 'block';
+    document.getElementById('cs-out').textContent = '▶ output...';
+    document.getElementById('cs-explain').innerHTML = 'Press <strong>Next Step</strong> to watch the call stack grow and shrink as functions run.';
+    document.getElementById('cs-counter').textContent = 'Step 0 / ' + csSteps.length;
+  }
+</script>
+<script>
+  // ── RIGHT PANEL ──
+  (function() {
+    // --- Scroll Spy ---
+    const links = document.querySelectorAll('#rp-toc a');
+    const ids = Array.from(links).map(a => a.getAttribute('href').slice(1));
+    const sections = ids.map(id => document.getElementById(id)).filter(Boolean);
+
+    function onScroll() {
+      const scrollY = window.scrollY + 130;
+      let active = sections[0];
+      for (const sec of sections) {
+        if (sec && sec.offsetTop <= scrollY) active = sec;
+      }
+      links.forEach(a => {
+        a.classList.toggle('rp-active', a.getAttribute('href') === '#' + (active ? active.id : ''));
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // --- Populate Problems ---
+    const rpList = document.getElementById('rp-problems-list');
+    if (rpList) {
+      const cards = document.querySelectorAll('.problem-card');
+      if (cards.length === 0) {
+        rpList.innerHTML = '<div style="padding:0.5rem;color:var(--muted);font-size:0.75rem">No problems listed.</div>';
+      } else {
+        cards.forEach(card => {
+          const title = card.querySelector('.pc-title')?.textContent || '';
+          const diffEl = card.querySelector('.difficulty-chip');
+          const diff = diffEl ? diffEl.textContent.trim().toLowerCase() : 'easy';
+          const a = document.createElement('a');
+          a.className = 'rp-problem-item';
+          a.href = '#problems';
+          a.innerHTML = '<span class="rp-problem-title">' + title + '</span>' +
+            '<span class="rp-problem-difficulty rp-' + diff + '">' + (diffEl?.textContent || diff) + '</span>';
+          rpList.appendChild(a);
+        });
+      }
+    }
+
+    // --- Quiz label from score store ---
+    const slug = document.querySelector('[data-slug]')?.dataset?.slug ||
+      location.pathname.split('/').pop().replace('.html','');
+    const nameEl = document.getElementById('rp-quiz-topic-name');
+    const subEl  = document.getElementById('rp-quiz-score-sub');
+    if (nameEl && slug) {
+      const saved = localStorage.getItem('dsadhyay_quiz_' + slug);
+      if (saved !== null) {
+        const best = parseInt(saved);
+        if (subEl) subEl.textContent = '5 questions · Best: ' + best + '/5';
+      }
+    }
+  })();
+
+  function toggleRpCard(id) {
+    const card = document.getElementById(id);
+    if (!card) return;
+    card.classList.toggle('open');
+  }
+
+  function scrollToAI() {
+    const ai = document.querySelector('.ai-section') || document.getElementById('ai-chat');
+    if (ai) {
+      ai.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        const inp = document.getElementById('ai-input');
+        if (inp) inp.focus();
+      }, 700);
+    }
+  }
+
+  function launchQuiz() {
+    // features-script.js may not be loaded yet — defer safely
+    function doLaunch() {
+      let quizSec = document.getElementById('quiz-section');
+      if (!quizSec) {
+        if (typeof initQuiz === 'function') {
+          initQuiz();
+          quizSec = document.getElementById('quiz-section');
+        }
+      }
+      if (quizSec) {
+        quizSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    // If initQuiz already available run now, else wait for DOMContentLoaded/load
+    if (typeof initQuiz === 'function') {
+      doLaunch();
+    } else {
+      window.addEventListener('load', doLaunch, { once: true });
+    }
+  }
+
+</script>
+<script src="../assets/features-script.js"></script>
+</body>
+</html>

@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Time Complexity — DSAdhyay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body { background: #f4f2ed; color: #2c2824; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.7; }
+    a { color: inherit; text-decoration: none; }
+    ul, ol { list-style: none; }
+
+    :root {
+      --white:      #ffffff;
+      --off-white:  #f9f8f5;
+      --bg:         #f4f2ed;
+      --rule:       #dedad3;
+      --muted:      #8a8077;
+      --body:       #2c2824;
+      --heading:    #1a1512;
+      --accent:     #1a56db;
+      --accent-bg:  #eef3fd;
+      --success:    #1a7f4b;
+      --success-bg: #eaf5ef;
+      --warn:       #b45309;
+      --warn-bg:    #fef3cd;
+      --danger:     #c0392b;
+      --danger-bg:  #fdf0ef;
+      --tag-bg:     #ede9e2;
+      --nav-h:      60px;
+      --serif:  'Source Serif 4', Georgia, serif;
+      --sans:   'IBM Plex Sans', system-ui, sans-serif;
+      --mono:   'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    /* NAV */
+    .nav {
+      position: sticky; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+    }
+    .nav-logo {
+      font-family: var(--serif); font-weight: 700; font-size: 1.15rem;
+      color: var(--heading); letter-spacing: -0.01em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-back {
+      font-size: 0.875rem; font-weight: 500; color: var(--muted);
+      display: flex; align-items: center; gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    .nav-back:hover { color: var(--accent); }
+
+    /* LAYOUT */
+    .page-wrap {
+      max-width: 1520px; margin: 0 auto;
+      display: grid; grid-template-columns: 220px 1fr 240px;
+      gap: 0; padding: 2.5rem 0 5rem;
+    }
+    @media (max-width: 1024px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .right-panel { display: none; }
+    }
+
+    /* SIDEBAR */
+    .sidebar { position: sticky; top: calc(var(--nav-h) + 1.5rem); height: fit-content; padding: 0 1rem 0 1.5rem; }
+
+    .sidebar-section { margin-bottom: 1.25rem; }
+    .sidebar-label {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .sidebar-progress-wrap {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 8px; padding: 0.85rem 1rem;
+    }
+    .sidebar-progress-bar {
+      height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; margin-bottom: 0.4rem;
+    }
+    .sidebar-progress-fill {
+      height: 100%; background: var(--accent); border-radius: 2px;
+    }
+    .sidebar-progress-text {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+      display: flex; justify-content: space-between;
+    }
+
+    .sidebar-nav { background: var(--white); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+    .sidebar-nav a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.55rem 1rem; font-size: 0.8125rem; color: var(--muted);
+      border-bottom: 1px solid var(--rule); transition: all 0.12s;
+    }
+    .sidebar-nav a:last-child { border-bottom: none; }
+    .sidebar-nav a:hover { background: var(--off-white); color: var(--heading); }
+    .sidebar-nav a.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+    .sidebar-nav a.sub { padding-left: 2rem; font-size: 0.775rem; }
+    .sidebar-nav a .dot-indicator {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    /* CONTENT */
+    .content { min-width: 0; padding: 0 2.5rem; }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .breadcrumb a { color: var(--accent); }
+    .breadcrumb span { color: var(--rule); }
+
+    /* TOPIC HEADER */
+    .topic-header {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 12px; padding: 2rem 2rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .topic-phase {
+      font-family: var(--mono); font-size: 0.72rem;
+      color: var(--accent); letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 0.75rem;
+    }
+    .topic-title {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      color: var(--heading); letter-spacing: -0.02em;
+      line-height: 1.15; margin-bottom: 0.75rem;
+    }
+    .topic-subtitle {
+      font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 1.25rem;
+    }
+    .topic-meta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .meta-chip {
+      font-family: var(--mono); font-size: 0.72rem;
+      background: var(--tag-bg); color: var(--muted);
+      padding: 0.25rem 0.65rem; border-radius: 4px;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--accent-bg); border: 1px solid #c7d8f8;
+      border-radius: 10px; padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .toc-heading {
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.85rem;
+    }
+    .toc-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem;
+    }
+    @media (max-width: 600px) { .toc-grid { grid-template-columns: 1fr; } }
+    .toc-grid li a {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.4rem 0.6rem; border-radius: 6px;
+      font-size: 0.8125rem; color: var(--body);
+      transition: background 0.12s;
+    }
+    .toc-grid li a:hover { background: white; }
+    .toc-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: white;
+      font-size: 0.65rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* CONTENT BLOCKS */
+    .content-block {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 12px; padding: 1.75rem 2rem;
+      margin-bottom: 1.25rem;
+    }
+    .block-section-label {
+      font-family: var(--mono); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .block-title {
+      font-family: var(--serif); font-weight: 600;
+      font-size: 1.25rem; color: var(--heading);
+      letter-spacing: -0.01em; margin-bottom: 0.85rem; line-height: 1.3;
+    }
+    .block-text {
+      font-size: 0.9375rem; color: var(--muted); line-height: 1.85;
+    }
+    .block-text strong { color: var(--body); font-weight: 500; }
+    .block-text code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--accent-bg); color: var(--accent);
+      padding: 0.1em 0.4em; border-radius: 3px;
+    }
+    .block-text + .block-text { margin-top: 0.85rem; }
+
+    /* ANALOGY BOX */
+    .analogy-box {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: var(--warn-bg); border: 1px solid #f6d88a;
+      border-radius: 10px; padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .analogy-icon { font-size: 1.5rem; flex-shrink: 0; line-height: 1; }
+    .analogy-text { font-size: 0.9rem; color: var(--body); line-height: 1.7; }
+    .analogy-text strong { font-weight: 600; }
+
+    /* NOTE / WARNING / TIP */
+    .note-box, .warning-box, .tip-box {
+      border-radius: 0 8px 8px 0; padding: 0.75rem 1rem;
+      margin: 0.85rem 0; font-size: 0.875rem; line-height: 1.65;
+    }
+    .note-box { background: var(--success-bg); border-left: 3px solid var(--success); color: #155136; }
+    .warning-box { background: var(--danger-bg); border-left: 3px solid var(--danger); color: var(--danger); }
+    .tip-box { background: var(--accent-bg); border-left: 3px solid var(--accent); color: #1040a8; }
+    .note-box code, .tip-box code, .warning-box code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 3px;
+    }
+
+    /* LANGUAGE SWITCHER */
+    .lang-switcher { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .lang-btn {
+      padding: 0.35rem 0.9rem; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.75rem; font-weight: 500;
+      cursor: pointer; border: 1.5px solid var(--rule);
+      background: var(--white); color: var(--muted);
+      transition: all 0.15s;
+    }
+    .lang-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+    .lang-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* CODE BLOCKS */
+    .code-section { display: none; }
+    .code-section.active { display: block; }
+
+    .code-wrap {
+      background: #1e1c1a; border-radius: 8px; overflow: hidden;
+      margin-bottom: 0.75rem; border: 1px solid rgba(255,255,255,0.05);
+    }
+    .code-topbar {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.6rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.07);
+      background: #171512;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; } .dot-y { background: #febc2e; } .dot-g { background: #28c840; }
+    .code-lang-label {
+      margin-left: auto; font-family: var(--mono); font-size: 0.7rem;
+      color: #6e9ef5; letter-spacing: 0.06em;
+    }
+    pre {
+      padding: 1.1rem 1.25rem; font-family: var(--mono);
+      font-size: 0.82rem; line-height: 1.85; overflow-x: auto;
+      color: #c9c5c0; white-space: pre;
+    }
+    .kw  { color: #7b8fff; font-weight: 500; }
+    .fn  { color: #ffb86c; }
+    .str { color: #50fa7b; }
+    .cm  { color: #5a5650; font-style: italic; }
+    .num { color: #ff9580; }
+
+    /* TABLES */
+    .iter-table, .compare-table {
+      width: 100%; border-collapse: collapse; margin: 1rem 0;
+      font-size: 0.85rem; border-radius: 8px; overflow: hidden;
+    }
+    .iter-table th, .compare-table th {
+      background: var(--heading); color: white;
+      padding: 0.65rem 1rem; text-align: left;
+      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+    .iter-table td, .compare-table td {
+      padding: 0.65rem 1rem; border-bottom: 1px solid var(--rule);
+      color: var(--muted);
+    }
+    .iter-table tr:last-child td, .compare-table tr:last-child td { border-bottom: none; }
+    .iter-table tr:nth-child(even) td,
+    .compare-table tr:nth-child(even) td { background: var(--off-white); }
+
+    /* FLOW DIAGRAM */
+    .flow-diagram {
+      background: var(--accent-bg); border: 1px solid #c7d8f8;
+      border-radius: 10px; padding: 1.25rem; margin: 1rem 0;
+    }
+    .flow-label {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .flow-step {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: white; border: 1px solid var(--rule);
+      border-radius: 8px; padding: 0.65rem 1rem;
+      font-size: 0.875rem; color: var(--body); margin-bottom: 0;
+    }
+    .flow-step.diamond { background: var(--warn-bg); border-color: #f6d88a; }
+    .flow-step.end { background: var(--danger-bg); border-color: #f5b7b1; }
+    .flow-icon {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; flex-shrink: 0; font-family: var(--mono);
+    }
+    .flow-arrow { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); padding: 0.2rem 0 0.2rem 1.5rem; }
+
+    /* RANGE VISUAL */
+    .range-visual { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.75rem 0; }
+    .rv-wrap { text-align: center; }
+    .rv-box {
+      width: 42px; height: 42px; display: flex; align-items: center;
+      justify-content: center; font-weight: 600; font-size: 0.85rem;
+      border: 2px solid; border-radius: 8px;
+    }
+    .rv-in  { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .rv-out { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); opacity: 0.6; text-decoration: line-through; }
+    .rv-label { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .range-option {
+      background: var(--off-white); border: 1px solid var(--rule);
+      border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem;
+    }
+    .range-option-title {
+      font-weight: 500; font-size: 0.9375rem; margin-bottom: 0.75rem;
+    }
+    .range-option-title code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--accent-bg); color: var(--accent);
+      padding: 0.1em 0.4em; border-radius: 3px;
+    }
+
+    /* VISUALIZER */
+    .viz-box {
+      background: #f0f2fd; border: 1.5px solid #c7d0f8;
+      border-radius: 12px; padding: 1.5rem; margin: 1.25rem 0;
+    }
+    .viz-title {
+      font-family: var(--mono); font-size: 0.8rem; font-weight: 500;
+      color: var(--accent); margin-bottom: 0.25rem;
+    }
+    .viz-subtitle { font-size: 0.8125rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .viz-stage {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 8px; padding: 1.25rem; min-height: 100px; margin-bottom: 1rem;
+    }
+    .viz-explanation {
+      background: var(--accent-bg); border-radius: 8px;
+      padding: 0.75rem 1rem; font-size: 0.875rem; color: var(--body);
+      line-height: 1.6; margin-top: 0.75rem; min-height: 44px;
+    }
+    .viz-controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.85rem; }
+    .viz-btn {
+      padding: 0.45rem 1.1rem; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+      cursor: pointer; border: none; transition: all 0.15s;
+    }
+    .viz-btn-next { background: var(--accent); color: white; }
+    .viz-btn-next:hover { opacity: 0.88; }
+    .viz-btn-reset { background: var(--off-white); color: var(--muted); border: 1.5px solid var(--rule); }
+    .viz-btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+    .viz-step-counter { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-left: auto; }
+
+    /* LIST VIZ */
+    .list-viz { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
+    .list-item { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+    .list-box {
+      width: 72px; height: 52px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.82rem; border: 2px solid;
+      transition: all 0.3s; font-family: var(--mono);
+    }
+    .list-box.waiting { background: white; border-color: var(--rule); color: var(--muted); }
+    .list-box.current { background: var(--accent); border-color: var(--accent); color: white; transform: translateY(-6px); box-shadow: 0 6px 16px rgba(26,86,219,0.25); }
+    .list-box.done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .list-box.skipped { background: var(--warn-bg); border-color: #e8a020; color: #b45309; opacity: 0.7; text-decoration: line-through; }
+    .list-box.exited { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .list-label { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+
+    .var-display { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.65rem; }
+    .var-chip {
+      background: var(--heading); color: white;
+      font-family: var(--mono); font-size: 0.8rem;
+      padding: 0.3rem 0.85rem; border-radius: 6px;
+    }
+    .var-chip span { color: #ffd700; }
+    .output-line {
+      background: #1e1c1a; color: #50fa7b;
+      font-family: var(--mono); font-size: 0.8rem;
+      border-radius: 8px; padding: 0.6rem 1rem; min-height: 36px;
+    }
+
+    /* LOOP FLOW VIZ */
+    .loop-flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .lf-node {
+      padding: 0.6rem 1.5rem; border-radius: 8px;
+      font-size: 0.875rem; font-weight: 500; border: 2px solid;
+      text-align: center; min-width: 240px;
+      transition: all 0.3s;
+    }
+    .lf-node.inactive { opacity: 0.3; transform: scale(0.97); }
+    .lf-node.active  { opacity: 1; transform: scale(1.03); box-shadow: 0 4px 16px rgba(26,86,219,0.2); }
+    .lf-arrow-down { font-family: var(--mono); font-size: 1rem; color: var(--muted); margin: 0.25rem 0; transition: color 0.2s; }
+    .lf-arrow-down.active { color: var(--accent); }
+    .lf-back-arrow { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); font-style: italic; margin: 0.2rem 0; }
+
+    /* NESTED LOOP VIZ */
+    .nested-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem; }
+    .nested-outer, .nested-inner {
+      background: var(--off-white); border: 2px solid var(--rule);
+      border-radius: 10px; padding: 0.85rem;
+      transition: all 0.2s;
+    }
+    .nested-outer.active-outer { border-color: var(--accent); background: var(--accent-bg); }
+    .nested-inner.active-inner { border-color: var(--warn); background: var(--warn-bg); }
+    .nested-label { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.6rem; }
+    .nested-items { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .n-item {
+      min-width: 60px; height: 36px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 600; border: 2px solid;
+      font-family: var(--mono); transition: all 0.25s; padding: 0 0.5rem;
+    }
+    .n-item.waiting { background: white; border-color: var(--rule); color: var(--muted); }
+    .n-item.current-outer { background: var(--accent); border-color: var(--accent); color: white; }
+    .n-item.done-outer { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .n-item.current-inner { background: var(--warn); border-color: var(--warn); color: white; transform: scale(1.1); }
+    .n-item.done-inner { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .nested-output { background: #1e1c1a; color: #50fa7b; font-family: var(--mono); font-size: 0.78rem; border-radius: 8px; padding: 0.75rem 1rem; min-height: 36px; line-height: 1.85; }
+
+    /* RANGE CELLS */
+    .range-viz-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .rv-cell {
+      width: 40px; height: 40px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; border: 2px solid;
+      font-family: var(--mono); transition: all 0.3s;
+    }
+    .rv-cell.waiting  { background: white; border-color: var(--rule); color: var(--muted); }
+    .rv-cell.excluded { background: var(--bg); border-color: var(--rule); color: var(--rule); }
+    .rv-cell.current  { background: var(--accent); border-color: var(--accent); color: white; transform: scale(1.15); box-shadow: 0 4px 12px rgba(26,86,219,0.3); }
+    .rv-cell.visited  { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    /* SUMMARY BOX */
+    .summary-box {
+      background: linear-gradient(135deg, var(--accent-bg), var(--success-bg));
+      border: 1px solid #c7d8f8; border-radius: 12px; padding: 1.5rem 1.75rem;
+    }
+    .summary-title {
+      font-family: var(--serif); font-weight: 700; font-size: 1.1rem;
+      color: var(--heading); margin-bottom: 1rem;
+    }
+    .summary-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .summary-list li {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      font-size: 0.875rem; color: var(--body); line-height: 1.6;
+    }
+    .summary-list li::before { content: '→'; font-family: var(--mono); color: var(--success); flex-shrink: 0; }
+
+    /* PRACTICE PROBLEMS */
+    .problem-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.25rem; border-radius: 10px;
+      border: 1.5px solid var(--rule); background: var(--off-white);
+      text-decoration: none; color: inherit;
+      transition: all 0.2s; margin-top: 0.75rem;
+    }
+    .problem-card:hover { border-color: var(--accent); background: var(--accent-bg); transform: translateX(3px); }
+    .pc-left { display: flex; align-items: center; gap: 0.85rem; }
+    .pc-icon { font-size: 1.5rem; }
+    .pc-title { font-weight: 500; font-size: 0.9375rem; color: var(--heading); }
+    .pc-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+    .difficulty-chip {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      padding: 0.2rem 0.6rem; border-radius: 4px; white-space: nowrap;
+    }
+    .easy   { background: var(--success-bg); color: var(--success); }
+    .medium { background: var(--warn-bg);    color: var(--warn); }
+    .hard   { background: var(--danger-bg);  color: var(--danger); }
+
+    /* TOPIC NAV */
+    .topic-nav {
+      display: flex; justify-content: space-between;
+      gap: 1rem; margin-top: 2rem;
+    }
+    .tnav-btn {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.65rem 1.35rem; border-radius: 8px;
+      font-family: var(--sans); font-size: 0.875rem; font-weight: 500;
+      border: 1.5px solid var(--rule); color: var(--body); background: white;
+      transition: all 0.15s; text-decoration: none;
+    }
+    .tnav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tnav-btn.next { background: var(--accent); color: white; border-color: var(--accent); }
+    .tnav-btn.next:hover { opacity: 0.88; }
+
+    /* AI ASSISTANT */
+    .ai-section {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 12px; overflow: hidden; margin-top: 1.5rem;
+    }
+    .ai-header { padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--rule); }
+    .ai-header-label {
+      font-family: var(--mono); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.3rem;
+    }
+    .ai-header-title { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; color: var(--heading); margin-bottom: 0.2rem; }
+    .ai-header-sub { font-size: 0.8125rem; color: var(--muted); }
+    .ai-chat {
+      padding: 1.25rem 1.5rem; max-height: 380px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem;
+      scroll-behavior: smooth;
+    }
+    .ai-chat::-webkit-scrollbar { width: 4px; }
+    .ai-chat::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 2px; }
+    .ai-msg { display: flex; gap: 0.65rem; align-items: flex-start; animation: msgIn 0.2s ease; }
+    .ai-msg.user { flex-direction: row-reverse; }
+    @keyframes msgIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .ai-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 0.62rem; font-weight: 600;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .ai-avatar.bot { background: var(--accent); color: white; }
+    .ai-avatar.user { background: var(--heading); color: white; }
+    .ai-bubble {
+      max-width: 80%; padding: 0.65rem 0.9rem; border-radius: 12px;
+      font-size: 0.875rem; line-height: 1.7;
+    }
+    .ai-bubble.bot { background: var(--off-white); border: 1px solid var(--rule); color: var(--body); border-top-left-radius: 3px; }
+    .ai-bubble.user { background: var(--accent); color: white; border-top-right-radius: 3px; }
+    .ai-bubble code { font-family: var(--mono); font-size: 0.82em; background: rgba(0,0,0,0.08); padding: 0.1em 0.35em; border-radius: 3px; }
+    .ai-bubble.user code { background: rgba(255,255,255,0.2); }
+    .ai-typing { display: flex; gap: 4px; align-items: center; padding: 0.65rem 0.9rem; background: var(--off-white); border-radius: 12px; border-top-left-radius: 3px; width: fit-content; }
+    .ai-typing span { width: 6px; height: 6px; background: var(--muted); border-radius: 50%; animation: typingDot 1.2s infinite; }
+    .ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingDot { 0%,60%,100% { transform:translateY(0); opacity:0.4; } 30% { transform:translateY(-4px); opacity:1; } }
+    .ai-suggestions { display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0 1.5rem 0.75rem; }
+    .ai-suggestion {
+      font-family: var(--mono); font-size: 0.75rem;
+      background: var(--accent-bg); color: var(--accent);
+      border: 1px solid #c7d8f8; border-radius: 20px;
+      padding: 0.35rem 0.85rem; cursor: pointer; transition: all 0.15s;
+    }
+    .ai-suggestion:hover { background: var(--accent); color: white; }
+    .ai-inputbar { padding: 0.75rem 1rem 1rem; }
+    .ai-input-wrap {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: var(--off-white); border-radius: 24px;
+      padding: 0.35rem 0.35rem 0.35rem 1rem;
+      border: 1.5px solid var(--rule); transition: border-color 0.15s;
+    }
+    .ai-input-wrap:focus-within { border-color: var(--accent); background: white; }
+    .ai-input {
+      flex: 1; border: none; background: transparent;
+      font-family: var(--sans); font-size: 0.875rem; color: var(--body); outline: none;
+    }
+    .ai-input::placeholder { color: #bbb; }
+    .ai-send {
+      width: 34px; height: 34px; background: var(--heading);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; border: none; flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .ai-send:hover:not(:disabled) { background: var(--accent); }
+    .ai-send:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ai-send svg { width: 14px; height: 14px; }
+
+
+    /* RIGHT PANEL */
+    .right-panel {
+      position: sticky; top: calc(var(--nav-h) + 1.5rem);
+      height: fit-content; padding: 0 1.5rem 0 0.5rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .rp-card {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 10px; overflow: hidden;
+    }
+    .rp-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer; user-select: none;
+      transition: background 0.12s;
+    }
+    .rp-card-header:hover { background: var(--off-white); }
+    .rp-card-title {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    }
+    .rp-card-arrow {
+      font-size: 0.65rem; color: var(--muted); transition: transform 0.2s;
+    }
+    .rp-card.open .rp-card-arrow { transform: rotate(180deg); }
+    .rp-card-body { display: none; }
+    .rp-card.open .rp-card-body { display: block; }
+
+    /* On This Page TOC */
+    .rp-toc a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.38rem 0.9rem; font-size: 0.775rem; color: var(--muted);
+      border-bottom: 1px solid var(--rule); transition: all 0.12s;
+      line-height: 1.35;
+    }
+    .rp-toc a:last-child { border-bottom: none; }
+    .rp-toc a:hover { background: var(--off-white); color: var(--heading); }
+    .rp-toc a.rp-active {
+      background: var(--accent-bg); color: var(--accent); font-weight: 500;
+      border-left: 2px solid var(--accent);
+    }
+    .rp-toc a .rp-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--rule); flex-shrink: 0; transition: background 0.15s;
+    }
+    .rp-toc a.rp-active .rp-dot { background: var(--accent); }
+
+    /* AI Assistance link */
+    .rp-ai-link {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.7rem 0.9rem; font-size: 0.8rem; color: var(--accent);
+      font-weight: 500; cursor: pointer; transition: background 0.12s;
+      text-decoration: none;
+    }
+    .rp-ai-link:hover { background: var(--accent-bg); }
+    .rp-ai-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem; font-weight: 700; flex-shrink: 0;
+      font-family: var(--mono);
+    }
+
+    /* Problems in right panel */
+    .rp-problem-item {
+      display: flex; flex-direction: column; gap: 0.18rem;
+      padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--rule);
+      font-size: 0.775rem; color: var(--body); transition: background 0.12s;
+      cursor: pointer; text-decoration: none;
+    }
+    .rp-problem-item:last-child { border-bottom: none; }
+    .rp-problem-item:hover { background: var(--off-white); }
+    .rp-problem-title { font-weight: 500; color: var(--heading); line-height: 1.3; font-size: 0.75rem; }
+    .rp-problem-difficulty {
+      font-family: var(--mono); font-size: 0.62rem; font-weight: 500;
+      padding: 0.1rem 0.4rem; border-radius: 3px; display: inline-block; width: fit-content;
+    }
+    .rp-easy   { background: var(--success-bg); color: var(--success); }
+    .rp-medium { background: var(--warn-bg);    color: var(--warn); }
+    .rp-hard   { background: var(--danger-bg);  color: var(--danger); }
+
+    /* Quiz trigger in right panel */
+    .rp-quiz-trigger {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 0.9rem; cursor: pointer; transition: background 0.12s;
+      text-decoration: none; color: inherit;
+    }
+    .rp-quiz-trigger:hover { background: var(--off-white); }
+    .rp-quiz-left { display: flex; flex-direction: column; gap: 0.15rem; }
+    .rp-quiz-name { font-size: 0.8rem; font-weight: 500; color: var(--heading); }
+    .rp-quiz-sub  { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+    .rp-quiz-badge {
+      font-family: var(--mono); font-size: 0.65rem; font-weight: 600;
+      background: var(--accent); color: white;
+      padding: 0.2rem 0.55rem; border-radius: 4px; white-space: nowrap;
+    }
+
+            /* FADE UP */
+    .fade-up { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.45s ease; }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+  </style>
+  <link rel="stylesheet" href="../assets/features-style.css"/>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">DSA<span>dhyay</span></div>
+  <a class="nav-back" href="../index.html">← Home</a>
+</nav>
+
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Phase 0 Progress</div>
+      <div class="sidebar-progress-wrap">
+        <div class="sidebar-progress-bar">
+          <div class="sidebar-progress-fill" style="width:100%"></div>
+        </div>
+        <div class="sidebar-progress-text">
+          <span>Topic 6 of 6</span><span>100%</span>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Phase 0 Topics</div>
+            <nav class="sidebar-nav">
+        <a href="variables.html" class="" data-slug="variables"><span class="progress-dot"></span>Variables & Data Types</a>
+        <a href="conditionals.html" class="" data-slug="conditionals"><span class="progress-dot"></span>Conditionals</a>
+        <a href="loops.html" class="" data-slug="loops"><span class="progress-dot"></span>Loops</a>
+        <a href="functions.html" class="" data-slug="functions"><span class="progress-dot"></span>Functions</a>
+        <a href="dry-running.html" class="" data-slug="dry-running"><span class="progress-dot"></span>Dry Running Code</a>
+        <a href="time-complexity.html" class=" active" data-slug="time-complexity"><span class="progress-dot"></span>Time Complexity</a>
+      </nav>
+    </div>
+      <div class="sidebar-section">
+      <div class="sidebar-label">Bookmarks</div>
+      <div class="bookmarks-widget">
+        <div id="bookmarks-widget-list"><div class="bookmark-empty">No bookmarks yet</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>›</span>
+      <span>Phase 0</span>
+      <span>›</span>
+      <span>Time Complexity</span>
+    </div>
+
+    
+
+    <div class="topic-header">
+      <div class="topic-phase">🌱 Phase 0 · Programming Basics · Topic 6 of 6 — Final</div>
+      <h1 class="topic-title">⏱️ Basic Time Complexity</h1>
+      <p class="topic-subtitle">You've written code that works. Now the question becomes — does it work <em>fast enough</em>? Time complexity is how we measure and talk about the speed of an algorithm without timing it on a stopwatch. This is the language every senior developer, every interviewer, and every competitive programmer speaks. Learn it now and use it forever.</p>
+      <div class="topic-meta">
+        <div class="meta-chip">⏱️ 40 min read</div>
+        <div class="meta-chip">🟡 Foundational</div>
+        <div class="meta-chip">🎬 3 Visualizers</div>
+        <div class="meta-chip">🏁 Phase 0 Final</div>
+      </div>
+    </div>
+
+    <div class="toc">
+      <div class="toc-heading">📋 What you'll learn in this topic</div>
+      <ol class="toc-grid">
+        <li><a href="#what-is"><span class="toc-num">1</span> What is Time Complexity?</a></li>
+        <li><a href="#why"><span class="toc-num">2</span> Why It Matters in DSA</a></li>
+        <li><a href="#big-o"><span class="toc-num">3</span> Big O Notation — the Language</a></li>
+        <li><a href="#o1"><span class="toc-num">4</span> O(1) — Constant Time</a></li>
+        <li><a href="#on"><span class="toc-num">5</span> O(n) — Linear Time</a></li>
+        <li><a href="#on2"><span class="toc-num">6</span> O(n²) — Quadratic Time</a></li>
+        <li><a href="#ologn"><span class="toc-num">7</span> O(log n) — Logarithmic Time</a></li>
+        <li><a href="#onlogn"><span class="toc-num">8</span> O(n log n)</a></li>
+        <li><a href="#how-to-find"><span class="toc-num">9</span> How to Find Complexity</a></li>
+        <li><a href="#rules"><span class="toc-num">10</span> The Rules of Big O</a></li>
+        <li><a href="#compare"><span class="toc-num">11</span> Comparison Table</a></li>
+        <li><a href="#problems"><span class="toc-num">12</span> Practice Problems</a></li>
+      </ol>
+    </div>
+
+    <!-- ── 1. WHAT IS TIME COMPLEXITY ── -->
+    <div class="content-block" id="what-is">
+      <div class="block-section-label">📖 Section 1</div>
+      <h2 class="block-title">What is Time Complexity?</h2>
+      <p class="block-text">
+        <strong>Time complexity</strong> is a mathematical way of describing how the runtime of a program <em>grows</em> as the size of its input grows. It is not about how many seconds your code takes — it is about <em>how the number of operations changes</em> when you give it more data.<br/><br/>
+        The key idea: we don't care about exact seconds (they depend on hardware, language, compiler). We care about the <strong>pattern of growth</strong>. Does doubling the input double the work? Or square it? Or barely increase it at all?
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">📮</div>
+        <div class="analogy-text">
+          <strong>Analogy — Delivering letters in a colony:</strong> Imagine a postman delivering letters to houses. If the colony has 10 houses, he visits 10 houses. If it has 100 houses, he visits 100. If it has 1000, he visits 1000. The work grows in direct proportion to the number of houses — this is linear growth. But now imagine a different postman who has a master directory and can jump directly to any house by name — he does the same amount of work whether there are 10 or 10,000 houses. That's constant time. Time complexity is the study of which kind of postman your algorithm is.
+        </div>
+      </div>
+
+      <p class="block-text" style="margin-top:16px">
+        Consider these two pieces of code that both find a value in a list:
+      </p>
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python — two algorithms, same goal, very different speed</span></div>
+      <pre><span class="cm"># Algorithm A: check every single element</span>
+<span class="kw">def</span> <span class="fn">find_linear</span>(arr, target):
+    <span class="kw">for</span> item <span class="kw">in</span> arr:           <span class="cm"># looks at every element</span>
+        <span class="kw">if</span> item == target:
+            <span class="kw">return</span> <span class="kw">True</span>
+    <span class="kw">return</span> <span class="kw">False</span>
+<span class="cm"># 1000 elements → up to 1000 checks. 1,000,000 elements → 1,000,000 checks</span>
+
+<span class="cm"># Algorithm B: binary search — halve the problem each time</span>
+<span class="kw">def</span> <span class="fn">find_binary</span>(arr, target):   <span class="cm"># arr must be sorted!</span>
+    left, right = <span class="num">0</span>, <span class="fn">len</span>(arr) - <span class="num">1</span>
+    <span class="kw">while</span> left &lt;= right:
+        mid = (left + right) // <span class="num">2</span>
+        <span class="kw">if</span> arr[mid] == target:   <span class="kw">return</span> <span class="kw">True</span>
+        <span class="kw">elif</span> arr[mid] &lt; target: left = mid + <span class="num">1</span>
+        <span class="kw">else</span>:                    right = mid - <span class="num">1</span>
+    <span class="kw">return</span> <span class="kw">False</span>
+<span class="cm"># 1000 elements → ~10 checks. 1,000,000 elements → ~20 checks</span></pre></div>
+
+      <div class="note-box">💡 <strong>This is why time complexity matters:</strong> Both algorithms find the same value. But with 1,000,000 elements, Algorithm A does 1,000,000 operations while Algorithm B does only about 20. This isn't a small difference — it's the difference between a program that takes 1 second and one that takes 10 minutes.</div>
+    </div>
+
+    <!-- ── 2. WHY IT MATTERS ── -->
+    <div class="content-block" id="why">
+      <div class="block-section-label">📖 Section 2</div>
+      <h2 class="block-title">Why Time Complexity Matters in DSA</h2>
+      <p class="block-text">
+        In competitive programming and technical interviews, your solution is not just checked for correctness — it is checked for speed. Judges run your code against large inputs (10⁵ to 10⁸ elements) with strict time limits (1–2 seconds). A correct but slow solution fails just as hard as a wrong one.<br/><br/>
+        But more fundamentally: understanding time complexity trains you to think about <em>what is the cost of my approach?</em> before you write a single line. This is the difference between a programmer and an engineer.
+      </p>
+
+      <table class="compare-table">
+        <tr><th>Algorithm</th><th>Complexity</th><th>n = 1,000</th><th>n = 1,000,000</th><th>n = 1 billion</th></tr>
+        <tr><td>Direct access</td><td>O(1)</td><td>1 op</td><td>1 op</td><td>1 op</td></tr>
+        <tr><td>Binary Search</td><td>O(log n)</td><td>~10 ops</td><td>~20 ops</td><td>~30 ops</td></tr>
+        <tr><td>Linear Search</td><td>O(n)</td><td>1,000 ops</td><td>1,000,000 ops</td><td>1,000,000,000 ops</td></tr>
+        <tr><td>Merge Sort</td><td>O(n log n)</td><td>~10,000 ops</td><td>~20,000,000 ops</td><td>~30 billion ops</td></tr>
+        <tr><td>Bubble Sort</td><td>O(n²)</td><td>1,000,000 ops</td><td>10¹² ops</td><td>10¹⁸ ops</td></tr>
+      </table>
+
+      <div class="warning-box">⚠️ <strong>The brutality of O(n²):</strong> With 1 million elements, an O(n²) algorithm performs one trillion operations. At 1 billion operations per second, that's 1000 seconds — about 16 minutes. The same problem solved with O(n log n) takes about 20 milliseconds. This is why knowing time complexity isn't optional in DSA.</div>
+    </div>
+
+    <!-- ── 3. BIG O NOTATION ── -->
+    <div class="content-block" id="big-o">
+      <div class="block-section-label">📖 Section 3</div>
+      <h2 class="block-title">Big O Notation — The Language of Complexity</h2>
+      <p class="block-text">
+        <strong>Big O notation</strong> is how we express time complexity mathematically. The "O" stands for "Order of" — as in, "the algorithm grows on the order of n" or "on the order of n squared".<br/><br/>
+        Big O describes the <strong>worst case</strong> — how many operations the algorithm performs in the most unfavourable scenario. It tells you the upper bound — the guarantee that it will never be worse than this.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">📏</div>
+        <div class="analogy-text">
+          <strong>Analogy — Worst-case guarantee on a delivery time:</strong> When a courier service says "delivery within 5 days", they're not saying it will always take 5 days — it might arrive in 2. They're saying it will NEVER take more than 5 days. That's your upper bound. Big O is the same — O(n²) means "it will never take more than n² steps in the worst case". It might sometimes be faster, but never worse.
+        </div>
+      </div>
+
+      <p class="block-text" style="margin-top:16px"><strong>The Big O complexities you must know — from fastest to slowest:</strong></p>
+
+      <div class="bigo-grid">
+        <div class="bigo-card" style="background:#E8F9ED;border-color:#2DC653">
+          <div class="bigo-name" style="color:#1A8C3A">O(1)</div>
+          <div class="bigo-label" style="color:#1A8C3A">Constant</div>
+          <div class="bigo-desc">Same number of operations no matter how large the input is.</div>
+          <div class="bigo-example" style="background:#2DC653;color:white">arr[5] or dict lookup</div>
+        </div>
+        <div class="bigo-card" style="background:#EEF0FF;border-color:#5B6EF5">
+          <div class="bigo-name" style="color:#5B6EF5">O(log n)</div>
+          <div class="bigo-label" style="color:#5B6EF5">Logarithmic</div>
+          <div class="bigo-desc">Operations grow very slowly. Doubling n only adds one more step.</div>
+          <div class="bigo-example" style="background:#5B6EF5;color:white">Binary search</div>
+        </div>
+        <div class="bigo-card" style="background:#E0F2FE;border-color:#0EA5E9">
+          <div class="bigo-name" style="color:#0284C7">O(n)</div>
+          <div class="bigo-label" style="color:#0284C7">Linear</div>
+          <div class="bigo-desc">Operations grow directly with input size. 2× input = 2× work.</div>
+          <div class="bigo-example" style="background:#0EA5E9;color:white">Linear search, loops</div>
+        </div>
+        <div class="bigo-card" style="background:#FFF8E1;border-color:#FFB800">
+          <div class="bigo-name" style="color:#996600">O(n log n)</div>
+          <div class="bigo-label" style="color:#996600">Linearithmic</div>
+          <div class="bigo-desc">Slightly worse than linear. The sweet spot for sorting algorithms.</div>
+          <div class="bigo-example" style="background:#FFB800;color:white">Merge sort, heap sort</div>
+        </div>
+        <div class="bigo-card" style="background:#FFF0EB;border-color:#FF7043">
+          <div class="bigo-name" style="color:#E64A19">O(n²)</div>
+          <div class="bigo-label" style="color:#E64A19">Quadratic</div>
+          <div class="bigo-desc">Operations grow as the square of input. Usually means nested loops.</div>
+          <div class="bigo-example" style="background:#FF7043;color:white">Bubble sort, brute force</div>
+        </div>
+        <div class="bigo-card" style="background:#FFEBEE;border-color:#E53935">
+          <div class="bigo-name" style="color:#E53935">O(2ⁿ)</div>
+          <div class="bigo-label" style="color:#E53935">Exponential</div>
+          <div class="bigo-desc">Operations double with every new element. Only feasible for tiny inputs.</div>
+          <div class="bigo-example" style="background:#E53935;color:white">Recursive subsets</div>
+        </div>
+      </div>
+
+      <p class="block-text" style="margin-top:8px"><strong>Speed ranking:</strong> O(1) > O(log n) > O(n) > O(n log n) > O(n²) > O(2ⁿ)<br/>Where ">" means "faster than".</p>
+    </div>
+
+    <!-- ── 4. O(1) ── -->
+    <div class="content-block" id="o1">
+      <div class="block-section-label">📖 Section 4</div>
+      <h2 class="block-title">O(1) — Constant Time</h2>
+      <p class="block-text">
+        An operation is <strong>O(1)</strong> — constant time — when it takes the same number of steps regardless of how large the input is. It doesn't matter if the array has 10 elements or 10 million. The operation costs the same.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">💡</div>
+        <div class="analogy-text">
+          <strong>Analogy — A light switch:</strong> It takes the same amount of effort to flick a light switch whether there are 10 bulbs in the building or 10,000. You just flip it and every bulb responds. That's O(1) — the cost of your action doesn't scale with the size of the thing you're acting on.
+        </div>
+      </div>
+
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python — all O(1) operations</span></div>
+      <pre><span class="cm"># Accessing an element by index — always 1 step</span>
+arr = [<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>]
+x = arr[<span class="num">2</span>]         <span class="cm"># O(1) — doesn't matter if arr has 5 or 5 million elements</span>
+
+<span class="cm"># Dictionary lookup — hash table, also O(1)</span>
+marks = {<span class="str">"Priya"</span>: <span class="num">92</span>, <span class="str">"Rohan"</span>: <span class="num">87</span>}
+m = marks[<span class="str">"Priya"</span>]  <span class="cm"># O(1) — instant lookup, regardless of dict size</span>
+
+<span class="cm"># Arithmetic, assignment, comparison — all O(1)</span>
+a = <span class="num">5</span> + <span class="num">3</span>           <span class="cm"># O(1)</span>
+b = a &gt; <span class="num">7</span>            <span class="cm"># O(1)</span>
+arr[<span class="num">0</span>] = <span class="num">99</span>          <span class="cm"># O(1)</span>
+
+<span class="cm"># These are O(1) because they do a fixed amount of work</span>
+<span class="cm"># No matter how big the data structure gets</span></pre></div>
+
+      <div class="note-box">💡 <strong>O(1) does NOT mean 1 operation.</strong> It means a <em>constant</em> number of operations. A function that always does 50 operations, no matter the input size, is O(1). The "1" represents "constant" — the number doesn't grow with n.</div>
+    </div>
+
+    <!-- ── 5. O(n) ── -->
+    <div class="content-block" id="on">
+      <div class="block-section-label">📖 Section 5</div>
+      <h2 class="block-title">O(n) — Linear Time</h2>
+      <p class="block-text">
+        An algorithm is <strong>O(n)</strong> — linear time — when the number of operations grows directly in proportion to the input size n. If n doubles, the work doubles. If n is 1000, the algorithm does roughly 1000 operations.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">🔎</div>
+        <div class="analogy-text">
+          <strong>Analogy — Searching for a name in an unsorted phonebook:</strong> If the phonebook is not sorted, the only way to find "Rahul Sharma" is to start from page 1 and check every name, one by one. If the book has 100 names, you check up to 100. If it has 10,000 names, you check up to 10,000. The work scales directly with the number of entries — that's linear time.
+        </div>
+      </div>
+
+      <!-- VISUALIZER 1: O(n) operation counter -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — Watch O(n) Operations Count</div>
+        <div class="viz-subtitle">See how operations grow directly with n. Each box = one element being checked.</div>
+        <div class="viz-stage">
+          <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px">
+            <button onclick="onSetN(5)" style="padding:6px 16px;border-radius:20px;border:1.5px solid var(--border);background:white;cursor:pointer;font-weight:600;font-size:0.82rem" id="onb5">n = 5</button>
+            <button onclick="onSetN(10)" style="padding:6px 16px;border-radius:20px;border:1.5px solid var(--border);background:white;cursor:pointer;font-weight:600;font-size:0.82rem" id="onb10">n = 10</button>
+            <button onclick="onSetN(15)" style="padding:6px 16px;border-radius:20px;border:1.5px solid var(--border);background:white;cursor:pointer;font-weight:600;font-size:0.82rem" id="onb15">n = 15</button>
+          </div>
+          <div class="op-count-display" id="on-count">0</div>
+          <div class="op-count-label" id="on-label">operations performed / <span id="on-n">5</span> total</div>
+          <div class="op-counter" id="on-boxes"></div>
+        </div>
+        <div class="viz-explanation" id="on-explain">Select an n value, then press <strong>Next Step</strong> to watch each element get checked — one operation at a time.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="onReset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="onNext()">Next Step →</button>
+          <span class="viz-step-counter" id="on-counter">0 / 5</span>
+        </div>
+      </div>
+
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python — O(n) examples</span></div>
+      <pre><span class="cm"># Linear search — checks each element once → O(n)</span>
+<span class="kw">def</span> <span class="fn">find</span>(arr, target):
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(arr)):   <span class="cm"># runs n times</span>
+        <span class="kw">if</span> arr[i] == target:
+            <span class="kw">return</span> i
+    <span class="kw">return</span> -<span class="num">1</span>
+
+<span class="cm"># Sum of all elements — visits each once → O(n)</span>
+<span class="kw">def</span> <span class="fn">total</span>(arr):
+    s = <span class="num">0</span>
+    <span class="kw">for</span> x <span class="kw">in</span> arr:               <span class="cm"># runs n times</span>
+        s += x
+    <span class="kw">return</span> s
+
+<span class="cm"># Print every element → O(n)</span>
+<span class="kw">for</span> item <span class="kw">in</span> arr:
+    <span class="fn">print</span>(item)                 <span class="cm"># 1 operation per element = n total operations</span></pre></div>
+
+      <div class="note-box">💡 <strong>Rule of thumb: one loop over n elements = O(n).</strong> Any time your code has a single loop that goes through all n elements exactly once, you're looking at O(n) time. The specific work inside the loop must be O(1) for this to hold — if the inner work is also a loop, the complexity changes.</div>
+    </div>
+
+    <!-- ── 6. O(n²) ── -->
+    <div class="content-block" id="on2">
+      <div class="block-section-label">📖 Section 6</div>
+      <h2 class="block-title">O(n²) — Quadratic Time</h2>
+      <p class="block-text">
+        An algorithm is <strong>O(n²)</strong> — quadratic time — when the number of operations grows as the square of the input size. If n = 10, it does about 100 operations. If n = 100, it does about 10,000. If n doubles, the work quadruples.<br/><br/>
+        The most common cause: a loop nested inside another loop, where both run n times. For every iteration of the outer loop, the inner loop runs n times — giving n × n = n² total operations.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">🤝</div>
+        <div class="analogy-text">
+          <strong>Analogy — Handshakes at a party:</strong> At a party with n people, if every person shakes hands with every other person exactly once — how many handshakes happen? Person 1 shakes with n-1 others. Person 2 shakes with n-2 more. Total ≈ n²/2 handshakes. Double the number of people and you get roughly 4 times the handshakes — that's quadratic growth.
+        </div>
+      </div>
+
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python — O(n²) examples</span></div>
+      <pre><span class="cm"># Bubble sort — classic O(n²) algorithm</span>
+<span class="kw">def</span> <span class="fn">bubble_sort</span>(arr):
+    n = <span class="fn">len</span>(arr)
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):          <span class="cm"># outer loop runs n times</span>
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n - <span class="num">1</span>):  <span class="cm"># inner loop runs n-1 times</span>
+            <span class="kw">if</span> arr[j] &gt; arr[j+<span class="num">1</span>]:
+                arr[j], arr[j+<span class="num">1</span>] = arr[j+<span class="num">1</span>], arr[j]
+    <span class="cm"># total: n × (n-1) ≈ n² comparisons → O(n²)</span>
+
+<span class="cm"># Check all pairs — also O(n²)</span>
+<span class="kw">def</span> <span class="fn">find_pair_sum</span>(arr, target):
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(arr)):          <span class="cm"># runs n times</span>
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(i+<span class="num">1</span>, <span class="fn">len</span>(arr)):  <span class="cm"># runs up to n times</span>
+            <span class="kw">if</span> arr[i] + arr[j] == target:
+                <span class="kw">return</span> (i, j)           <span class="cm"># found pair</span>
+    <span class="cm"># worst case: n²/2 pair checks → O(n²)</span></pre></div>
+
+      <div class="warning-box">⚠️ <strong>Nested loops = O(n²) warning sign.</strong> When you see a loop inside a loop in DSA — immediately ask: "Is there a smarter approach?" Many O(n²) solutions can be reduced to O(n log n) or O(n) with the right technique. In interviews, an O(n²) brute force is a starting point — never the final answer for large inputs.</div>
+    </div>
+
+    <!-- ── 7. O(log n) ── -->
+    <div class="content-block" id="ologn">
+      <div class="block-section-label">📖 Section 7</div>
+      <h2 class="block-title">O(log n) — Logarithmic Time</h2>
+      <p class="block-text">
+        An algorithm is <strong>O(log n)</strong> — logarithmic time — when it eliminates a constant fraction of the remaining possibilities at each step. In most DSA contexts this means it <em>halves the problem</em> at every step — so doubling n only adds one more step. This is remarkably efficient.<br/><br/>
+        <strong>log₂(1,000,000) ≈ 20.</strong> That means even with one million elements, an O(log n) algorithm takes only about 20 steps. That's the power of logarithmic time.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">📖</div>
+        <div class="analogy-text">
+          <strong>Analogy — Finding a word in a dictionary:</strong> You don't start at page 1 and check every word. You open to the middle. If the word comes alphabetically before the middle, you go to the left half. Otherwise you go to the right half. You repeat this — halving the remaining pages each time. A 1000-page dictionary takes about 10 jumps. A 1,000,000-page dictionary takes about 20 jumps. That's O(log n) — halving the problem each step.
+        </div>
+      </div>
+
+      <!-- VISUALIZER 2: Binary search -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — Binary Search: O(log n) in Action</div>
+        <div class="viz-subtitle">Array is sorted. Watch how it eliminates half the remaining elements at every step. We're searching for 63.</div>
+        <div class="viz-stage">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px" id="bs-arr"></div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px">
+            <div style="font-size:0.82rem;color:var(--ink-light)">🟦 = search range &nbsp; 🟢 = mid point &nbsp; ⬜ = eliminated</div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <div class="vs-chip" id="bs-left">left = <span>0</span></div>
+            <div class="vs-chip" id="bs-right">right = <span>15</span></div>
+            <div class="vs-chip" id="bs-mid">mid = <span>—</span></div>
+            <div class="vs-chip" id="bs-steps" style="background:var(--green)">steps: <span>0</span></div>
+          </div>
+        </div>
+        <div class="viz-explanation" id="bs-explain">Press <strong>Next Step</strong> to watch binary search eliminate half the array at each step.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="bsReset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="bsNext()">Next Step →</button>
+          <span class="viz-step-counter" id="bs-counter">Step 0 / ~4</span>
+        </div>
+      </div>
+
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python — Binary Search O(log n)</span></div>
+      <pre><span class="kw">def</span> <span class="fn">binary_search</span>(arr, target):
+    left, right = <span class="num">0</span>, <span class="fn">len</span>(arr) - <span class="num">1</span>
+    steps = <span class="num">0</span>
+
+    <span class="kw">while</span> left &lt;= right:
+        steps += <span class="num">1</span>
+        mid = (left + right) // <span class="num">2</span>     <span class="cm"># find the middle</span>
+
+        <span class="kw">if</span> arr[mid] == target:
+            <span class="kw">return</span> mid, steps           <span class="cm"># found it!</span>
+        <span class="kw">elif</span> arr[mid] &lt; target:
+            left = mid + <span class="num">1</span>              <span class="cm"># eliminate left half</span>
+        <span class="kw">else</span>:
+            right = mid - <span class="num">1</span>             <span class="cm"># eliminate right half</span>
+
+    <span class="kw">return</span> -<span class="num">1</span>, steps                    <span class="cm"># not found</span>
+
+<span class="cm"># 16 elements → max 4 steps (log₂ 16 = 4)</span>
+<span class="cm"># 1024 elements → max 10 steps (log₂ 1024 = 10)</span>
+<span class="cm"># 1,048,576 elements → max 20 steps (log₂ 2²⁰ = 20)</span></pre></div>
+
+      <div class="note-box">💡 <strong>O(log n) signature:</strong> The hallmark of an O(log n) algorithm is that the search space is <em>divided</em> (usually halved) at every step, not reduced by one. If your loop variable goes from n down to 0 by subtracting 1 — that's O(n). If it's halved each time (n → n/2 → n/4 → ...) — that's O(log n).</div>
+    </div>
+
+    <!-- ── 8. O(n log n) ── -->
+    <div class="content-block" id="onlogn">
+      <div class="block-section-label">📖 Section 8</div>
+      <h2 class="block-title">O(n log n) — Linearithmic Time</h2>
+      <p class="block-text">
+        <strong>O(n log n)</strong> — pronounced "n log n" — sits between O(n) and O(n²). It appears in the most efficient comparison-based sorting algorithms. The idea: to sort n elements, you sometimes need to make n decisions, and each decision takes log n steps.<br/><br/>
+        This is the <em>optimal complexity for comparison-based sorting</em> — it has been mathematically proven that no comparison-based sorting algorithm can do better than O(n log n) in the worst case.
+      </p>
+
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python — Merge Sort O(n log n)</span></div>
+      <pre><span class="kw">def</span> <span class="fn">merge_sort</span>(arr):
+    <span class="kw">if</span> <span class="fn">len</span>(arr) &lt;= <span class="num">1</span>:
+        <span class="kw">return</span> arr
+
+    mid = <span class="fn">len</span>(arr) // <span class="num">2</span>
+    left  = <span class="fn">merge_sort</span>(arr[:mid])    <span class="cm"># ← log n levels of splitting</span>
+    right = <span class="fn">merge_sort</span>(arr[mid:])
+
+    <span class="kw">return</span> <span class="fn">merge</span>(left, right)           <span class="cm"># ← n operations to merge each level</span>
+    <span class="cm"># total: log n levels × n work per level = O(n log n)</span>
+
+<span class="cm"># Python's built-in sort — also O(n log n)</span>
+arr.<span class="fn">sort</span>()           <span class="cm"># TimSort — O(n log n)</span>
+<span class="fn">sorted</span>(arr)          <span class="cm"># same</span></pre></div>
+
+      <div class="note-box">💡 <strong>Practical note:</strong> For most DSA problems where you need to sort, just use Python's built-in <code>sort()</code> or <code>sorted()</code>. They're O(n log n) and highly optimised. Understanding merge sort is important for interviews — using the built-in is correct practice for coding problems.</div>
+    </div>
+
+    <!-- ── 9. HOW TO FIND COMPLEXITY ── -->
+    <div class="content-block" id="how-to-find">
+      <div class="block-section-label">📖 Section 9</div>
+      <h2 class="block-title">How to Find Time Complexity of Code</h2>
+      <p class="block-text">
+        Looking at code and immediately knowing its time complexity is a skill. Here's the method — apply it to every piece of code you write or read.
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:20px">
+
+        <div style="background:var(--primary-light);border-radius:14px;padding:18px 22px;border:1px solid #D0D5FF">
+          <div style="font-weight:700;font-size:0.92rem;color:var(--primary);margin-bottom:10px">Step 1 — Count the loops and their relationship to n</div>
+          <div class="code-wrap" style="margin:0"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <pre><span class="cm"># No loop → O(1)</span>
+x = arr[<span class="num">0</span>]  <span class="cm"># constant, doesn't care about arr size</span>
+
+<span class="cm"># Single loop over n → O(n)</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):       <span class="cm"># runs n times</span>
+    <span class="fn">print</span>(arr[i])         <span class="cm"># O(1) work inside → total O(n)</span>
+
+<span class="cm"># Nested loops, both over n → O(n²)</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):       <span class="cm"># runs n times</span>
+    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):   <span class="cm"># runs n times for each i</span>
+        <span class="fn">print</span>(i, j)       <span class="cm"># total: n × n = n² operations</span></pre></div>
+        </div>
+
+        <div style="background:var(--primary-light);border-radius:14px;padding:18px 22px;border:1px solid #D0D5FF">
+          <div style="font-weight:700;font-size:0.92rem;color:var(--primary);margin-bottom:10px">Step 2 — Check how the loop variable changes</div>
+          <div class="code-wrap" style="margin:0"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <pre><span class="cm"># Variable decreases by 1 each time → O(n)</span>
+i = n
+<span class="kw">while</span> i &gt; <span class="num">0</span>:
+    i -= <span class="num">1</span>         <span class="cm"># n steps to reach 0</span>
+
+<span class="cm"># Variable is HALVED each time → O(log n)</span>
+i = n
+<span class="kw">while</span> i &gt; <span class="num">1</span>:
+    i = i // <span class="num">2</span>    <span class="cm"># log₂(n) steps to reach 1</span>
+
+<span class="cm"># Variable is DOUBLED each time → O(log n) (going the other way)</span>
+i = <span class="num">1</span>
+<span class="kw">while</span> i &lt; n:
+    i = i * <span class="num">2</span>    <span class="cm"># log₂(n) steps to reach n</span></pre></div>
+        </div>
+
+        <div style="background:var(--primary-light);border-radius:14px;padding:18px 22px;border:1px solid #D0D5FF">
+          <div style="font-weight:700;font-size:0.92rem;color:var(--primary);margin-bottom:10px">Step 3 — Identify the dominant term</div>
+          <div class="code-wrap" style="margin:0"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <pre><span class="cm"># Code with multiple sections — take the slowest part</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):         <span class="cm"># O(n)</span>
+    <span class="fn">print</span>(i)
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):         <span class="cm"># O(n)</span>
+    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):     <span class="cm"># O(n²)</span>
+        <span class="fn">print</span>(i, j)
+
+<span class="cm"># Total: O(n) + O(n²) → drop smaller → O(n²)</span>
+<span class="cm"># The nested loop dominates everything</span></pre></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── 10. THE RULES ── -->
+    <div class="content-block" id="rules">
+      <div class="block-section-label">📖 Section 10</div>
+      <h2 class="block-title">The Rules of Big O — How to Simplify</h2>
+      <p class="block-text">
+        Big O notation drops constants and lower-order terms. This isn't laziness — it's the whole point. We care about <em>growth rate</em>, not exact counts. Constants and smaller terms become irrelevant as n gets very large.
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+        <div style="background:var(--cream);border-radius:12px;padding:16px 20px;border:1px solid var(--border)">
+          <strong>Rule 1 — Drop constants:</strong>
+          <div style="font-family:'Courier New',monospace;font-size:0.85rem;color:var(--primary);margin-top:6px">O(2n) → O(n) &nbsp;|&nbsp; O(100) → O(1) &nbsp;|&nbsp; O(3n²) → O(n²)</div>
+          <div style="font-size:0.82rem;color:var(--ink-light);margin-top:4px">Why: when n is a billion, whether it's 2n or 3n or 100n barely matters. The shape of growth (linear) is what we care about.</div>
+        </div>
+        <div style="background:var(--cream);border-radius:12px;padding:16px 20px;border:1px solid var(--border)">
+          <strong>Rule 2 — Drop non-dominant terms:</strong>
+          <div style="font-family:'Courier New',monospace;font-size:0.85rem;color:var(--primary);margin-top:6px">O(n² + n) → O(n²) &nbsp;|&nbsp; O(n + log n) → O(n) &nbsp;|&nbsp; O(n³ + n²) → O(n³)</div>
+          <div style="font-size:0.82rem;color:var(--ink-light);margin-top:4px">Why: when n = 1 million, n² = 10¹², while n = 10⁶. The n² term is one million times larger — n becomes irrelevant beside it.</div>
+        </div>
+        <div style="background:var(--cream);border-radius:12px;padding:16px 20px;border:1px solid var(--border)">
+          <strong>Rule 3 — Sequential steps ADD, nested steps MULTIPLY:</strong>
+          <div style="font-family:'Courier New',monospace;font-size:0.85rem;color:var(--primary);margin-top:6px">Step A: O(n) then Step B: O(n) → O(n + n) = O(n) &nbsp;|&nbsp; Loop inside loop: O(n) × O(n) = O(n²)</div>
+          <div style="font-size:0.82rem;color:var(--ink-light);margin-top:4px">Two sequential loops of n = O(2n) = O(n). One loop nested inside another = O(n²). Direction matters.</div>
+        </div>
+        <div style="background:var(--cream);border-radius:12px;padding:16px 20px;border:1px solid var(--border)">
+          <strong>Rule 4 — Different inputs use different variables:</strong>
+          <div style="font-family:'Courier New',monospace;font-size:0.85rem;color:var(--primary);margin-top:6px">Loop over array A (size n) then loop over array B (size m) → O(n + m)</div>
+          <div style="font-size:0.82rem;color:var(--ink-light);margin-top:4px">Don't collapse O(n + m) to O(n) unless you know m and n are related. If A is nested inside B loop → O(n × m).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 11. COMPARISON TABLE ── -->
+    <div class="content-block" id="compare">
+      <div class="block-section-label">📖 Section 11</div>
+      <h2 class="block-title">Complexity Comparison — Everything at a Glance</h2>
+
+      <table class="compare-table">
+        <tr><th>Complexity</th><th>Name</th><th>n=10</th><th>n=100</th><th>n=1000</th><th>Example</th></tr>
+        <tr><td style="font-weight:700;color:var(--green)">O(1)</td><td>Constant</td><td>1</td><td>1</td><td>1</td><td>Array index access</td></tr>
+        <tr><td style="font-weight:700;color:#5B6EF5">O(log n)</td><td>Logarithmic</td><td>3</td><td>7</td><td>10</td><td>Binary search</td></tr>
+        <tr><td style="font-weight:700;color:#0EA5E9">O(n)</td><td>Linear</td><td>10</td><td>100</td><td>1,000</td><td>Linear search, single loop</td></tr>
+        <tr><td style="font-weight:700;color:#FFB800">O(n log n)</td><td>Linearithmic</td><td>33</td><td>664</td><td>9,966</td><td>Merge sort, heap sort</td></tr>
+        <tr><td style="font-weight:700;color:#FF7043">O(n²)</td><td>Quadratic</td><td>100</td><td>10,000</td><td>1,000,000</td><td>Bubble sort, nested loops</td></tr>
+        <tr><td style="font-weight:700;color:var(--red)">O(2ⁿ)</td><td>Exponential</td><td>1,024</td><td>~10³⁰</td><td>≈ ∞</td><td>Recursive subsets, brute force</td></tr>
+      </table>
+
+      <div class="growth-chart" style="margin-top:20px">
+        <p style="font-size:0.82rem;font-weight:700;color:var(--ink-light);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px">Relative operation count for n = 100:</p>
+        <div class="chart-bar-row">
+          <div class="chart-label" style="color:var(--green)">O(1)</div>
+          <div class="chart-bar" style="width:4px;background:var(--green);min-width:40px">1</div>
+        </div>
+        <div class="chart-bar-row">
+          <div class="chart-label" style="color:#5B6EF5">O(log n)</div>
+          <div class="chart-bar" style="width:30px;background:#5B6EF5">7</div>
+        </div>
+        <div class="chart-bar-row">
+          <div class="chart-label" style="color:#0EA5E9">O(n)</div>
+          <div class="chart-bar" style="width:100px;background:#0EA5E9">100</div>
+        </div>
+        <div class="chart-bar-row">
+          <div class="chart-label" style="color:#FFB800">O(n log n)</div>
+          <div class="chart-bar" style="width:180px;background:#FFB800">664</div>
+        </div>
+        <div class="chart-bar-row">
+          <div class="chart-label" style="color:#FF7043">O(n²)</div>
+          <div class="chart-bar" style="width:340px;background:#FF7043">10,000</div>
+        </div>
+      </div>
+
+      <div class="tip-box" style="margin-top:16px"><span>🔥</span><span><strong>Quick guide for interviews:</strong> When given a problem with n ≤ 10⁸ and 1 second time limit — only O(1), O(log n), or O(n) solutions will pass. When n ≤ 10⁵ — O(n log n) is safe. When n ≤ 10⁴ — O(n²) might just barely work. When n ≤ 20 — O(2ⁿ) is acceptable. These are the real-world constraints that drive algorithm design.</span></div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="content-block">
+      <div class="block-section-label">✅ Summary</div>
+      <h2 class="block-title">Everything You Learned in This Topic</h2>
+      <div class="summary-box">
+        <div class="summary-title">Time Complexity — Complete Checklist</div>
+        <ul class="summary-list">
+          <li>Time complexity measures how the number of operations grows as input size n grows — not actual seconds</li>
+          <li>Big O notation describes the <strong>worst case</strong> upper bound. It tells you it will never be worse than this.</li>
+          <li><strong>O(1)</strong> — constant: same operations regardless of n. Array index access, dictionary lookup.</li>
+          <li><strong>O(log n)</strong> — logarithmic: problem halves each step. Binary search. log₂(1,000,000) ≈ 20.</li>
+          <li><strong>O(n)</strong> — linear: one operation per element. Single loop over all n items.</li>
+          <li><strong>O(n log n)</strong> — linearithmic: optimal comparison sorting. Merge sort, heap sort, Python's built-in sort.</li>
+          <li><strong>O(n²)</strong> — quadratic: nested loops both over n. Bubble sort, brute force pair checks. Avoid for large n.</li>
+          <li>Speed order: O(1) > O(log n) > O(n) > O(n log n) > O(n²) > O(2ⁿ)</li>
+          <li>To find complexity: count loops (no loop = O(1), single loop = O(n), nested = O(n²)). Check if loop variable is halved (O(log n)).</li>
+          <li>Rules: drop constants (O(2n) = O(n)). Drop non-dominant terms (O(n² + n) = O(n²)). Sequential = add. Nested = multiply.</li>
+          <li>For n ≤ 10⁸: only O(n) or better. For n ≤ 10⁵: O(n log n). For n ≤ 10⁴: O(n²) barely works.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PRACTICE -->
+    <div class="content-block" id="problems">
+      <div class="block-section-label">🧩 Practice</div>
+      <h2 class="block-title">Practice — Identify the Time Complexity</h2>
+      <p class="block-text" style="margin-bottom:16px">For each code snippet, determine the time complexity before checking the answer. Reason it out — don't guess.</p>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">1️⃣</div><div><div class="pc-title">for i in range(n): for j in range(10): print(i,j)</div><div class="pc-sub">The inner loop runs 10 times regardless of n. Outer runs n times. What is the total complexity?</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">2️⃣</div><div><div class="pc-title">i = 1; while i < n: i *= 3</div><div class="pc-sub">The loop variable is multiplied by 3 each time. How many iterations until i ≥ n? What's the complexity?</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">3️⃣</div><div><div class="pc-title">for i in range(n): for j in range(i, n): print(i, j)</div><div class="pc-sub">The inner loop doesn't always start at 0 — it starts at i. Count iterations carefully. What's the total?</div></div></div><span class="difficulty-chip medium">Medium</span></a>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">4️⃣</div><div><div class="pc-title">Three separate loops: O(n) + O(n log n) + O(n²)</div><div class="pc-sub">If a function contains these three sequential sections, what is the overall complexity of the function?</div></div></div><span class="difficulty-chip medium">Medium</span></a>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">5️⃣</div><div><div class="pc-title">Binary search over each element</div><div class="pc-sub">for each of n elements, run binary search on the sorted array. Outer loop: O(n). Inner: O(log n). What's the combined complexity?</div></div></div><span class="difficulty-chip medium">Medium</span></a>
+    </div>
+
+    <div class="topic-nav">
+      <a href="dry-running.html" class="tnav-btn">← Dry Running</a>
+      <a href="../index.html" class="tnav-btn next">Back to Home →</a>
+    </div>
+
+    <!-- Phase Complete Banner -->
+    <div class="phase-complete">
+      <h2>🎉 Phase 0 Complete!</h2>
+      <p>You've finished all 6 foundational topics — Variables, Conditionals, Loops, Functions, Dry Running, and Time Complexity. You now have everything you need to start learning actual data structures and algorithms. Phase 1 begins with Arrays — the most fundamental data structure in all of computing.</p>
+    </div>
+
+    <!-- ── AI ASSISTANT ── -->
+    <div class="ai-section">
+      <div class="ai-header">
+        <div class="ai-header-label">✨ AI Powered</div>
+        <div class="ai-header-title">Need further assistance? Ask AI</div>
+        <div class="ai-header-sub">Didn't understand something? Want a simpler explanation? Want to go deeper? Just ask.</div>
+      </div>
+
+      <div class="ai-chat" id="ai-chat">
+        <div class="ai-msg">
+          <div class="ai-avatar bot">AI</div>
+          <div class="ai-bubble bot">Hi! I'm here to help you understand <strong>Time Complexity</strong> better. Ask me anything — a simpler explanation, a different analogy, more examples, or how something works in a specific language.</div>
+        </div>
+      </div>
+
+      <div class="ai-suggestions" id="ai-suggestions">
+        <button class="ai-suggestion" onclick="aiSuggest(this)">Explain Big O in simple terms</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">O(n) vs O(n²) difference?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">How do I calculate time complexity?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">What is O(log n)?</button>
+      </div>
+
+      <div class="ai-inputbar">
+        <div class="ai-input-wrap">
+          <button class="ai-plus" title="New chat" onclick="aiClear()">+</button>
+          <input class="ai-input" id="ai-input" type="text" placeholder="Ask anything about time complexity..." autocomplete="off" onkeydown="if(event.key==='Enter') aiSend()"/>
+          <button class="ai-mic" title="Voice input">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="12" rx="3" fill="#BBB"/><path d="M5 10a7 7 0 0014 0" stroke="#BBB" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="23" stroke="#BBB" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="ai-send" id="ai-send-btn" onclick="aiSend()">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M12 4L12 20M12 4L6 10M12 4L18 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+  <aside class="right-panel">
+
+    <!-- ON THIS PAGE -->
+    <div class="rp-card open" id="rp-toc-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-toc-card')">
+        <span class="rp-card-title">On This Page</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <nav class="rp-toc" id="rp-toc">
+        <a href="#what-is"><span class="rp-dot"></span>What is Time Complexity?</a>
+        <a href="#why"><span class="rp-dot"></span>Why It Matters</a>
+        <a href="#big-o"><span class="rp-dot"></span>Big O Notation</a>
+        <a href="#o1"><span class="rp-dot"></span>O(1) — Constant</a>
+        <a href="#on"><span class="rp-dot"></span>O(n) — Linear</a>
+        <a href="#on2"><span class="rp-dot"></span>O(n²) — Quadratic</a>
+        <a href="#ologn"><span class="rp-dot"></span>O(log n)</a>
+        <a href="#onlogn"><span class="rp-dot"></span>O(n log n)</a>
+        <a href="#how-to-find"><span class="rp-dot"></span>Finding Complexity</a>
+        <a href="#rules"><span class="rp-dot"></span>Rules of Big O</a>
+        <a href="#compare"><span class="rp-dot"></span>Comparison Table</a>
+        <a href="#problems"><span class="rp-dot"></span>Practice Problems</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANCE -->
+    <div class="rp-card open" id="rp-ai-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-ai-card')">
+        <span class="rp-card-title">✨ AI Assistance</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <a class="rp-ai-link" onclick="scrollToAI()" href="javascript:void(0)">
+          <div class="rp-ai-icon">AI</div>
+          Ask Adhyay AI →
+        </a>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="rp-card open" id="rp-quiz-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-quiz-card')">
+        <span class="rp-card-title">🧠 Quiz</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <a class="rp-quiz-trigger" onclick="launchQuiz()" href="javascript:void(0)">
+          <div class="rp-quiz-left">
+            <span class="rp-quiz-name" id="rp-quiz-topic-name">Topic Quiz</span>
+            <span class="rp-quiz-sub" id="rp-quiz-score-sub">5 questions · Not attempted</span>
+          </div>
+          <span class="rp-quiz-badge">Start →</span>
+        </a>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<script>
+
+  // Lang switcher
+  function sw(prefix, lang, btn) {
+    document.querySelectorAll('[id^="' + prefix + '-"]').forEach(s => s.classList.remove('active'));
+    btn.closest('.lang-switcher').querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const t = document.getElementById(prefix + '-' + lang);
+    if (t) t.classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Scroll fade
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ── ADHYAY AI (powered by OpenAI) ──
+  const OPENAI_API_KEY = 'YOUR_OPENAI_API_KEY_HERE'; // ← paste your key from platform.openai.com
+  const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
+
+  function getAiTopic() { return document.title.split('—')[0].trim(); }
+  const AI_SYSTEM_PROMPT = `You are Adhyay AI, a warm and knowledgeable programming tutor built into DSAdhyay — a free DSA learning platform for Indian CS students. The student is studying: "${getAiTopic()}". Your job: help them understand concepts with simple explanations, real-world analogies, and clear code examples. Keep responses concise and student-friendly. For inline code use backtick formatting. Never say you are ChatGPT or any other AI — you are simply Adhyay AI.`;
+
+  let aiHistory = [];
+
+  async function aiSend() {
+    const input = document.getElementById('ai-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    aiAddMsg(msg, 'user');
+    const sugBox = document.getElementById('ai-suggestions');
+    if (sugBox) sugBox.style.display = 'none';
+    document.getElementById('ai-send-btn').disabled = true;
+    aiShowTyping();
+    aiHistory.push({ role: 'user', content: msg });
+    try {
+      const res = await fetch(OPENAI_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + OPENAI_API_KEY },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, ...aiHistory]
+        })
+      });
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content || "Sorry, I couldn't get a response. Please try again.";
+      aiHistory.push({ role: 'assistant', content: reply });
+      aiRemoveTyping();
+      aiAddMsg(reply, 'bot');
+    } catch(e) {
+      aiRemoveTyping();
+      aiAddMsg("Something went wrong. Please check your connection and try again.", 'bot');
+    }
+    document.getElementById('ai-send-btn').disabled = false;
+    document.getElementById('ai-input').focus();
+  }
+
+  function aiSuggest(btn) {
+    document.getElementById('ai-input').value = btn.textContent;
+    aiSend();
+  }
+
+  function aiClear() {
+    aiHistory = [];
+    document.getElementById('ai-chat').innerHTML = '<div class="ai-msg"><div class="ai-avatar bot">AI</div><div class="ai-bubble bot">Chat cleared! Ask me anything.</div></div>';
+    const sugBox = document.getElementById('ai-suggestions');
+    if (sugBox) sugBox.style.display = 'flex';
+  }
+
+  function aiAddMsg(text, role) {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = 'ai-msg ' + role;
+    const fmt = text
+      .replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre style="background:#1e1c1a;color:#c9c5c0;padding:10px 14px;border-radius:8px;font-size:0.8rem;overflow-x:auto;margin:6px 0;font-family:monospace;line-height:1.6">$1</pre>')
+      .replace(/`([^`]+)`/g, '<code style="font-family:monospace;background:rgba(0,0,0,0.08);padding:1px 5px;border-radius:3px">$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+    const av = role === 'bot'
+      ? '<div class="ai-avatar bot">AI</div>'
+      : '<div class="ai-avatar user">You</div>';
+    div.innerHTML = `${role === 'bot' ? av : ''}<div class="ai-bubble ${role}">${fmt}</div>${role === 'user' ? av : ''}`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function aiShowTyping() {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = 'ai-msg'; div.id = 'ai-typing-indicator';
+    div.innerHTML = '<div class="ai-avatar bot">AI</div><div class="ai-typing"><span></span><span></span><span></span></div>';
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function aiRemoveTyping() {
+    const t = document.getElementById('ai-typing-indicator');
+    if (t) t.remove();
+  }
+
+  // VISUALIZERS
+</script>
+
+<script>
+// ── VISUALIZER 1: O(n) counter ──
+  let onN = 5, onStep = 0;
+  function onBuild() {
+    const c = document.getElementById('on-boxes');
+    c.innerHTML = '';
+    for (let i = 0; i < onN; i++) {
+      const d = document.createElement('div');
+      d.className = 'op-box pending';
+      d.id = 'onb-' + i;
+      d.textContent = i+1;
+      c.appendChild(d);
+    }
+    document.getElementById('on-n').textContent = onN;
+    document.getElementById('on-counter').textContent = '0 / ' + onN;
+  }
+  function onSetN(n) {
+    onN = n; onStep = 0;
+    ['onb5','onb10','onb15'].forEach(id => {
+      document.getElementById(id).style.background = 'white';
+      document.getElementById(id).style.borderColor = 'var(--border)';
+      document.getElementById(id).style.color = 'var(--ink)';
+    });
+    document.getElementById('onb' + n).style.background = 'var(--primary)';
+    document.getElementById('onb' + n).style.borderColor = 'var(--primary)';
+    document.getElementById('onb' + n).style.color = 'white';
+    onBuild();
+    document.getElementById('on-count').textContent = '0';
+    document.getElementById('on-explain').innerHTML = 'n = ' + n + '. Press <strong>Next Step</strong> to check each element one by one.';
+  }
+  function onNext() {
+    if (onStep >= onN) return;
+    if (onStep > 0) document.getElementById('onb-' + (onStep-1)).className = 'op-box done';
+    document.getElementById('onb-' + onStep).className = 'op-box active';
+    onStep++;
+    document.getElementById('on-count').textContent = onStep;
+    document.getElementById('on-counter').textContent = onStep + ' / ' + onN;
+    if (onStep === onN) {
+      document.getElementById('on-explain').innerHTML = '✅ <strong>Done!</strong> Checked all ' + onN + ' elements. Total operations = n = ' + onN + '. This is O(n) — linear time.';
+    } else {
+      document.getElementById('on-explain').innerHTML = 'Checking element ' + onStep + '. <strong>' + (onN - onStep) + ' elements remain.</strong>';
+    }
+  }
+  function onReset() {
+    onStep = 0;
+    onBuild();
+    document.getElementById('on-count').textContent = '0';
+    document.getElementById('on-explain').innerHTML = 'Select an n value, then press <strong>Next Step</strong> to watch each element get checked — one operation at a time.';
+  }
+  onBuild();
+
+  // ── VISUALIZER 2: Binary Search ──
+  const bsArr = [3, 7, 12, 18, 24, 31, 39, 45, 52, 58, 63, 71, 78, 85, 91, 97];
+  const bsTarget = 63;
+  let bsLeft = 0, bsRight = bsArr.length - 1, bsStepCount = 0, bsDone = false;
+  function bsBuild() {
+    const c = document.getElementById('bs-arr');
+    c.innerHTML = '';
+    bsArr.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.id = 'bsv' + i;
+      d.style.cssText = 'width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;border:2px solid;transition:all 0.3s;';
+      d.style.background = 'white'; d.style.borderColor = 'var(--border)'; d.style.color = 'var(--ink-light)';
+      d.textContent = v;
+      c.appendChild(d);
+    });
+  }
+  function bsRenderState() {
+    bsArr.forEach((v, i) => {
+      const el = document.getElementById('bsv' + i);
+      if (i < bsLeft || i > bsRight) {
+        el.style.background = 'var(--cream)'; el.style.borderColor = 'var(--border)'; el.style.color = '#ccc'; el.style.transform = 'scale(0.88)';
+      } else {
+        el.style.background = '#EEF0FF'; el.style.borderColor = '#5B6EF5'; el.style.color = 'var(--ink)'; el.style.transform = 'scale(1)';
+      }
+    });
+  }
+  function bsNext() {
+    if (bsDone) return;
+    bsStepCount++;
+    const mid = Math.floor((bsLeft + bsRight) / 2);
+    document.getElementById('bs-left').querySelector('span').textContent = bsLeft;
+    document.getElementById('bs-right').querySelector('span').textContent = bsRight;
+    document.getElementById('bs-mid').querySelector('span').textContent = mid;
+    document.getElementById('bs-steps').querySelector('span').textContent = bsStepCount;
+    bsRenderState();
+    const midEl = document.getElementById('bsv' + mid);
+    midEl.style.background = 'var(--green)'; midEl.style.borderColor = 'var(--green)'; midEl.style.color = 'white'; midEl.style.transform = 'scale(1.15)';
+    document.getElementById('bs-counter').textContent = 'Step ' + bsStepCount;
+    if (bsArr[mid] === bsTarget) {
+      document.getElementById('bs-explain').innerHTML = '✅ <strong>Found 63 at index ' + mid + ' in ' + bsStepCount + ' steps!</strong> Array has 16 elements. log₂(16) = 4. We did it in ' + bsStepCount + ' steps — exactly O(log n).';
+      bsDone = true;
+    } else if (bsArr[mid] < bsTarget) {
+      document.getElementById('bs-explain').innerHTML = '<strong>Step ' + bsStepCount + ':</strong> arr[' + mid + '] = ' + bsArr[mid] + ' &lt; 63. Target is in the right half. Eliminate everything left of mid. New left = ' + (mid+1) + '.';
+      bsLeft = mid + 1;
+    } else {
+      document.getElementById('bs-explain').innerHTML = '<strong>Step ' + bsStepCount + ':</strong> arr[' + mid + '] = ' + bsArr[mid] + ' &gt; 63. Target is in the left half. Eliminate everything right of mid. New right = ' + (mid-1) + '.';
+      bsRight = mid - 1;
+    }
+  }
+  function bsReset() {
+    bsLeft = 0; bsRight = bsArr.length - 1; bsStepCount = 0; bsDone = false;
+    bsBuild();
+    document.getElementById('bs-left').querySelector('span').textContent = '0';
+    document.getElementById('bs-right').querySelector('span').textContent = '15';
+    document.getElementById('bs-mid').querySelector('span').textContent = '—';
+    document.getElementById('bs-steps').querySelector('span').textContent = '0';
+    document.getElementById('bs-explain').innerHTML = 'Press <strong>Next Step</strong> to watch binary search eliminate half the array at each step.';
+    document.getElementById('bs-counter').textContent = 'Step 0 / ~4';
+  }
+  bsBuild();
+</script>
+<script>
+  // ── RIGHT PANEL ──
+  (function() {
+    // --- Scroll Spy ---
+    const links = document.querySelectorAll('#rp-toc a');
+    const ids = Array.from(links).map(a => a.getAttribute('href').slice(1));
+    const sections = ids.map(id => document.getElementById(id)).filter(Boolean);
+
+    function onScroll() {
+      const scrollY = window.scrollY + 130;
+      let active = sections[0];
+      for (const sec of sections) {
+        if (sec && sec.offsetTop <= scrollY) active = sec;
+      }
+      links.forEach(a => {
+        a.classList.toggle('rp-active', a.getAttribute('href') === '#' + (active ? active.id : ''));
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // --- Populate Problems ---
+    const rpList = document.getElementById('rp-problems-list');
+    if (rpList) {
+      const cards = document.querySelectorAll('.problem-card');
+      if (cards.length === 0) {
+        rpList.innerHTML = '<div style="padding:0.5rem;color:var(--muted);font-size:0.75rem">No problems listed.</div>';
+      } else {
+        cards.forEach(card => {
+          const title = card.querySelector('.pc-title')?.textContent || '';
+          const diffEl = card.querySelector('.difficulty-chip');
+          const diff = diffEl ? diffEl.textContent.trim().toLowerCase() : 'easy';
+          const a = document.createElement('a');
+          a.className = 'rp-problem-item';
+          a.href = '#problems';
+          a.innerHTML = '<span class="rp-problem-title">' + title + '</span>' +
+            '<span class="rp-problem-difficulty rp-' + diff + '">' + (diffEl?.textContent || diff) + '</span>';
+          rpList.appendChild(a);
+        });
+      }
+    }
+
+    // --- Quiz label from score store ---
+    const slug = document.querySelector('[data-slug]')?.dataset?.slug ||
+      location.pathname.split('/').pop().replace('.html','');
+    const nameEl = document.getElementById('rp-quiz-topic-name');
+    const subEl  = document.getElementById('rp-quiz-score-sub');
+    if (nameEl && slug) {
+      const saved = localStorage.getItem('dsadhyay_quiz_' + slug);
+      if (saved !== null) {
+        const best = parseInt(saved);
+        if (subEl) subEl.textContent = '5 questions · Best: ' + best + '/5';
+      }
+    }
+  })();
+
+  function toggleRpCard(id) {
+    const card = document.getElementById(id);
+    if (!card) return;
+    card.classList.toggle('open');
+  }
+
+  function scrollToAI() {
+    const ai = document.querySelector('.ai-section') || document.getElementById('ai-chat');
+    if (ai) {
+      ai.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        const inp = document.getElementById('ai-input');
+        if (inp) inp.focus();
+      }, 700);
+    }
+  }
+
+  function launchQuiz() {
+    // features-script.js may not be loaded yet — defer safely
+    function doLaunch() {
+      let quizSec = document.getElementById('quiz-section');
+      if (!quizSec) {
+        if (typeof initQuiz === 'function') {
+          initQuiz();
+          quizSec = document.getElementById('quiz-section');
+        }
+      }
+      if (quizSec) {
+        quizSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    // If initQuiz already available run now, else wait for DOMContentLoaded/load
+    if (typeof initQuiz === 'function') {
+      doLaunch();
+    } else {
+      window.addEventListener('load', doLaunch, { once: true });
+    }
+  }
+
+</script>
+<script src="../assets/features-script.js"></script>
+</body>
+</html>

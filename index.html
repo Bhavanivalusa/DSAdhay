@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DSAdhyay — Learn DSA, The Right Way</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* ──────────────────────────────────────────────
+       TOKENS
+    ────────────────────────────────────────────── */
+    :root {
+      --white:      #ffffff;
+      --off-white:  #f9f8f5;
+      --bg:         #f4f2ed;
+      --rule:       #dedad3;
+      --muted:      #8a8077;
+      --body:       #2c2824;
+      --heading:    #1a1512;
+      --accent:     #1a56db;
+      --accent-bg:  #eef3fd;
+      --success:    #1a7f4b;
+      --success-bg: #eaf5ef;
+      --warn:       #b45309;
+      --warn-bg:    #fef3cd;
+      --tag-bg:     #ede9e2;
+
+      --serif:  'Source Serif 4', Georgia, serif;
+      --sans:   'IBM Plex Sans', system-ui, sans-serif;
+      --mono:   'IBM Plex Mono', 'Courier New', monospace;
+
+      --nav-h: 60px;
+      --max-w: 1100px;
+      --content-w: 720px;
+    }
+
+    /* ──────────────────────────────────────────────
+       RESET
+    ────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--body); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.7; }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+    img { display: block; max-width: 100%; }
+
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 2rem; }
+
+    /* ──────────────────────────────────────────────
+       NAV
+    ────────────────────────────────────────────── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+    }
+
+    .nav-logo {
+      font-family: var(--serif);
+      font-weight: 700; font-size: 1.2rem;
+      color: var(--heading); letter-spacing: -0.01em;
+    }
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 2rem;
+    }
+    .nav-links a {
+      font-size: 0.875rem; font-weight: 500; color: var(--muted);
+      border-bottom: 2px solid transparent;
+      padding-bottom: 2px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-links a:hover { color: var(--heading); }
+    .nav-links a.active { color: var(--heading); border-bottom-color: var(--accent); }
+
+    .nav-cta {
+      background: var(--accent); color: var(--white) !important;
+      padding: 0.45rem 1.1rem; border-radius: 6px;
+      font-size: 0.875rem; font-weight: 600;
+      border-bottom: none !important;
+      transition: opacity 0.15s;
+    }
+    .nav-cta:hover { opacity: 0.88; }
+
+    @media (max-width: 700px) { .nav-links li:not(:last-child) { display: none; } }
+
+    /* ──────────────────────────────────────────────
+       PAGE WRAPPER
+    ────────────────────────────────────────────── */
+    .page { margin-top: var(--nav-h); }
+
+    /* ──────────────────────────────────────────────
+       SECTION LABEL
+    ────────────────────────────────────────────── */
+    .section-label {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.75rem; font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .section-label::before {
+      content: '// ';
+      opacity: 0.5;
+    }
+
+    /* ──────────────────────────────────────────────
+       HERO
+    ────────────────────────────────────────────── */
+    .hero {
+      background: var(--white);
+      border-bottom: 1px solid var(--rule);
+      padding: 5rem 2rem 4rem;
+    }
+
+    .hero-inner {
+      max-width: var(--max-w); margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 420px;
+      gap: 4rem; align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-card { display: none; }
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-family: var(--mono); font-size: 0.78rem;
+      background: var(--tag-bg); color: var(--muted);
+      padding: 0.3rem 0.75rem; border-radius: 4px;
+      margin-bottom: 1.5rem; letter-spacing: 0.04em;
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 5vw, 3.5rem);
+      font-weight: 700; line-height: 1.12;
+      color: var(--heading); letter-spacing: -0.02em;
+      margin-bottom: 1.25rem;
+    }
+    .hero-title em {
+      font-style: italic; color: var(--accent);
+      font-weight: 300;
+    }
+
+    .hero-desc {
+      font-size: 1.0625rem; color: var(--muted);
+      line-height: 1.75; max-width: 520px;
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.65rem 1.35rem; border-radius: 6px;
+      font-family: var(--sans); font-size: 0.9375rem; font-weight: 600;
+      transition: all 0.15s; cursor: pointer; border: none;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: var(--white); }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-outline {
+      background: transparent; color: var(--body);
+      border: 1.5px solid var(--rule);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── HERO CARD ── */
+    .hero-card {
+      background: var(--off-white);
+      border: 1px solid var(--rule);
+      border-radius: 12px; overflow: hidden;
+    }
+
+    .hero-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--rule);
+      background: var(--white);
+    }
+    .hero-card-title {
+      font-family: var(--sans); font-weight: 600; font-size: 0.875rem;
+      color: var(--heading);
+    }
+    .hero-card-meta {
+      font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
+    }
+
+    .hero-card-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+
+    .progress-item {}
+    .progress-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 0.35rem;
+    }
+    .progress-name { font-size: 0.875rem; font-weight: 500; color: var(--body); }
+    .progress-count { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+    .progress-bar-bg {
+      height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: var(--accent); border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+    .progress-bar-fill.done { background: var(--success); }
+
+    .hero-card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.85rem 1.25rem;
+      border-top: 1px solid var(--rule);
+      background: var(--accent-bg);
+    }
+    .next-up-label { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    .next-up-value { font-size: 0.875rem; font-weight: 600; color: var(--accent); }
+
+    /* ──────────────────────────────────────────────
+       STATS STRIP
+    ────────────────────────────────────────────── */
+    .stats-strip {
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+      padding: 1.5rem 2rem;
+    }
+    .stats-inner {
+      max-width: var(--max-w); margin: 0 auto;
+      display: flex; gap: 3rem; flex-wrap: wrap;
+      align-items: center; justify-content: center;
+    }
+    .stat-cell { text-align: center; }
+    .stat-number {
+      display: block;
+      font-family: var(--serif); font-weight: 700;
+      font-size: 1.75rem; color: var(--heading);
+      letter-spacing: -0.03em; line-height: 1;
+    }
+    .stat-desc {
+      font-family: var(--mono); font-size: 0.72rem;
+      color: var(--muted); letter-spacing: 0.03em;
+      margin-top: 0.3rem;
+    }
+
+    /* ──────────────────────────────────────────────
+       ROADMAP / PATH
+    ────────────────────────────────────────────── */
+    .path-section {
+      padding: 5rem 2rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .path-intro {
+      max-width: var(--max-w); margin: 0 auto 3rem;
+    }
+    .path-intro h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      font-weight: 700; color: var(--heading);
+      letter-spacing: -0.02em; line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+    .path-intro p { color: var(--muted); max-width: 520px; }
+
+    .roadmap {
+      max-width: var(--max-w); margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px; background: var(--rule);
+      border: 1px solid var(--rule); border-radius: 12px; overflow: hidden;
+    }
+
+    @media (max-width: 750px) { .roadmap { grid-template-columns: 1fr; } }
+
+    .roadmap-item {
+      background: var(--white);
+      padding: 1.5rem 1.75rem;
+      position: relative;
+      transition: background 0.15s;
+    }
+    .roadmap-item:hover { background: var(--off-white); }
+    .roadmap-item.active { background: var(--accent-bg); }
+
+    .roadmap-item-num {
+      font-family: var(--mono); font-size: 0.72rem;
+      color: var(--muted); letter-spacing: 0.06em;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+    .roadmap-item.active .roadmap-item-num { color: var(--accent); }
+
+    .roadmap-item-title {
+      font-family: var(--serif); font-weight: 600;
+      font-size: 1.05rem; color: var(--heading);
+      margin-bottom: 0.4rem; line-height: 1.3;
+    }
+    .roadmap-item-desc {
+      font-size: 0.8125rem; color: var(--muted); line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .roadmap-item-pill {
+      display: inline-block; font-family: var(--mono);
+      font-size: 0.7rem; font-weight: 500; padding: 0.25rem 0.6rem;
+      border-radius: 4px; letter-spacing: 0.04em;
+    }
+    .pill-done  { background: var(--success-bg); color: var(--success); }
+    .pill-active { background: var(--accent-bg); color: var(--accent); }
+    .pill-locked { background: var(--tag-bg); color: var(--muted); }
+
+    /* ──────────────────────────────────────────────
+       TOPICS TABLE
+    ────────────────────────────────────────────── */
+    .topics-section {
+      padding: 5rem 2rem;
+      background: var(--white);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topics-header {
+      max-width: var(--max-w); margin: 0 auto 2.5rem;
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+    }
+    .topics-header h2 {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(1.5rem, 3vw, 2rem); color: var(--heading);
+      letter-spacing: -0.02em;
+    }
+    .topics-header-right {
+      font-family: var(--mono); font-size: 0.78rem; color: var(--muted);
+    }
+
+    .topics-table {
+      max-width: var(--max-w); margin: 0 auto;
+      border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+    }
+
+    .topics-table-head {
+      display: grid;
+      grid-template-columns: 2fr 80px 120px 140px 80px;
+      gap: 1rem; padding: 0.75rem 1.5rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+    .th {
+      font-family: var(--mono); font-size: 0.72rem;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+      font-weight: 500;
+    }
+
+    .topic-row {
+      display: grid;
+      grid-template-columns: 2fr 80px 120px 140px 80px;
+      gap: 1rem; align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--rule);
+      transition: background 0.12s;
+      cursor: pointer; text-decoration: none; color: inherit;
+    }
+    .topic-row:last-child { border-bottom: none; }
+    .topic-row:hover { background: var(--off-white); }
+
+    .topic-row-name { display: flex; align-items: center; gap: 0.85rem; }
+    .topic-icon-wrap {
+      width: 36px; height: 36px;
+      background: var(--bg); border: 1px solid var(--rule);
+      border-radius: 8px; display: flex; align-items: center;
+      justify-content: center; font-size: 1rem; flex-shrink: 0;
+    }
+    .topic-name-text { font-weight: 500; font-size: 0.9375rem; color: var(--heading); }
+    .topic-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.1rem; }
+
+    .topic-problems {
+      font-family: var(--mono); font-size: 0.875rem; color: var(--body);
+    }
+
+    .topic-level {
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+      padding: 0.2rem 0.6rem; border-radius: 4px; display: inline-block;
+    }
+    .level-beginner  { background: var(--success-bg); color: var(--success); }
+    .level-intermediate { background: var(--warn-bg); color: var(--warn); }
+    .level-advanced  { background: var(--accent-bg); color: var(--accent); }
+
+    .topic-mini-bar { height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+    .topic-mini-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+    .topic-mini-fill.done { background: var(--success); }
+
+    .topic-cta {
+      font-family: var(--mono); font-size: 0.78rem;
+      color: var(--accent); font-weight: 500; white-space: nowrap;
+    }
+
+    @media (max-width: 700px) {
+      .topics-table-head, .topic-row { grid-template-columns: 1fr 80px; }
+      .th:not(:first-child):not(:last-child),
+      .topic-row > *:not(:first-child):not(:last-child) { display: none; }
+    }
+
+    /* ──────────────────────────────────────────────
+       HOW IT WORKS
+    ────────────────────────────────────────────── */
+    .learn-section {
+      padding: 5rem 2rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .learn-inner {
+      max-width: var(--max-w); margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: start;
+    }
+    @media (max-width: 800px) { .learn-inner { grid-template-columns: 1fr; } }
+
+    .learn-text h2 {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(1.6rem, 3vw, 2rem);
+      color: var(--heading); letter-spacing: -0.02em;
+      line-height: 1.2; margin-bottom: 1rem;
+    }
+    .learn-text p { color: var(--muted); margin-bottom: 1.75rem; }
+
+    .checklist { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 2rem; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      font-size: 0.9375rem; color: var(--body); line-height: 1.55;
+    }
+    .check-item::before {
+      content: '→';
+      font-family: var(--mono);
+      color: var(--success); flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+
+    /* ── CODE BLOCK ── */
+    .code-block {
+      background: #1e1c1a;
+      border-radius: 10px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .code-block-header {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .code-dots { display: flex; gap: 5px; margin-right: 0.4rem; }
+    .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .d-r { background: #ff5f57; } .d-y { background: #febc2e; } .d-g { background: #28c840; }
+    .code-filename { font-family: var(--mono); font-size: 0.75rem; color: #8a8480; flex: 1; }
+    .code-lang-tag {
+      font-family: var(--mono); font-size: 0.7rem;
+      background: rgba(26,86,219,0.2); color: #6e9ef5;
+      padding: 0.2rem 0.5rem; border-radius: 4px;
+    }
+    .code-body {
+      padding: 1.25rem 1.25rem;
+      font-family: var(--mono); font-size: 0.82rem;
+      line-height: 1.85; color: #c9c5c0;
+      overflow-x: auto;
+    }
+    .code-line { display: block; }
+    .t-kw  { color: #7b8fff; }
+    .t-fn  { color: #ffb86c; }
+    .t-str { color: #50fa7b; }
+    .t-cm  { color: #5a5650; font-style: italic; }
+    .t-op  { color: #ff9580; }
+    .t-num { color: #ff9580; }
+    .code-result {
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      font-family: var(--mono); font-size: 0.75rem;
+      color: #50fa7b; background: rgba(80,250,123,0.04);
+    }
+
+    /* ──────────────────────────────────────────────
+       FAQ
+    ────────────────────────────────────────────── */
+    .faq-section {
+      padding: 5rem 2rem;
+      background: var(--white);
+      border-bottom: 1px solid var(--rule);
+    }
+    .faq-inner { max-width: 720px; margin: 0 auto; }
+    .faq-inner h2 {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      color: var(--heading); letter-spacing: -0.02em;
+      margin-bottom: 2rem;
+    }
+
+    .faq-item { border-bottom: 1px solid var(--rule); }
+    .faq-question {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 1.1rem 0;
+      background: none; border: none; cursor: pointer;
+      font-family: var(--sans); font-size: 0.9375rem;
+      font-weight: 500; color: var(--heading);
+      text-align: left; gap: 1rem;
+    }
+    .faq-question:hover { color: var(--accent); }
+    .faq-icon {
+      font-size: 1.25rem; color: var(--muted); flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); color: var(--accent); }
+    .faq-answer {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      font-size: 0.9375rem; color: var(--muted); line-height: 1.75;
+      padding: 0 0 0;
+    }
+    .faq-item.open .faq-answer { max-height: 300px; padding-bottom: 1.1rem; }
+
+    /* ──────────────────────────────────────────────
+       CTA
+    ────────────────────────────────────────────── */
+    .cta-section {
+      padding: 5rem 2rem;
+      background: var(--bg);
+      text-align: center;
+      border-bottom: 1px solid var(--rule);
+    }
+    .cta-inner { max-width: 540px; margin: 0 auto; }
+    .cta-section h2 {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      color: var(--heading); letter-spacing: -0.02em;
+      line-height: 1.15; margin-bottom: 0.75rem;
+    }
+    .cta-section p { color: var(--muted); margin-bottom: 2rem; }
+    .email-row {
+      display: flex; gap: 0.5rem; max-width: 420px; margin: 0 auto 0.75rem;
+    }
+    .email-field {
+      flex: 1; padding: 0.65rem 1rem;
+      border: 1.5px solid var(--rule); border-radius: 6px;
+      background: var(--white); font-family: var(--sans); font-size: 0.9375rem;
+      color: var(--body);
+      transition: border-color 0.15s;
+    }
+    .email-field:focus { outline: none; border-color: var(--accent); }
+    .email-btn {
+      background: var(--accent); color: var(--white);
+      padding: 0.65rem 1.25rem; border-radius: 6px; border: none;
+      font-family: var(--sans); font-size: 0.9375rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: opacity 0.15s;
+    }
+    .email-btn:hover { opacity: 0.88; }
+    .cta-note { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+
+    /* ──────────────────────────────────────────────
+       FOOTER
+    ────────────────────────────────────────────── */
+    footer {
+      padding: 2rem;
+      border-top: 1px solid var(--rule);
+      background: var(--white);
+    }
+    .footer-inner {
+      max-width: var(--max-w); margin: 0 auto;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-logo {
+      font-family: var(--serif); font-weight: 700; font-size: 1.1rem;
+      color: var(--heading);
+    }
+    .footer-logo span { color: var(--accent); }
+    .footer-links {
+      display: flex; gap: 1.5rem; flex-wrap: wrap;
+    }
+    .footer-links a {
+      font-size: 0.875rem; color: var(--muted);
+      transition: color 0.15s;
+    }
+    .footer-links a:hover { color: var(--heading); }
+    .footer-copy {
+      margin-left: auto; font-family: var(--mono);
+      font-size: 0.75rem; color: var(--muted);
+    }
+
+    /* ──────────────────────────────────────────────
+       SCROLL FADE
+    ────────────────────────────────────────────── */
+    .fade-up {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: none; }
+  </style>
+  <link rel="stylesheet" href="assets/features.css"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">DSA<span>dhyay</span></div>
+  <ul class="nav-links">
+    <li><a href="#roadmap" class="active">Roadmap</a></li>
+    <li><a href="#topics">Topics</a></li>
+    <li><a href="#features">How it works</a></li>
+    <li><a href="topics/loops.html" class="nav-cta">Start Learning →</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+
+  <!-- ═══════════════ HERO ═══════════════ -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="hero-eyebrow">Free forever · C, C++, Java, Python</div>
+        <h1 class="hero-title">Learn DSA the way<br>it <em>actually</em> makes sense.</h1>
+        <p class="hero-desc">No jargon. No confusion. Clear concepts, real-world examples, step-by-step visuals, and code in 4 languages — built for placement prep by someone who gets the struggle.</p>
+        <div class="hero-actions">
+          <a href="#topics" class="btn btn-primary">Start Learning Free</a>
+          <a href="#roadmap" class="btn btn-outline">View Roadmap →</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <span class="hero-card-title">Your Progress</span>
+          <span class="hero-card-meta">3 of 12 phases done</span>
+        </div>
+        <div class="hero-card-body">
+          <div class="progress-item">
+            <div class="progress-header">
+              <span class="progress-name">Programming Basics</span>
+              <span class="progress-count">6 / 6 topics</span>
+            </div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill done" style="width:100%"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header">
+              <span class="progress-name">Arrays</span>
+              <span class="progress-count">3 / 8 patterns</span>
+            </div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:37%"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header">
+              <span class="progress-name">Recursion</span>
+              <span class="progress-count">0 / 6 topics</span>
+            </div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:0%"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header">
+              <span class="progress-name">Dynamic Programming</span>
+              <span class="progress-count">0 / 12 topics</span>
+            </div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="hero-card-footer">
+          <span class="next-up-label">Next up</span>
+          <span class="next-up-value">→ Arrays, Two-Pointer Pattern</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ STATS ═══════════════ -->
+  <div class="stats-strip">
+    <div class="stats-inner">
+      <div class="stat-cell">
+        <span class="stat-number">12</span>
+        <span class="stat-desc">Learning phases</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-number">100+</span>
+        <span class="stat-desc">DSA topics covered</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-number">4</span>
+        <span class="stat-desc">Languages — C, C++, Java, Python</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-number" id="overall-progress-stat">11%</span>
+        <span class="stat-desc">Your progress</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ROADMAP ═══════════════ -->
+  <section class="path-section" id="roadmap">
+    <div class="container">
+      <div class="path-intro fade-up">
+        <div class="section-label">Learning Path</div>
+        <h2>A roadmap that actually makes sense.</h2>
+        <p>Every phase builds on the previous one. No skipping, no confusion — a clear path from zero to placement-ready.</p>
+      </div>
+
+      <div class="roadmap fade-up">
+        <div class="roadmap-item">
+          <div class="roadmap-item-num">Phase 00</div>
+          <div class="roadmap-item-title">Programming Basics</div>
+          <div class="roadmap-item-desc">Variables, loops, functions, dry-running. If you can't simulate a loop mentally, DSA will feel like magic — the bad kind.</div>
+          <span class="roadmap-item-pill pill-done">✓ Completed</span>
+        </div>
+        <div class="roadmap-item active">
+          <div class="roadmap-item-num">Currently here</div>
+          <div class="roadmap-item-title">Phase 01 — Arrays</div>
+          <div class="roadmap-item-desc">Foundation of everything. Almost every data structure builds on array logic. Master traversal, two pointer, sliding window, binary search.</div>
+          <span class="roadmap-item-pill pill-active">In Progress — 37%</span>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-item-num">Up next</div>
+          <div class="roadmap-item-title">Phase 02 — Strings</div>
+          <div class="roadmap-item-desc">Built directly on arrays. Palindromes, anagrams, hashing — strings improve logical pattern thinking and appear constantly in interviews.</div>
+          <span class="roadmap-item-pill pill-locked">Locked</span>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-item-num">Phase 03</div>
+          <div class="roadmap-item-title">Recursion</div>
+          <div class="roadmap-item-desc">This is where students either level up or panic. If recursion makes sense, advanced DSA becomes 50% easier.</div>
+          <span class="roadmap-item-pill pill-locked">Locked</span>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-item-num">Phase 04–07</div>
+          <div class="roadmap-item-title">Sorting, Linked Lists, Stack & Queue, Hashing</div>
+          <div class="roadmap-item-desc">Core data structures with elegant real-world uses. Connects recursion with efficiency and shifts you to pointer-based thinking.</div>
+          <span class="roadmap-item-pill pill-locked">Locked</span>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-item-num">Phase 08–11</div>
+          <div class="roadmap-item-title">Trees, Heaps, Graphs, Dynamic Programming</div>
+          <div class="roadmap-item-desc">The final milestones. Every top company interview tests these. Master them and you're genuinely placement-ready.</div>
+          <span class="roadmap-item-pill pill-locked">Locked</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TOPICS TABLE ═══════════════ -->
+  <section class="topics-section" id="topics">
+    <div class="topics-header container fade-up">
+      <h2>All Topics</h2>
+      <span class="topics-header-right">12 phases · 100+ topics</span>
+    </div>
+    <div class="topics-table container fade-up">
+      <div class="topics-table-head">
+        <span class="th">Topic</span>
+        <span class="th">Topics</span>
+        <span class="th">Level</span>
+        <span class="th">Progress</span>
+        <span class="th"></span>
+      </div>
+
+      <!-- Phase 0 — BUILT, links to actual pages -->
+      <a href="topics/variables.html" class="topic-row" data-slug="variables">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">🌱</div>
+          <div>
+            <div class="topic-name-text">Programming Basics</div>
+            <div class="topic-sub">Variables, Loops, Functions, Big O</div>
+          </div>
+        </div>
+        <span class="topic-problems">6</span>
+        <span class="topic-level level-beginner">Beginner</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill done" style="width:100%"></div></div>
+        <span class="topic-cta">Done ✓</span>
+      </a>
+
+      <!-- Phase 1+ — Not built yet, all redirect to index -->
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">📦</div>
+          <div>
+            <div class="topic-name-text">Arrays</div>
+            <div class="topic-sub">Traversal, Two Pointer, Sliding Window, Binary Search</div>
+          </div>
+        </div>
+        <span class="topic-problems">10</span>
+        <span class="topic-level level-beginner">Beginner</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">🔤</div>
+          <div>
+            <div class="topic-name-text">Strings</div>
+            <div class="topic-sub">Palindrome, Anagram, Sliding Window, Hashing</div>
+          </div>
+        </div>
+        <span class="topic-problems">9</span>
+        <span class="topic-level level-beginner">Beginner</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">🌀</div>
+          <div>
+            <div class="topic-name-text">Recursion</div>
+            <div class="topic-sub">Base Case, Call Stack, Backtracking, Subsets</div>
+          </div>
+        </div>
+        <span class="topic-problems">8</span>
+        <span class="topic-level level-intermediate">Intermediate</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">🔗</div>
+          <div>
+            <div class="topic-name-text">Linked Lists</div>
+            <div class="topic-sub">Singly LL, Doubly LL, Slow-Fast Pointer, Reversal</div>
+          </div>
+        </div>
+        <span class="topic-problems">9</span>
+        <span class="topic-level level-intermediate">Intermediate</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">📚</div>
+          <div>
+            <div class="topic-name-text">Stacks</div>
+            <div class="topic-sub">LIFO, Monotonic Stack, Balanced Brackets, Next Greater</div>
+          </div>
+        </div>
+        <span class="topic-problems">8</span>
+        <span class="topic-level level-intermediate">Intermediate</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">🚶</div>
+          <div>
+            <div class="topic-name-text">Queues</div>
+            <div class="topic-sub">FIFO, Circular Queue, Deque, Priority Queue</div>
+          </div>
+        </div>
+        <span class="topic-problems">8</span>
+        <span class="topic-level level-intermediate">Intermediate</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">🔢</div>
+          <div>
+            <div class="topic-name-text">Sorting</div>
+            <div class="topic-sub">Bubble, Selection, Insertion, Merge, Quick Sort</div>
+          </div>
+        </div>
+        <span class="topic-problems">10</span>
+        <span class="topic-level level-intermediate">Intermediate</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">#️⃣</div>
+          <div>
+            <div class="topic-name-text">Hashing</div>
+            <div class="topic-sub">Hash Maps, Hash Sets, Frequency Count, Collision</div>
+          </div>
+        </div>
+        <span class="topic-problems">9</span>
+        <span class="topic-level level-intermediate">Intermediate</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">🌲</div>
+          <div>
+            <div class="topic-name-text">Trees</div>
+            <div class="topic-sub">Binary Tree, BST, Traversals, LCA, Height</div>
+          </div>
+        </div>
+        <span class="topic-problems">11</span>
+        <span class="topic-level level-intermediate">Intermediate</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">⛰️</div>
+          <div>
+            <div class="topic-name-text">Heaps</div>
+            <div class="topic-sub">Min Heap, Max Heap, Heapify, Top K Elements</div>
+          </div>
+        </div>
+        <span class="topic-problems">8</span>
+        <span class="topic-level level-advanced">Advanced</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">🕸️</div>
+          <div>
+            <div class="topic-name-text">Graphs</div>
+            <div class="topic-sub">BFS, DFS, Dijkstra, Topological Sort, Union Find</div>
+          </div>
+        </div>
+        <span class="topic-problems">12</span>
+        <span class="topic-level level-advanced">Advanced</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+
+      <a href="index.html" class="topic-row">
+        <div class="topic-row-name">
+          <div class="topic-icon-wrap">✨</div>
+          <div>
+            <div class="topic-name-text">Dynamic Programming</div>
+            <div class="topic-sub">Memoization, Tabulation, Knapsack, LIS, LCS</div>
+          </div>
+        </div>
+        <span class="topic-problems">12</span>
+        <span class="topic-level level-advanced">Advanced</span>
+        <div class="topic-mini-bar"><div class="topic-mini-fill" style="width:0%"></div></div>
+        <span class="topic-cta">Start →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+  <section class="learn-section" id="features">
+    <div class="learn-inner container">
+      <div class="learn-text fade-up">
+        <div class="section-label">How it works</div>
+        <h2>Learn the pattern.<br>Then solve the problem.</h2>
+        <p>Each topic starts with a plain-English concept explanation, shows you the pattern visually, then gives you problems to practice — in order of difficulty.</p>
+        <div class="checklist">
+          <div class="check-item">Read the concept — plain English, zero jargon</div>
+          <div class="check-item">See the pattern with a step-by-step visual walkthrough</div>
+          <div class="check-item">Code in Python, C, C++, or Java — whichever you prefer</div>
+          <div class="check-item">Dry-run the code mentally before running it</div>
+          <div class="check-item">Get keyword hints when stuck — not the full solution</div>
+        </div>
+        <a href="topics/loops.html" class="btn btn-primary">Try a sample topic</a>
+      </div>
+
+      <div class="fade-up">
+        <div class="code-block">
+          <div class="code-block-header">
+            <div class="code-dots">
+              <span class="code-dot d-r"></span>
+              <span class="code-dot d-y"></span>
+              <span class="code-dot d-g"></span>
+            </div>
+            <span class="code-filename">nested_loops.py — Phase 00, Loops</span>
+            <span class="code-lang-tag">Python</span>
+          </div>
+          <div class="code-body">
+            <span class="code-line"><span class="t-cm"># Pattern: Nested loops — O(n²) time</span></span>
+            <span class="code-line"><span class="t-cm"># Key insight: inner loop runs fully for each outer step</span></span>
+            <span class="code-line">&nbsp;</span>
+            <span class="code-line"><span class="t-kw">for</span> adj <span class="t-kw">in</span> [<span class="t-str">"tasty"</span>, <span class="t-str">"fresh"</span>]:</span>
+            <span class="code-line">    <span class="t-kw">for</span> fruit <span class="t-kw">in</span> [<span class="t-str">"apple"</span>, <span class="t-str">"banana"</span>]:</span>
+            <span class="code-line">        <span class="t-fn">print</span>(adj, fruit)</span>
+            <span class="code-line">&nbsp;</span>
+            <span class="code-line"><span class="t-cm"># Output:</span></span>
+            <span class="code-line"><span class="t-cm"># tasty apple</span></span>
+            <span class="code-line"><span class="t-cm"># tasty banana</span></span>
+            <span class="code-line"><span class="t-cm"># fresh apple</span></span>
+            <span class="code-line"><span class="t-cm"># fresh banana</span></span>
+          </div>
+          <div class="code-result">✓ Mental model: outer controls "which row", inner controls "which column"</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FAQ ═══════════════ -->
+  <section class="faq-section">
+    <div class="faq-inner">
+      <div class="section-label fade-up">FAQ</div>
+      <h2 class="fade-up">Common questions</h2>
+
+      <div class="faq-item fade-up">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Is DSAdhyay completely free?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Yes — all topics, all phases, all 4 language variants are completely free. We believe quality DSA education should be accessible to every student, regardless of financial background.</div>
+      </div>
+
+      <div class="faq-item fade-up">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Do I need prior coding knowledge?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Phase 0 starts from programming basics — variables, loops, and functions. If you can write a basic program in any language, you're ready to start from Phase 0.</div>
+      </div>
+
+      <div class="faq-item fade-up">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          How long does the full roadmap take?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Most students complete the full 12-phase roadmap in 3–5 months studying 1–2 hours a day. Each phase is self-contained, so you can go at your own pace without feeling rushed.</div>
+      </div>
+
+      <div class="faq-item fade-up">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Which programming language should I use?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Every topic is explained with code in Python, C, C++, and Java. You can switch between them with one click. Use the language you're most comfortable with — the concepts are identical.</div>
+      </div>
+
+      <div class="faq-item fade-up">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Is this good for campus placements?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Yes, that's the primary goal. The roadmap is sequenced specifically for placement prep — covering every topic that appears in campus recruitment rounds at top product companies.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CTA ═══════════════ -->
+  <section class="cta-section">
+    <div class="cta-inner fade-up">
+      <h2>Start learning today.<br>It's completely free.</h2>
+      <p>Join every CS student who deserves better DSA resources — built for placement prep, free forever.</p>
+      <div class="email-row">
+        <input type="email" placeholder="your@email.com" class="email-field"/>
+        <button class="email-btn">Get Started</button>
+      </div>
+      <p class="cta-note">No spam. No credit card. Unsubscribe any time.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">DSA<span>dhyay</span></div>
+      <ul class="footer-links">
+        <li><a href="#roadmap">Roadmap</a></li>
+        <li><a href="#topics">Topics</a></li>
+        <li><a href="#features">How it works</a></li>
+      </ul>
+      <span class="footer-copy">Made with ❤️ for every CS student · Free, always</span>
+    </div>
+  </footer>
+
+</div><!-- .page -->
+
+<script>
+  // Scroll fade
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // FAQ toggle
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+</script>
+  <script src="assets/features.js"></script>
+</body>
+</html>

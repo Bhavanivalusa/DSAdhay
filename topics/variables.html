@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Variables & Data Types — DSAdhyay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body { background: #f4f2ed; color: #2c2824; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.7; }
+    a { color: inherit; text-decoration: none; }
+    ul, ol { list-style: none; }
+
+    :root {
+      --white:      #ffffff;
+      --off-white:  #f9f8f5;
+      --bg:         #f4f2ed;
+      --rule:       #dedad3;
+      --muted:      #8a8077;
+      --body:       #2c2824;
+      --heading:    #1a1512;
+      --accent:     #1a56db;
+      --accent-bg:  #eef3fd;
+      --success:    #1a7f4b;
+      --success-bg: #eaf5ef;
+      --warn:       #b45309;
+      --warn-bg:    #fef3cd;
+      --danger:     #c0392b;
+      --danger-bg:  #fdf0ef;
+      --tag-bg:     #ede9e2;
+      --nav-h:      60px;
+      --serif:  'Source Serif 4', Georgia, serif;
+      --sans:   'IBM Plex Sans', system-ui, sans-serif;
+      --mono:   'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    /* NAV */
+    .nav {
+      position: sticky; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+    }
+    .nav-logo {
+      font-family: var(--serif); font-weight: 700; font-size: 1.15rem;
+      color: var(--heading); letter-spacing: -0.01em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-back {
+      font-size: 0.875rem; font-weight: 500; color: var(--muted);
+      display: flex; align-items: center; gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    .nav-back:hover { color: var(--accent); }
+
+    /* LAYOUT */
+    .page-wrap {
+      max-width: 1520px; margin: 0 auto;
+      display: grid; grid-template-columns: 220px 1fr 240px;
+      gap: 0; padding: 2.5rem 0 5rem;
+    }
+    @media (max-width: 1024px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .right-panel { display: none; }
+    }
+
+    /* SIDEBAR */
+    .sidebar { position: sticky; top: calc(var(--nav-h) + 1.5rem); height: fit-content; padding: 0 1rem 0 1.5rem; }
+
+    .sidebar-section { margin-bottom: 1.25rem; }
+    .sidebar-label {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .sidebar-progress-wrap {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 8px; padding: 0.85rem 1rem;
+    }
+    .sidebar-progress-bar {
+      height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; margin-bottom: 0.4rem;
+    }
+    .sidebar-progress-fill {
+      height: 100%; background: var(--accent); border-radius: 2px;
+    }
+    .sidebar-progress-text {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+      display: flex; justify-content: space-between;
+    }
+
+    .sidebar-nav { background: var(--white); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+    .sidebar-nav a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.55rem 1rem; font-size: 0.8125rem; color: var(--muted);
+      border-bottom: 1px solid var(--rule); transition: all 0.12s;
+    }
+    .sidebar-nav a:last-child { border-bottom: none; }
+    .sidebar-nav a:hover { background: var(--off-white); color: var(--heading); }
+    .sidebar-nav a.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+    .sidebar-nav a.sub { padding-left: 2rem; font-size: 0.775rem; }
+    .sidebar-nav a .dot-indicator {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    /* CONTENT */
+    .content { min-width: 0; padding: 0 2.5rem; }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .breadcrumb a { color: var(--accent); }
+    .breadcrumb span { color: var(--rule); }
+
+    /* TOPIC HEADER */
+    .topic-header {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 12px; padding: 2rem 2rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .topic-phase {
+      font-family: var(--mono); font-size: 0.72rem;
+      color: var(--accent); letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 0.75rem;
+    }
+    .topic-title {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      color: var(--heading); letter-spacing: -0.02em;
+      line-height: 1.15; margin-bottom: 0.75rem;
+    }
+    .topic-subtitle {
+      font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 1.25rem;
+    }
+    .topic-meta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .meta-chip {
+      font-family: var(--mono); font-size: 0.72rem;
+      background: var(--tag-bg); color: var(--muted);
+      padding: 0.25rem 0.65rem; border-radius: 4px;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--accent-bg); border: 1px solid #c7d8f8;
+      border-radius: 10px; padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .toc-heading {
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.85rem;
+    }
+    .toc-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem;
+    }
+    @media (max-width: 600px) { .toc-grid { grid-template-columns: 1fr; } }
+    .toc-grid li a {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.4rem 0.6rem; border-radius: 6px;
+      font-size: 0.8125rem; color: var(--body);
+      transition: background 0.12s;
+    }
+    .toc-grid li a:hover { background: white; }
+    .toc-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: white;
+      font-size: 0.65rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* CONTENT BLOCKS */
+    .content-block {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 12px; padding: 1.75rem 2rem;
+      margin-bottom: 1.25rem;
+    }
+    .block-section-label {
+      font-family: var(--mono); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .block-title {
+      font-family: var(--serif); font-weight: 600;
+      font-size: 1.25rem; color: var(--heading);
+      letter-spacing: -0.01em; margin-bottom: 0.85rem; line-height: 1.3;
+    }
+    .block-text {
+      font-size: 0.9375rem; color: var(--muted); line-height: 1.85;
+    }
+    .block-text strong { color: var(--body); font-weight: 500; }
+    .block-text code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--accent-bg); color: var(--accent);
+      padding: 0.1em 0.4em; border-radius: 3px;
+    }
+    .block-text + .block-text { margin-top: 0.85rem; }
+
+    /* ANALOGY BOX */
+    .analogy-box {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: var(--warn-bg); border: 1px solid #f6d88a;
+      border-radius: 10px; padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .analogy-icon { font-size: 1.5rem; flex-shrink: 0; line-height: 1; }
+    .analogy-text { font-size: 0.9rem; color: var(--body); line-height: 1.7; }
+    .analogy-text strong { font-weight: 600; }
+
+    /* NOTE / WARNING / TIP */
+    .note-box, .warning-box, .tip-box {
+      border-radius: 0 8px 8px 0; padding: 0.75rem 1rem;
+      margin: 0.85rem 0; font-size: 0.875rem; line-height: 1.65;
+    }
+    .note-box { background: var(--success-bg); border-left: 3px solid var(--success); color: #155136; }
+    .warning-box { background: var(--danger-bg); border-left: 3px solid var(--danger); color: var(--danger); }
+    .tip-box { background: var(--accent-bg); border-left: 3px solid var(--accent); color: #1040a8; }
+    .note-box code, .tip-box code, .warning-box code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 3px;
+    }
+
+    /* LANGUAGE SWITCHER */
+    .lang-switcher { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .lang-btn {
+      padding: 0.35rem 0.9rem; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.75rem; font-weight: 500;
+      cursor: pointer; border: 1.5px solid var(--rule);
+      background: var(--white); color: var(--muted);
+      transition: all 0.15s;
+    }
+    .lang-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+    .lang-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* CODE BLOCKS */
+    .code-section { display: none; }
+    .code-section.active { display: block; }
+
+    .code-wrap {
+      background: #1e1c1a; border-radius: 8px; overflow: hidden;
+      margin-bottom: 0.75rem; border: 1px solid rgba(255,255,255,0.05);
+    }
+    .code-topbar {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.6rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.07);
+      background: #171512;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; } .dot-y { background: #febc2e; } .dot-g { background: #28c840; }
+    .code-lang-label {
+      margin-left: auto; font-family: var(--mono); font-size: 0.7rem;
+      color: #6e9ef5; letter-spacing: 0.06em;
+    }
+    pre {
+      padding: 1.1rem 1.25rem; font-family: var(--mono);
+      font-size: 0.82rem; line-height: 1.85; overflow-x: auto;
+      color: #c9c5c0; white-space: pre;
+    }
+    .kw  { color: #7b8fff; font-weight: 500; }
+    .fn  { color: #ffb86c; }
+    .str { color: #50fa7b; }
+    .cm  { color: #5a5650; font-style: italic; }
+    .num { color: #ff9580; }
+
+    /* TABLES */
+    .iter-table, .compare-table {
+      width: 100%; border-collapse: collapse; margin: 1rem 0;
+      font-size: 0.85rem; border-radius: 8px; overflow: hidden;
+    }
+    .iter-table th, .compare-table th {
+      background: var(--heading); color: white;
+      padding: 0.65rem 1rem; text-align: left;
+      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+    .iter-table td, .compare-table td {
+      padding: 0.65rem 1rem; border-bottom: 1px solid var(--rule);
+      color: var(--muted);
+    }
+    .iter-table tr:last-child td, .compare-table tr:last-child td { border-bottom: none; }
+    .iter-table tr:nth-child(even) td,
+    .compare-table tr:nth-child(even) td { background: var(--off-white); }
+
+    /* FLOW DIAGRAM */
+    .flow-diagram {
+      background: var(--accent-bg); border: 1px solid #c7d8f8;
+      border-radius: 10px; padding: 1.25rem; margin: 1rem 0;
+    }
+    .flow-label {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .flow-step {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: white; border: 1px solid var(--rule);
+      border-radius: 8px; padding: 0.65rem 1rem;
+      font-size: 0.875rem; color: var(--body); margin-bottom: 0;
+    }
+    .flow-step.diamond { background: var(--warn-bg); border-color: #f6d88a; }
+    .flow-step.end { background: var(--danger-bg); border-color: #f5b7b1; }
+    .flow-icon {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; flex-shrink: 0; font-family: var(--mono);
+    }
+    .flow-arrow { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); padding: 0.2rem 0 0.2rem 1.5rem; }
+
+    /* RANGE VISUAL */
+    .range-visual { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.75rem 0; }
+    .rv-wrap { text-align: center; }
+    .rv-box {
+      width: 42px; height: 42px; display: flex; align-items: center;
+      justify-content: center; font-weight: 600; font-size: 0.85rem;
+      border: 2px solid; border-radius: 8px;
+    }
+    .rv-in  { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .rv-out { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); opacity: 0.6; text-decoration: line-through; }
+    .rv-label { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .range-option {
+      background: var(--off-white); border: 1px solid var(--rule);
+      border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem;
+    }
+    .range-option-title {
+      font-weight: 500; font-size: 0.9375rem; margin-bottom: 0.75rem;
+    }
+    .range-option-title code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--accent-bg); color: var(--accent);
+      padding: 0.1em 0.4em; border-radius: 3px;
+    }
+
+    /* VISUALIZER */
+    .viz-box {
+      background: #f0f2fd; border: 1.5px solid #c7d0f8;
+      border-radius: 12px; padding: 1.5rem; margin: 1.25rem 0;
+    }
+    .viz-title {
+      font-family: var(--mono); font-size: 0.8rem; font-weight: 500;
+      color: var(--accent); margin-bottom: 0.25rem;
+    }
+    .viz-subtitle { font-size: 0.8125rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .viz-stage {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 8px; padding: 1.25rem; min-height: 100px; margin-bottom: 1rem;
+    }
+    .viz-explanation {
+      background: var(--accent-bg); border-radius: 8px;
+      padding: 0.75rem 1rem; font-size: 0.875rem; color: var(--body);
+      line-height: 1.6; margin-top: 0.75rem; min-height: 44px;
+    }
+    .viz-controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.85rem; }
+    .viz-btn {
+      padding: 0.45rem 1.1rem; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+      cursor: pointer; border: none; transition: all 0.15s;
+    }
+    .viz-btn-next { background: var(--accent); color: white; }
+    .viz-btn-next:hover { opacity: 0.88; }
+    .viz-btn-reset { background: var(--off-white); color: var(--muted); border: 1.5px solid var(--rule); }
+    .viz-btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+    .viz-step-counter { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-left: auto; }
+
+    /* LIST VIZ */
+    .list-viz { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
+    .list-item { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+    .list-box {
+      width: 72px; height: 52px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.82rem; border: 2px solid;
+      transition: all 0.3s; font-family: var(--mono);
+    }
+    .list-box.waiting { background: white; border-color: var(--rule); color: var(--muted); }
+    .list-box.current { background: var(--accent); border-color: var(--accent); color: white; transform: translateY(-6px); box-shadow: 0 6px 16px rgba(26,86,219,0.25); }
+    .list-box.done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .list-box.skipped { background: var(--warn-bg); border-color: #e8a020; color: #b45309; opacity: 0.7; text-decoration: line-through; }
+    .list-box.exited { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .list-label { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+
+    .var-display { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.65rem; }
+    .var-chip {
+      background: var(--heading); color: white;
+      font-family: var(--mono); font-size: 0.8rem;
+      padding: 0.3rem 0.85rem; border-radius: 6px;
+    }
+    .var-chip span { color: #ffd700; }
+    .output-line {
+      background: #1e1c1a; color: #50fa7b;
+      font-family: var(--mono); font-size: 0.8rem;
+      border-radius: 8px; padding: 0.6rem 1rem; min-height: 36px;
+    }
+
+    /* LOOP FLOW VIZ */
+    .loop-flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .lf-node {
+      padding: 0.6rem 1.5rem; border-radius: 8px;
+      font-size: 0.875rem; font-weight: 500; border: 2px solid;
+      text-align: center; min-width: 240px;
+      transition: all 0.3s;
+    }
+    .lf-node.inactive { opacity: 0.3; transform: scale(0.97); }
+    .lf-node.active  { opacity: 1; transform: scale(1.03); box-shadow: 0 4px 16px rgba(26,86,219,0.2); }
+    .lf-arrow-down { font-family: var(--mono); font-size: 1rem; color: var(--muted); margin: 0.25rem 0; transition: color 0.2s; }
+    .lf-arrow-down.active { color: var(--accent); }
+    .lf-back-arrow { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); font-style: italic; margin: 0.2rem 0; }
+
+    /* NESTED LOOP VIZ */
+    .nested-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem; }
+    .nested-outer, .nested-inner {
+      background: var(--off-white); border: 2px solid var(--rule);
+      border-radius: 10px; padding: 0.85rem;
+      transition: all 0.2s;
+    }
+    .nested-outer.active-outer { border-color: var(--accent); background: var(--accent-bg); }
+    .nested-inner.active-inner { border-color: var(--warn); background: var(--warn-bg); }
+    .nested-label { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.6rem; }
+    .nested-items { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .n-item {
+      min-width: 60px; height: 36px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 600; border: 2px solid;
+      font-family: var(--mono); transition: all 0.25s; padding: 0 0.5rem;
+    }
+    .n-item.waiting { background: white; border-color: var(--rule); color: var(--muted); }
+    .n-item.current-outer { background: var(--accent); border-color: var(--accent); color: white; }
+    .n-item.done-outer { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .n-item.current-inner { background: var(--warn); border-color: var(--warn); color: white; transform: scale(1.1); }
+    .n-item.done-inner { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .nested-output { background: #1e1c1a; color: #50fa7b; font-family: var(--mono); font-size: 0.78rem; border-radius: 8px; padding: 0.75rem 1rem; min-height: 36px; line-height: 1.85; }
+
+    /* RANGE CELLS */
+    .range-viz-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .rv-cell {
+      width: 40px; height: 40px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; border: 2px solid;
+      font-family: var(--mono); transition: all 0.3s;
+    }
+    .rv-cell.waiting  { background: white; border-color: var(--rule); color: var(--muted); }
+    .rv-cell.excluded { background: var(--bg); border-color: var(--rule); color: var(--rule); }
+    .rv-cell.current  { background: var(--accent); border-color: var(--accent); color: white; transform: scale(1.15); box-shadow: 0 4px 12px rgba(26,86,219,0.3); }
+    .rv-cell.visited  { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    /* SUMMARY BOX */
+    .summary-box {
+      background: linear-gradient(135deg, var(--accent-bg), var(--success-bg));
+      border: 1px solid #c7d8f8; border-radius: 12px; padding: 1.5rem 1.75rem;
+    }
+    .summary-title {
+      font-family: var(--serif); font-weight: 700; font-size: 1.1rem;
+      color: var(--heading); margin-bottom: 1rem;
+    }
+    .summary-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .summary-list li {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      font-size: 0.875rem; color: var(--body); line-height: 1.6;
+    }
+    .summary-list li::before { content: '→'; font-family: var(--mono); color: var(--success); flex-shrink: 0; }
+
+    /* PRACTICE PROBLEMS */
+    .problem-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.25rem; border-radius: 10px;
+      border: 1.5px solid var(--rule); background: var(--off-white);
+      text-decoration: none; color: inherit;
+      transition: all 0.2s; margin-top: 0.75rem;
+    }
+    .problem-card:hover { border-color: var(--accent); background: var(--accent-bg); transform: translateX(3px); }
+    .pc-left { display: flex; align-items: center; gap: 0.85rem; }
+    .pc-icon { font-size: 1.5rem; }
+    .pc-title { font-weight: 500; font-size: 0.9375rem; color: var(--heading); }
+    .pc-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+    .difficulty-chip {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      padding: 0.2rem 0.6rem; border-radius: 4px; white-space: nowrap;
+    }
+    .easy   { background: var(--success-bg); color: var(--success); }
+    .medium { background: var(--warn-bg);    color: var(--warn); }
+    .hard   { background: var(--danger-bg);  color: var(--danger); }
+
+    /* TOPIC NAV */
+    .topic-nav {
+      display: flex; justify-content: space-between;
+      gap: 1rem; margin-top: 2rem;
+    }
+    .tnav-btn {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.65rem 1.35rem; border-radius: 8px;
+      font-family: var(--sans); font-size: 0.875rem; font-weight: 500;
+      border: 1.5px solid var(--rule); color: var(--body); background: white;
+      transition: all 0.15s; text-decoration: none;
+    }
+    .tnav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tnav-btn.next { background: var(--accent); color: white; border-color: var(--accent); }
+    .tnav-btn.next:hover { opacity: 0.88; }
+
+    /* AI ASSISTANT */
+    .ai-section {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 12px; overflow: hidden; margin-top: 1.5rem;
+    }
+    .ai-header { padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--rule); }
+    .ai-header-label {
+      font-family: var(--mono); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.3rem;
+    }
+    .ai-header-title { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; color: var(--heading); margin-bottom: 0.2rem; }
+    .ai-header-sub { font-size: 0.8125rem; color: var(--muted); }
+    .ai-chat {
+      padding: 1.25rem 1.5rem; max-height: 380px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem;
+      scroll-behavior: smooth;
+    }
+    .ai-chat::-webkit-scrollbar { width: 4px; }
+    .ai-chat::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 2px; }
+    .ai-msg { display: flex; gap: 0.65rem; align-items: flex-start; animation: msgIn 0.2s ease; }
+    .ai-msg.user { flex-direction: row-reverse; }
+    @keyframes msgIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .ai-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 0.62rem; font-weight: 600;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .ai-avatar.bot { background: var(--accent); color: white; }
+    .ai-avatar.user { background: var(--heading); color: white; }
+    .ai-bubble {
+      max-width: 80%; padding: 0.65rem 0.9rem; border-radius: 12px;
+      font-size: 0.875rem; line-height: 1.7;
+    }
+    .ai-bubble.bot { background: var(--off-white); border: 1px solid var(--rule); color: var(--body); border-top-left-radius: 3px; }
+    .ai-bubble.user { background: var(--accent); color: white; border-top-right-radius: 3px; }
+    .ai-bubble code { font-family: var(--mono); font-size: 0.82em; background: rgba(0,0,0,0.08); padding: 0.1em 0.35em; border-radius: 3px; }
+    .ai-bubble.user code { background: rgba(255,255,255,0.2); }
+    .ai-typing { display: flex; gap: 4px; align-items: center; padding: 0.65rem 0.9rem; background: var(--off-white); border-radius: 12px; border-top-left-radius: 3px; width: fit-content; }
+    .ai-typing span { width: 6px; height: 6px; background: var(--muted); border-radius: 50%; animation: typingDot 1.2s infinite; }
+    .ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingDot { 0%,60%,100% { transform:translateY(0); opacity:0.4; } 30% { transform:translateY(-4px); opacity:1; } }
+    .ai-suggestions { display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0 1.5rem 0.75rem; }
+    .ai-suggestion {
+      font-family: var(--mono); font-size: 0.75rem;
+      background: var(--accent-bg); color: var(--accent);
+      border: 1px solid #c7d8f8; border-radius: 20px;
+      padding: 0.35rem 0.85rem; cursor: pointer; transition: all 0.15s;
+    }
+    .ai-suggestion:hover { background: var(--accent); color: white; }
+    .ai-inputbar { padding: 0.75rem 1rem 1rem; }
+    .ai-input-wrap {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: var(--off-white); border-radius: 24px;
+      padding: 0.35rem 0.35rem 0.35rem 1rem;
+      border: 1.5px solid var(--rule); transition: border-color 0.15s;
+    }
+    .ai-input-wrap:focus-within { border-color: var(--accent); background: white; }
+    .ai-input {
+      flex: 1; border: none; background: transparent;
+      font-family: var(--sans); font-size: 0.875rem; color: var(--body); outline: none;
+    }
+    .ai-input::placeholder { color: #bbb; }
+    .ai-send {
+      width: 34px; height: 34px; background: var(--heading);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; border: none; flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .ai-send:hover:not(:disabled) { background: var(--accent); }
+    .ai-send:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ai-send svg { width: 14px; height: 14px; }
+
+
+    /* RIGHT PANEL */
+    .right-panel {
+      position: sticky; top: calc(var(--nav-h) + 1.5rem);
+      height: fit-content; padding: 0 1.5rem 0 0.5rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .rp-card {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 10px; overflow: hidden;
+    }
+    .rp-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer; user-select: none;
+      transition: background 0.12s;
+    }
+    .rp-card-header:hover { background: var(--off-white); }
+    .rp-card-title {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    }
+    .rp-card-arrow {
+      font-size: 0.65rem; color: var(--muted); transition: transform 0.2s;
+    }
+    .rp-card.open .rp-card-arrow { transform: rotate(180deg); }
+    .rp-card-body { display: none; }
+    .rp-card.open .rp-card-body { display: block; }
+
+    /* On This Page TOC */
+    .rp-toc a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.38rem 0.9rem; font-size: 0.775rem; color: var(--muted);
+      border-bottom: 1px solid var(--rule); transition: all 0.12s;
+      line-height: 1.35;
+    }
+    .rp-toc a:last-child { border-bottom: none; }
+    .rp-toc a:hover { background: var(--off-white); color: var(--heading); }
+    .rp-toc a.rp-active {
+      background: var(--accent-bg); color: var(--accent); font-weight: 500;
+      border-left: 2px solid var(--accent);
+    }
+    .rp-toc a .rp-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--rule); flex-shrink: 0; transition: background 0.15s;
+    }
+    .rp-toc a.rp-active .rp-dot { background: var(--accent); }
+
+    /* AI Assistance link */
+    .rp-ai-link {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.7rem 0.9rem; font-size: 0.8rem; color: var(--accent);
+      font-weight: 500; cursor: pointer; transition: background 0.12s;
+      text-decoration: none;
+    }
+    .rp-ai-link:hover { background: var(--accent-bg); }
+    .rp-ai-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem; font-weight: 700; flex-shrink: 0;
+      font-family: var(--mono);
+    }
+
+    /* Problems in right panel */
+    .rp-problem-item {
+      display: flex; flex-direction: column; gap: 0.18rem;
+      padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--rule);
+      font-size: 0.775rem; color: var(--body); transition: background 0.12s;
+      cursor: pointer; text-decoration: none;
+    }
+    .rp-problem-item:last-child { border-bottom: none; }
+    .rp-problem-item:hover { background: var(--off-white); }
+    .rp-problem-title { font-weight: 500; color: var(--heading); line-height: 1.3; font-size: 0.75rem; }
+    .rp-problem-difficulty {
+      font-family: var(--mono); font-size: 0.62rem; font-weight: 500;
+      padding: 0.1rem 0.4rem; border-radius: 3px; display: inline-block; width: fit-content;
+    }
+    .rp-easy   { background: var(--success-bg); color: var(--success); }
+    .rp-medium { background: var(--warn-bg);    color: var(--warn); }
+    .rp-hard   { background: var(--danger-bg);  color: var(--danger); }
+
+    /* Quiz trigger in right panel */
+    .rp-quiz-trigger {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 0.9rem; cursor: pointer; transition: background 0.12s;
+      text-decoration: none; color: inherit;
+    }
+    .rp-quiz-trigger:hover { background: var(--off-white); }
+    .rp-quiz-left { display: flex; flex-direction: column; gap: 0.15rem; }
+    .rp-quiz-name { font-size: 0.8rem; font-weight: 500; color: var(--heading); }
+    .rp-quiz-sub  { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+    .rp-quiz-badge {
+      font-family: var(--mono); font-size: 0.65rem; font-weight: 600;
+      background: var(--accent); color: white;
+      padding: 0.2rem 0.55rem; border-radius: 4px; white-space: nowrap;
+    }
+
+            /* FADE UP */
+    .fade-up { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.45s ease; }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+  </style>
+  <link rel="stylesheet" href="../assets/features-style.css"/>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">DSA<span>dhyay</span></div>
+  <a class="nav-back" href="../index.html">← Home</a>
+</nav>
+
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Phase 0 Progress</div>
+      <div class="sidebar-progress-wrap">
+        <div class="sidebar-progress-bar">
+          <div class="sidebar-progress-fill" style="width:17%"></div>
+        </div>
+        <div class="sidebar-progress-text">
+          <span>Topic 1 of 6</span><span>17%</span>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Phase 0 Topics</div>
+            <nav class="sidebar-nav">
+        <a href="variables.html" class=" active" data-slug="variables"><span class="progress-dot"></span>Variables & Data Types</a>
+        <a href="conditionals.html" class="" data-slug="conditionals"><span class="progress-dot"></span>Conditionals</a>
+        <a href="loops.html" class="" data-slug="loops"><span class="progress-dot"></span>Loops</a>
+        <a href="functions.html" class="" data-slug="functions"><span class="progress-dot"></span>Functions</a>
+        <a href="dry-running.html" class="" data-slug="dry-running"><span class="progress-dot"></span>Dry Running Code</a>
+        <a href="time-complexity.html" class="" data-slug="time-complexity"><span class="progress-dot"></span>Time Complexity</a>
+      </nav>
+    </div>
+      <div class="sidebar-section">
+      <div class="sidebar-label">Bookmarks</div>
+      <div class="bookmarks-widget">
+        <div id="bookmarks-widget-list"><div class="bookmark-empty">No bookmarks yet</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>›</span>
+      <span>Phase 0</span>
+      <span>›</span>
+      <span>Variables & Data Types</span>
+    </div>
+
+    
+
+    <div class="topic-header">
+      <div class="topic-phase">🌱 Phase 0 · Programming Basics · Topic 1 of 6</div>
+      <h1 class="topic-title">📦 Variables & Data Types</h1>
+      <p class="topic-subtitle">Before you write a single algorithm, your program needs to store information. Variables are how you do that — they're the containers that hold your data. And data types tell you what kind of data is inside. Get this right and everything else in programming starts making sense.</p>
+      <div class="topic-meta">
+        <div class="meta-chip">⏱️ 45 min read</div>
+        <div class="meta-chip">🟢 Beginner</div>
+        <div class="meta-chip">💻 4 Languages</div>
+        <div class="meta-chip">🎬 2 Visualizers</div>
+      </div>
+    </div>
+
+    <div class="toc">
+      <div class="toc-heading">📋 What you'll learn in this topic</div>
+      <ol class="toc-grid">
+        <li><a href="#what-is-var"><span class="toc-num">1</span> What is a Variable?</a></li>
+        <li><a href="#how-vars-work"><span class="toc-num">2</span> How Variables Work in Memory</a></li>
+        <li><a href="#data-types"><span class="toc-num">3</span> What are Data Types?</a></li>
+        <li><a href="#int"><span class="toc-num">4</span> Integer (int)</a></li>
+        <li><a href="#float"><span class="toc-num">5</span> Float (decimal numbers)</a></li>
+        <li><a href="#string"><span class="toc-num">6</span> String (text)</a></li>
+        <li><a href="#bool"><span class="toc-num">7</span> Boolean (True / False)</a></li>
+        <li><a href="#char"><span class="toc-num">8</span> char (single character)</a></li>
+        <li><a href="#type-check"><span class="toc-num">9</span> Checking the Type</a></li>
+        <li><a href="#type-convert"><span class="toc-num">10</span> Type Conversion</a></li>
+        <li><a href="#overflow"><span class="toc-num">11</span> Integer Overflow</a></li>
+        <li><a href="#constants"><span class="toc-num">12</span> Constants</a></li>
+        <li><a href="#naming"><span class="toc-num">13</span> Naming Rules & Best Practices</a></li>
+        <li><a href="#lang-diff"><span class="toc-num">14</span> How Languages Differ</a></li>
+        <li><a href="#problems"><span class="toc-num">15</span> Practice Problems</a></li>
+      </ol>
+    </div>
+
+    <!-- ── 1. WHAT IS A VARIABLE ── -->
+    <div class="content-block" id="what-is-var">
+      <div class="block-section-label">📖 Section 1</div>
+      <h2 class="block-title">What is a Variable?</h2>
+      <p class="block-text">
+        A <strong>variable</strong> is a named storage location in your computer's memory. You give it a name, you put a value inside it, and then you can use that name anywhere in your program to access or change that value.<br/><br/>
+        Think of it as a labelled box. The label is the variable name. Whatever you put inside the box is the value. Whenever you want that value, you just say the label — and the program opens that box and gives you what's inside.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">🏷️</div>
+        <div class="analogy-text">
+          <strong>Real world analogy — Labelled boxes in a warehouse:</strong> Imagine a warehouse with hundreds of boxes. Each box has a sticky label on it. One box says "student_age", another says "student_name", another says "score". When you want to know someone's age, you walk to the box labelled "student_age" and look inside. You don't need to remember the exact shelf or position — just the label. That's exactly how variables work in a program. The computer manages where the box is stored. You just remember the label.
+        </div>
+      </div>
+
+      <p class="block-text" style="margin-top:16px">
+        Here's how you create a variable and assign a value to it — this is called <strong>declaration and assignment</strong>:
+      </p>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('v1','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('v1','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('v1','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('v1','c',this)">🔧 C</button>
+      </div>
+      <div id="v1-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># Creating variables — Python figures out the type automatically</span>
+student_name = <span class="str">"Priya"</span>     <span class="cm"># stores text</span>
+student_age  = <span class="num">20</span>          <span class="cm"># stores a whole number</span>
+cgpa         = <span class="num">8.5</span>         <span class="cm"># stores a decimal number</span>
+is_passed    = <span class="kw">True</span>        <span class="cm"># stores yes/no</span>
+
+<span class="cm"># Using the variables</span>
+<span class="fn">print</span>(student_name)   <span class="cm"># Output: Priya</span>
+<span class="fn">print</span>(student_age)    <span class="cm"># Output: 20</span></pre></div></div>
+
+      <div id="v1-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;string&gt;
+<span class="kw">using namespace</span> std;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="cm">// In C++ you MUST declare the type before the variable name</span>
+    string student_name = <span class="str">"Priya"</span>;   <span class="cm">// text</span>
+    <span class="kw">int</span>    student_age  = <span class="num">20</span>;         <span class="cm">// whole number</span>
+    <span class="kw">float</span>  cgpa         = <span class="num">8.5</span>;        <span class="cm">// decimal</span>
+    <span class="kw">bool</span>   is_passed    = <span class="kw">true</span>;       <span class="cm">// yes/no</span>
+
+    cout &lt;&lt; student_name &lt;&lt; endl;   <span class="cm">// Output: Priya</span>
+    cout &lt;&lt; student_age  &lt;&lt; endl;   <span class="cm">// Output: 20</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div id="v1-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">public class</span> <span class="fn">Variables</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        <span class="cm">// Java also requires declaring the type explicitly</span>
+        String  student_name = <span class="str">"Priya"</span>;
+        <span class="kw">int</span>     student_age  = <span class="num">20</span>;
+        <span class="kw">double</span>  cgpa         = <span class="num">8.5</span>;
+        <span class="kw">boolean</span> is_passed    = <span class="kw">true</span>;
+
+        System.out.<span class="fn">println</span>(student_name);  <span class="cm">// Priya</span>
+        System.out.<span class="fn">println</span>(student_age);   <span class="cm">// 20</span>
+    }
+}</pre></div></div>
+
+      <div id="v1-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre>#<span class="kw">include</span> &lt;stdio.h&gt;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="cm">/* C requires type declaration. Strings need char arrays. */</span>
+    <span class="kw">char</span>  student_name[] = <span class="str">"Priya"</span>;
+    <span class="kw">int</span>   student_age    = <span class="num">20</span>;
+    <span class="kw">float</span> cgpa           = <span class="num">8.5</span>;
+    <span class="kw">int</span>   is_passed      = <span class="num">1</span>;  <span class="cm">/* C has no bool — uses 1 (true) / 0 (false) */</span>
+
+    <span class="fn">printf</span>(<span class="str">"%s\n"</span>, student_name);  <span class="cm">/* Priya */</span>
+    <span class="fn">printf</span>(<span class="str">"%d\n"</span>, student_age);   <span class="cm">/* 20 */</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div></div>
+
+      <div class="note-box">💡 <strong>Big difference to notice:</strong> Python figures out the type automatically — you just write the value. C, C++, and Java require you to <em>explicitly declare the type</em> before the variable name. This is called <strong>static typing</strong> vs Python's <strong>dynamic typing</strong>.</div>
+    </div>
+
+    <!-- ── 2. HOW VARIABLES WORK IN MEMORY ── -->
+    <div class="content-block" id="how-vars-work">
+      <div class="block-section-label">📖 Section 2</div>
+      <h2 class="block-title">How Variables Work in Memory</h2>
+      <p class="block-text">
+        When you create a variable, the computer reserves a small slot in its memory (RAM) for it. It gives that slot an address (a number), but you don't need to care about the address — you just use the name.<br/><br/>
+        When you <strong>assign</strong> a value, it goes into that slot. When you <strong>reassign</strong> — meaning you give the variable a new value — the old value is replaced. The variable always holds only the most recent value you gave it.
+      </p>
+
+      <!-- VISUALIZER 1: Variable Memory -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — Watch Variables Being Created in Memory</div>
+        <div class="viz-subtitle">Click Next Step to see each variable get assigned and stored. Watch what happens when a variable is reassigned.</div>
+        <div class="viz-stage">
+          <div class="code-line-highlight" id="vm-codeline">▶ Click Next Step to begin</div>
+          <div class="memory-row" id="vm-boxes">
+            <div class="mem-cell empty" id="vmb0"><div class="mem-name">—</div><div class="mem-value">—</div><div class="mem-type">empty</div></div>
+            <div class="mem-cell empty" id="vmb1"><div class="mem-name">—</div><div class="mem-value">—</div><div class="mem-type">empty</div></div>
+            <div class="mem-cell empty" id="vmb2"><div class="mem-name">—</div><div class="mem-value">—</div><div class="mem-type">empty</div></div>
+          </div>
+        </div>
+        <div class="viz-explanation" id="vm-explain">Press <strong>Next Step</strong> to watch variables being created one by one in memory.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="vmReset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="vmNext()">Next Step →</button>
+          <span class="viz-step-counter" id="vm-counter">Step 0 / 5</span>
+        </div>
+      </div>
+
+      <p class="block-text">
+        You can also <strong>update</strong> a variable's value any time — just assign it again. The old value disappears and the new one takes its place:
+      </p>
+      <div class="code-wrap" style="margin-top:14px"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>score = <span class="num">85</span>
+<span class="fn">print</span>(score)   <span class="cm"># Output: 85</span>
+
+score = <span class="num">92</span>     <span class="cm"># reassigning — old value 85 is gone</span>
+<span class="fn">print</span>(score)   <span class="cm"># Output: 92</span>
+
+score = score + <span class="num">5</span>  <span class="cm"># use current value to compute new value</span>
+<span class="fn">print</span>(score)       <span class="cm"># Output: 97</span></pre></div>
+    </div>
+
+    <!-- ── 3. WHAT ARE DATA TYPES ── -->
+    <div class="content-block" id="data-types">
+      <div class="block-section-label">📖 Section 3</div>
+      <h2 class="block-title">What are Data Types?</h2>
+      <p class="block-text">
+        Every value in programming has a <strong>type</strong>. The type tells the computer what kind of data it is — is it a number? A piece of text? A yes/no value? A decimal?<br/><br/>
+        Why does the type matter? Because the computer handles different types differently. You can multiply two numbers. But you can't multiply two names. Knowing the type prevents errors and helps you use the right operations.
+      </p>
+      <div class="analogy-box">
+        <div class="analogy-icon">🧪</div>
+        <div class="analogy-text">
+          <strong>Analogy — Containers in a chemistry lab:</strong> A test tube holds liquid. A weighing pan holds solid substances. A gas jar holds gas. You wouldn't pour acid into a gas jar meant for air. Similarly, data types tell the program what kind of "container" to use for each piece of data — and what operations are valid for it.
+        </div>
+      </div>
+
+      <p class="block-text" style="margin:16px 0 8px">The four most fundamental data types you'll use in DSA:</p>
+      <div class="dtype-grid">
+        <div class="dtype-card" style="background:#EEF0FF;border-color:#5B6EF5;color:#1A1A2E">
+          <div class="dtype-icon">🔢</div>
+          <div class="dtype-name" style="color:#5B6EF5">Integer</div>
+          <div class="dtype-desc">Whole numbers — no decimal point. Positive, negative, or zero.</div>
+          <div class="dtype-example" style="color:#5B6EF5">42 &nbsp; -7 &nbsp; 0 &nbsp; 1000</div>
+        </div>
+        <div class="dtype-card" style="background:#E0F2FE;border-color:#0EA5E9;color:#1A1A2E">
+          <div class="dtype-icon">🌊</div>
+          <div class="dtype-name" style="color:#0EA5E9">Float</div>
+          <div class="dtype-desc">Decimal numbers. Used for measurements, percentages, prices.</div>
+          <div class="dtype-example" style="color:#0EA5E9">3.14 &nbsp; 8.5 &nbsp; -0.5 &nbsp; 2.0</div>
+        </div>
+        <div class="dtype-card" style="background:#E8F9ED;border-color:#2DC653;color:#1A1A2E">
+          <div class="dtype-icon">📝</div>
+          <div class="dtype-name" style="color:#2DC653">String</div>
+          <div class="dtype-desc">Text — any sequence of characters, letters, numbers, symbols.</div>
+          <div class="dtype-example" style="color:#2DC653">"hello" &nbsp; "123" &nbsp; "Priya"</div>
+        </div>
+        <div class="dtype-card" style="background:#FFF8E1;border-color:#FFB800;color:#1A1A2E">
+          <div class="dtype-icon">⚡</div>
+          <div class="dtype-name" style="color:#996600">Boolean</div>
+          <div class="dtype-desc">Only two possible values — True or False. Used for decisions.</div>
+          <div class="dtype-example" style="color:#996600">True &nbsp; False</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 4. INTEGER ── -->
+    <div class="content-block" id="int">
+      <div class="block-section-label">📖 Section 4</div>
+      <h2 class="block-title">Integer — Whole Numbers</h2>
+      <p class="block-text">
+        An <strong>integer</strong> is any whole number — no decimal point, no fraction. It can be positive, negative, or zero. In DSA, integers are the most commonly used data type — array indices, loop counters, frequencies, sizes — all of these are integers.<br/><br/>
+        One very important thing: <strong>"10" and 10 are NOT the same thing.</strong> "10" with quotes is a string (text). 10 without quotes is an integer (number). This distinction matters a lot.
+      </p>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('int','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('int','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('int','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('int','c',this)">🔧 C</button>
+      </div>
+      <div id="int-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>age    = <span class="num">20</span>
+marks  = <span class="num">95</span>
+temp   = -<span class="num">5</span>   <span class="cm"># negative integer</span>
+big    = <span class="num">1000000</span>
+
+<span class="cm"># Integer operations</span>
+total  = marks + <span class="num">5</span>    <span class="cm"># 100</span>
+half   = marks // <span class="num">2</span>   <span class="cm"># 47  ← // is integer division (no decimals)</span>
+remain = marks % <span class="num">3</span>    <span class="cm"># 2   ← % gives remainder</span>
+
+<span class="fn">print</span>(<span class="fn">type</span>(age))  <span class="cm"># &lt;class 'int'&gt;</span></pre></div></div>
+
+      <div id="int-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="kw">int</span> age   = <span class="num">20</span>;
+<span class="kw">int</span> marks = <span class="num">95</span>;
+<span class="kw">int</span> temp  = -<span class="num">5</span>;
+
+<span class="cm">// Integer division — result is always whole number</span>
+<span class="kw">int</span> half   = marks / <span class="num">2</span>;    <span class="cm">// 47 (not 47.5!)</span>
+<span class="kw">int</span> remain = marks % <span class="num">3</span>;    <span class="cm">// 2</span>
+
+<span class="cm">// For very large numbers, use long long</span>
+<span class="kw">long long</span> big = <span class="num">9000000000LL</span>;</pre></div></div>
+
+      <div id="int-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">int</span> age   = <span class="num">20</span>;
+<span class="kw">int</span> marks = <span class="num">95</span>;
+<span class="kw">int</span> temp  = -<span class="num">5</span>;
+
+<span class="kw">int</span> half   = marks / <span class="num">2</span>;   <span class="cm">// 47</span>
+<span class="kw">int</span> remain = marks % <span class="num">3</span>;   <span class="cm">// 2</span>
+
+<span class="cm">// For very large numbers</span>
+<span class="kw">long</span> big = <span class="num">9000000000L</span>;</pre></div></div>
+
+      <div id="int-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">int</span> age   = <span class="num">20</span>;
+<span class="kw">int</span> marks = <span class="num">95</span>;
+<span class="kw">int</span> temp  = -<span class="num">5</span>;
+
+<span class="kw">int</span> half   = marks / <span class="num">2</span>;   <span class="cm">/* 47 */</span>
+<span class="kw">int</span> remain = marks % <span class="num">3</span>;   <span class="cm">/* 2 */</span>
+
+<span class="cm">/* For large numbers */</span>
+<span class="kw">long long</span> big = <span class="num">9000000000LL</span>;</pre></div></div>
+
+      <div class="warning-box">⚠️ <strong>Integer division trap:</strong> When you divide two integers, the result is also an integer — the decimal part is chopped off. So <code>95 / 2 = 47</code>, not 47.5. This causes bugs in many beginner programs. If you want a decimal result, at least one of the numbers must be a float.</div>
+    </div>
+
+    <!-- ── 5. FLOAT ── -->
+    <div class="content-block" id="float">
+      <div class="block-section-label">📖 Section 5</div>
+      <h2 class="block-title">Float — Decimal Numbers</h2>
+      <p class="block-text">
+        A <strong>float</strong> (floating point number) is any number with a decimal point. The word "floating" refers to how the decimal point can appear anywhere in the number — it "floats".<br/><br/>
+        Use floats when precision matters — like CGPA, prices, percentages, temperatures, or mathematical calculations where you can't afford to lose the decimal part.
+      </p>
+      <div class="analogy-box">
+        <div class="analogy-icon">⚖️</div>
+        <div class="analogy-text"><strong>Analogy:</strong> Think of integer vs float like a weighing machine vs a digital scale. The weighing machine gives you "5 kg" — whole numbers only. The digital scale gives you "5.37 kg" — precise decimals. Floats are the digital scale of programming.</div>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('flt','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('flt','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('flt','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('flt','c',this)">🔧 C</button>
+      </div>
+      <div id="flt-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>cgpa        = <span class="num">8.75</span>
+price       = <span class="num">199.99</span>
+pi          = <span class="num">3.14159</span>
+temperature = -<span class="num">2.5</span>
+
+<span class="cm"># Force decimal result from integer division</span>
+result = <span class="num">95</span> / <span class="num">2</span>       <span class="cm"># 47.5  ← single / always gives float in Python 3</span>
+result = <span class="num">95</span> // <span class="num">2</span>      <span class="cm"># 47    ← double // gives integer result</span>
+
+<span class="fn">print</span>(<span class="fn">type</span>(cgpa))     <span class="cm"># &lt;class 'float'&gt;</span></pre></div></div>
+
+      <div id="flt-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="kw">float</span>  cgpa        = <span class="num">8.75f</span>;   <span class="cm">// f suffix for float</span>
+<span class="kw">double</span> pi          = <span class="num">3.14159</span>; <span class="cm">// double = more precision than float</span>
+<span class="kw">double</span> temperature = -<span class="num">2.5</span>;
+
+<span class="cm">// Force float division</span>
+<span class="kw">double</span> result = (<span class="kw">double</span>)<span class="num">95</span> / <span class="num">2</span>;   <span class="cm">// 47.5 ← cast int to double first</span></pre></div></div>
+
+      <div id="flt-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">double</span> cgpa  = <span class="num">8.75</span>;   <span class="cm">// prefer double over float in Java</span>
+<span class="kw">float</span>  price = <span class="num">199.99f</span>; <span class="cm">// f suffix needed for float literal</span>
+<span class="kw">double</span> pi    = <span class="num">3.14159</span>;
+
+<span class="cm">// Force float division</span>
+<span class="kw">double</span> result = (<span class="kw">double</span>)<span class="num">95</span> / <span class="num">2</span>;   <span class="cm">// 47.5</span></pre></div></div>
+
+      <div id="flt-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre><span class="kw">float</span>  cgpa  = <span class="num">8.75f</span>;
+<span class="kw">double</span> pi    = <span class="num">3.14159</span>;
+<span class="kw">double</span> temp  = -<span class="num">2.5</span>;
+
+<span class="cm">/* Force float division */</span>
+<span class="kw">double</span> result = (<span class="kw">double</span>)<span class="num">95</span> / <span class="num">2</span>;  <span class="cm">/* 47.5 */</span></pre></div></div>
+
+      <div class="tip-box"><span>💡</span><span><strong>float vs double:</strong> Both store decimals. <code>float</code> uses 4 bytes of memory and has less precision. <code>double</code> uses 8 bytes and is more precise. In most DSA problems and real code, prefer <code>double</code> over <code>float</code> to avoid precision errors.</span></div>
+    </div>
+
+    <!-- ── 6. STRING ── -->
+    <div class="content-block" id="string">
+      <div class="block-section-label">📖 Section 6</div>
+      <h2 class="block-title">String — Text Data</h2>
+      <p class="block-text">
+        A <strong>string</strong> is a sequence of characters — letters, digits, spaces, symbols — all wrapped in quotes. Any time you're storing text — a name, a sentence, a word, even a number that you don't want to do math on — you use a string.<br/><br/>
+        The word "string" comes from the idea of characters strung together one after another, like beads on a necklace.
+      </p>
+      <div class="analogy-box">
+        <div class="analogy-icon">📿</div>
+        <div class="analogy-text"><strong>Analogy:</strong> Imagine a string of beads. Each bead is a single character. "hello" is a necklace with 5 beads: 'h', 'e', 'l', 'l', 'o'. You can count the beads (length), pick out a specific bead (indexing), or attach two necklaces together (concatenation). That's exactly how strings work in code.</div>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('str','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('str','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('str','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('str','c',this)">🔧 C</button>
+      </div>
+      <div id="str-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>name    = <span class="str">"Priya"</span>
+city    = <span class="str">'Chennai'</span>   <span class="cm"># single or double quotes both work</span>
+message = <span class="str">"I scored 95"</span>
+
+<span class="cm"># Key string operations</span>
+<span class="fn">print</span>(<span class="fn">len</span>(name))       <span class="cm"># 5  ← number of characters</span>
+<span class="fn">print</span>(name[<span class="num">0</span>])         <span class="cm"># P  ← first character (index starts at 0)</span>
+<span class="fn">print</span>(name[-<span class="num">1</span>])        <span class="cm"># a  ← last character</span>
+<span class="fn">print</span>(name + <span class="str">" wins"</span>)  <span class="cm"># Priya wins  ← join strings with +</span>
+<span class="fn">print</span>(name.upper())    <span class="cm"># PRIYA</span>
+<span class="fn">print</span>(name.lower())    <span class="cm"># priya</span>
+
+<span class="cm"># IMPORTANT: "95" is NOT the same as 95</span>
+num_str = <span class="str">"95"</span>    <span class="cm"># this is text — you CANNOT do math with it</span>
+num_int = <span class="num">95</span>     <span class="cm"># this is a number — you CAN do math with it</span></pre></div></div>
+
+      <div id="str-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre>#<span class="kw">include</span> &lt;string&gt;
+string name = <span class="str">"Priya"</span>;
+string city = <span class="str">"Chennai"</span>;
+
+cout &lt;&lt; name.<span class="fn">length</span>();        <span class="cm">// 5</span>
+cout &lt;&lt; name[<span class="num">0</span>];              <span class="cm">// P</span>
+cout &lt;&lt; name + <span class="str">" wins"</span>;      <span class="cm">// Priya wins</span>
+cout &lt;&lt; name.<span class="fn">substr</span>(<span class="num">0</span>, <span class="num">3</span>);   <span class="cm">// Pri (first 3 chars)</span></pre></div></div>
+
+      <div id="str-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre>String name = <span class="str">"Priya"</span>;
+
+System.out.<span class="fn">println</span>(name.<span class="fn">length</span>());        <span class="cm">// 5</span>
+System.out.<span class="fn">println</span>(name.<span class="fn">charAt</span>(<span class="num">0</span>));       <span class="cm">// P</span>
+System.out.<span class="fn">println</span>(name + <span class="str">" wins"</span>);       <span class="cm">// Priya wins</span>
+System.out.<span class="fn">println</span>(name.<span class="fn">toUpperCase</span>());    <span class="cm">// PRIYA</span>
+System.out.<span class="fn">println</span>(name.<span class="fn">substring</span>(<span class="num">0</span>,<span class="num">3</span>));   <span class="cm">// Pri</span></pre></div></div>
+
+      <div id="str-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre>#<span class="kw">include</span> &lt;string.h&gt;
+
+<span class="kw">char</span> name[] = <span class="str">"Priya"</span>;
+
+<span class="fn">printf</span>(<span class="str">"%lu\n"</span>, <span class="fn">strlen</span>(name));  <span class="cm">/* 5 — length */</span>
+<span class="fn">printf</span>(<span class="str">"%c\n"</span>,  name[<span class="num">0</span>]);        <span class="cm">/* P — first char */</span>
+
+<span class="cm">/* In C, strings are char arrays. No + for joining.
+   Use strcat() to join strings */</span></pre></div></div>
+
+      <div class="warning-box">⚠️ <strong>The most common beginner mistake:</strong> Treating <code>"5"</code> and <code>5</code> as the same thing. They are NOT. <code>"5" + "3"</code> gives <code>"53"</code> (text joined together). <code>5 + 3</code> gives <code>8</code> (math). Always know whether your value is a string or a number.</div>
+    </div>
+
+    <!-- ── 7. BOOLEAN ── -->
+    <div class="content-block" id="bool">
+      <div class="block-section-label">📖 Section 7</div>
+      <h2 class="block-title">Boolean — True or False</h2>
+      <p class="block-text">
+        A <strong>boolean</strong> can hold exactly one of two values — <code>True</code> or <code>False</code>. Nothing else. It's named after mathematician George Boole who first described this logic.<br/><br/>
+        Booleans are the language of decisions in programming. Every <code>if</code> statement, every condition in a loop, every comparison — they all produce a boolean result. Without booleans, programs couldn't make decisions.
+      </p>
+      <div class="analogy-box">
+        <div class="analogy-icon">💡</div>
+        <div class="analogy-text"><strong>Analogy — A light switch:</strong> A light switch has exactly two states — ON or OFF. It can never be "kind of on" or "half off". Booleans are the same — exactly True or exactly False. Every comparison in your code produces one of these two outcomes, and your program decides what to do based on it.</div>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('bool','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('bool','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('bool','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('bool','c',this)">🔧 C</button>
+      </div>
+      <div id="bool-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>is_logged_in = <span class="kw">True</span>
+is_adult     = <span class="kw">False</span>
+
+<span class="cm"># Comparisons produce booleans automatically</span>
+age    = <span class="num">20</span>
+result = age >= <span class="num">18</span>   <span class="cm"># True  — because 20 is >= 18</span>
+result = age == <span class="num">25</span>   <span class="cm"># False — because 20 is not 25</span>
+result = age != <span class="num">25</span>   <span class="cm"># True  — because 20 is indeed not 25</span>
+
+<span class="cm"># Booleans drive if statements</span>
+<span class="kw">if</span> is_logged_in:
+    <span class="fn">print</span>(<span class="str">"Welcome!"</span>)
+
+<span class="fn">print</span>(<span class="fn">type</span>(<span class="kw">True</span>))   <span class="cm"># &lt;class 'bool'&gt;</span></pre></div></div>
+
+      <div id="bool-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="kw">bool</span> is_logged_in = <span class="kw">true</span>;   <span class="cm">// lowercase in C++</span>
+<span class="kw">bool</span> is_adult     = <span class="kw">false</span>;
+
+<span class="kw">int</span>  age    = <span class="num">20</span>;
+<span class="kw">bool</span> result = age >= <span class="num">18</span>;   <span class="cm">// true</span>
+<span class="kw">bool</span> equal  = age == <span class="num">25</span>;   <span class="cm">// false</span>
+
+<span class="kw">if</span> (is_logged_in) {
+    cout &lt;&lt; <span class="str">"Welcome!"</span> &lt;&lt; endl;
+}</pre></div></div>
+
+      <div id="bool-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="kw">boolean</span> isLoggedIn = <span class="kw">true</span>;
+<span class="kw">boolean</span> isAdult    = <span class="kw">false</span>;
+
+<span class="kw">int</span>     age    = <span class="num">20</span>;
+<span class="kw">boolean</span> result = age >= <span class="num">18</span>;  <span class="cm">// true</span>
+
+<span class="kw">if</span> (isLoggedIn) {
+    System.out.<span class="fn">println</span>(<span class="str">"Welcome!"</span>);
+}</pre></div></div>
+
+      <div id="bool-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre>#<span class="kw">include</span> &lt;stdbool.h&gt;  <span class="cm">/* include for bool in C99+ */</span>
+
+<span class="kw">bool</span> is_logged_in = <span class="kw">true</span>;
+
+<span class="cm">/* OR use int: 1 = true, 0 = false (older C style) */</span>
+<span class="kw">int</span> is_adult = <span class="num">0</span>;   <span class="cm">/* false */</span>
+
+<span class="kw">int</span> age    = <span class="num">20</span>;
+<span class="kw">int</span> result = age >= <span class="num">18</span>;   <span class="cm">/* 1 = true */</span></pre></div></div>
+
+      <div class="note-box">💡 <strong>Note on capitalization:</strong> Python uses <code>True</code> and <code>False</code> with capital first letters. C, C++, and Java use lowercase <code>true</code> and <code>false</code>. Getting this wrong causes a syntax error.</div>
+    </div>
+
+    <!-- ── 8. TYPE CHECKING ── -->
+    <div class="content-block" id="type-check">
+      <div class="block-section-label">📖 Section 8</div>
+      <h2 class="block-title">Checking the Type of a Variable</h2>
+      <p class="block-text">
+        Sometimes you receive data and aren't sure what type it is. Or you want to confirm your variable has the right type before using it. All languages provide a way to check this.
+      </p>
+
+      <!-- VISUALIZER 2: Type Guesser -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — What Type Is This Value?</div>
+        <div class="viz-subtitle">Look at each value and guess its type. Then click the value to reveal the answer.</div>
+        <div class="viz-stage">
+          <div class="type-guesser">
+            <div class="tg-row">
+              <div class="tg-value">42</div>
+              <div class="tg-arrow">→</div>
+              <div class="tg-answer" id="tg0" onclick="revealType(this, 'int', '#5B6EF5', '#EEF0FF')" style="border-color:var(--border);color:var(--ink-light)">Click to reveal</div>
+            </div>
+            <div class="tg-row">
+              <div class="tg-value">"hello"</div>
+              <div class="tg-arrow">→</div>
+              <div class="tg-answer" id="tg1" onclick="revealType(this, 'str', '#2DC653', '#E8F9ED')" style="border-color:var(--border);color:var(--ink-light)">Click to reveal</div>
+            </div>
+            <div class="tg-row">
+              <div class="tg-value">3.14</div>
+              <div class="tg-arrow">→</div>
+              <div class="tg-answer" id="tg2" onclick="revealType(this, 'float', '#0EA5E9', '#E0F2FE')" style="border-color:var(--border);color:var(--ink-light)">Click to reveal</div>
+            </div>
+            <div class="tg-row">
+              <div class="tg-value">True</div>
+              <div class="tg-arrow">→</div>
+              <div class="tg-answer" id="tg3" onclick="revealType(this, 'bool', '#FFB800', '#FFF8E1')" style="border-color:var(--border);color:var(--ink-light)">Click to reveal</div>
+            </div>
+            <div class="tg-row">
+              <div class="tg-value">"99"</div>
+              <div class="tg-arrow">→</div>
+              <div class="tg-answer" id="tg4" onclick="revealType(this, 'str ← not int!', '#E53935', '#FFEBEE')" style="border-color:var(--border);color:var(--ink-light)">Click to reveal</div>
+            </div>
+            <div class="tg-row">
+              <div class="tg-value">-7</div>
+              <div class="tg-arrow">→</div>
+              <div class="tg-answer" id="tg5" onclick="revealType(this, 'int', '#5B6EF5', '#EEF0FF')" style="border-color:var(--border);color:var(--ink-light)">Click to reveal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('tc','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('tc','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('tc','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('tc','c',this)">🔧 C</button>
+      </div>
+      <div id="tc-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>x = <span class="num">42</span>
+y = <span class="str">"hello"</span>
+z = <span class="num">3.14</span>
+
+<span class="fn">print</span>(<span class="fn">type</span>(x))   <span class="cm"># &lt;class 'int'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(y))   <span class="cm"># &lt;class 'str'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(z))   <span class="cm"># &lt;class 'float'&gt;</span>
+
+<span class="cm"># Check if a variable IS a specific type</span>
+<span class="fn">print</span>(<span class="fn">isinstance</span>(x, <span class="kw">int</span>))    <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="fn">isinstance</span>(y, <span class="kw">str</span>))    <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="fn">isinstance</span>(x, <span class="kw">float</span>))  <span class="cm"># False</span></pre></div></div>
+
+      <div id="tc-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre>#<span class="kw">include</span> &lt;typeinfo&gt;
+
+<span class="kw">int</span>    x = <span class="num">42</span>;
+string y = <span class="str">"hello"</span>;
+<span class="kw">double</span> z = <span class="num">3.14</span>;
+
+<span class="cm">// typeid gives the type name</span>
+cout &lt;&lt; <span class="kw">typeid</span>(x).<span class="fn">name</span>() &lt;&lt; endl;  <span class="cm">// i (int)</span>
+cout &lt;&lt; <span class="kw">typeid</span>(z).<span class="fn">name</span>() &lt;&lt; endl;  <span class="cm">// d (double)</span>
+
+<span class="cm">// In C++, types are known at compile time — so you usually
+// don't need to check at runtime since you declared them</span></pre></div></div>
+
+      <div id="tc-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre">Object x = <span class="num">42</span>;
+Object y = <span class="str">"hello"</span>;
+
+<span class="cm">// getClass() shows the type</span>
+System.out.<span class="fn">println</span>(x.<span class="fn">getClass</span>().<span class="fn">getName</span>());  <span class="cm">// java.lang.Integer</span>
+System.out.<span class="fn">println</span>(y.<span class="fn">getClass</span>().<span class="fn">getName</span>());  <span class="cm">// java.lang.String</span>
+
+<span class="cm">// instanceof checks type</span>
+System.out.<span class="fn">println</span>(x <span class="kw">instanceof</span> Integer);  <span class="cm">// true</span></pre></div></div>
+
+      <div id="tc-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre"><span class="cm">/* C has no built-in type checking at runtime.
+   Since you declare types manually, you always know the type.
+   The compiler catches type errors before the program runs. */</span>
+
+<span class="kw">int</span>   x = <span class="num">42</span>;    <span class="cm">/* you declared it — you know it's int */</span>
+<span class="kw">float</span> z = <span class="num">3.14</span>;  <span class="cm">/* you declared it — you know it's float */</span></pre></div></div>
+    </div>
+
+    <!-- ── 9. TYPE CONVERSION ── -->
+    <div class="content-block" id="type-convert">
+      <div class="block-section-label">📖 Section 9</div>
+      <h2 class="block-title">Type Conversion — Changing a Value's Type</h2>
+      <p class="block-text">
+        Sometimes you have a value of one type but you need it in another type. For example — a user types their age as text (string "20"), but you need to do math with it (integer 20). <strong>Type conversion</strong> is how you change a value from one type to another.<br/><br/>
+        There are two kinds: <strong>implicit conversion</strong> (the language does it automatically) and <strong>explicit conversion</strong> (you manually convert it yourself, also called casting).
+      </p>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('cv','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('cv','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('cv','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('cv','c',this)">🔧 C</button>
+      </div>
+      <div id="cv-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># String → Integer</span>
+age_text = <span class="str">"20"</span>
+age_num  = <span class="fn">int</span>(age_text)   <span class="cm"># now age_num = 20 (the number)</span>
+<span class="fn">print</span>(age_num + <span class="num">5</span>)         <span class="cm"># 25 ✅ — math works now</span>
+
+<span class="cm"># Integer → String</span>
+score     = <span class="num">95</span>
+score_str = <span class="fn">str</span>(score)     <span class="cm"># "95"</span>
+<span class="fn">print</span>(<span class="str">"Score: "</span> + score_str) <span class="cm"># "Score: 95" ✅</span>
+
+<span class="cm"># Integer → Float</span>
+marks     = <span class="num">90</span>
+marks_flt = <span class="fn">float</span>(marks)   <span class="cm"># 90.0</span>
+
+<span class="cm"># Float → Integer (decimal part is CHOPPED, not rounded)</span>
+pi_approx = <span class="num">3.99</span>
+pi_int    = <span class="fn">int</span>(pi_approx)  <span class="cm"># 3  ← NOT 4! truncates, doesn't round</span>
+
+<span class="cm"># String → Float</span>
+price_str = <span class="str">"8.75"</span>
+price_num = <span class="fn">float</span>(price_str) <span class="cm"># 8.75</span></pre></div></div>
+
+      <div id="cv-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre>#<span class="kw">include</span> &lt;string&gt;
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Integer → Float (implicit — C++ does this automatically)</span>
+<span class="kw">int</span>    a = <span class="num">5</span>;
+<span class="kw">double</span> b = a;   <span class="cm">// b = 5.0 automatically</span>
+
+<span class="cm">// Float → Integer (explicit cast — you must do it manually)</span>
+<span class="kw">double</span> pi  = <span class="num">3.99</span>;
+<span class="kw">int</span>    pi2 = (<span class="kw">int</span>)pi;   <span class="cm">// 3 — decimal chopped</span>
+
+<span class="cm">// String → Integer</span>
+string s = <span class="str">"20"</span>;
+<span class="kw">int</span> n    = <span class="fn">stoi</span>(s);    <span class="cm">// 20</span>
+
+<span class="cm">// Integer → String</span>
+<span class="kw">int</span>    score = <span class="num">95</span>;
+string st    = <span class="fn">to_string</span>(score);  <span class="cm">// "95"</span></pre></div></div>
+
+      <div id="cv-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre"><span class="cm">// String → Integer</span>
+String s = <span class="str">"20"</span>;
+<span class="kw">int</span> n    = Integer.<span class="fn">parseInt</span>(s);   <span class="cm">// 20</span>
+
+<span class="cm">// Integer → String</span>
+<span class="kw">int</span>    score = <span class="num">95</span>;
+String st    = String.<span class="fn">valueOf</span>(score);  <span class="cm">// "95"</span>
+
+<span class="cm">// Float → Integer (explicit)</span>
+<span class="kw">double</span> pi  = <span class="num">3.99</span>;
+<span class="kw">int</span>    pi2 = (<span class="kw">int</span>) pi;   <span class="cm">// 3 — chopped</span>
+
+<span class="cm">// Integer → Float (implicit)</span>
+<span class="kw">int</span>    a = <span class="num">5</span>;
+<span class="kw">double</span> b = a;   <span class="cm">// 5.0 automatically</span></pre></div></div>
+
+      <div id="cv-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre>#<span class="kw">include</span> &lt;stdlib.h&gt;
+
+<span class="cm">/* String → Integer */</span>
+<span class="kw">char</span> s[] = <span class="str">"20"</span>;
+<span class="kw">int</span>  n   = <span class="fn">atoi</span>(s);   <span class="cm">/* 20 */</span>
+
+<span class="cm">/* Float → Integer (explicit cast) */</span>
+<span class="kw">double</span> pi  = <span class="num">3.99</span>;
+<span class="kw">int</span>    pi2 = (<span class="kw">int</span>)pi;  <span class="cm">/* 3 — chopped */</span>
+
+<span class="cm">/* Integer → Float (implicit) */</span>
+<span class="kw">int</span>   a = <span class="num">5</span>;
+<span class="kw">float</span> b = a;   <span class="cm">/* 5.0 */</span></pre></div></div>
+
+      <div class="warning-box">⚠️ <strong>float to int always truncates — it does NOT round.</strong> <code>int(3.99)</code> gives <code>3</code>, not <code>4</code>. And <code>int(3.1)</code> also gives <code>3</code>. The decimal part is simply cut off. If you need rounding, use <code>round()</code> in Python or <code>Math.round()</code> in Java.</div>
+    </div>
+
+    <!-- ── NEW: CHAR ── -->
+    <div class="content-block" id="char">
+      <div class="block-section-label">📖 Section 9B</div>
+      <h2 class="block-title">char — Single Characters</h2>
+      <p class="block-text">
+        A <strong>char</strong> (short for character) stores exactly one character — a letter, digit, symbol, or space. It is not the same as a string. A string is a sequence of many characters. A char is just one.<br/><br/>
+        This distinction matters in DSA because many problems — like checking if something is a vowel, counting specific letters, or parsing text character by character — work with individual chars, not entire strings.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">🔤</div>
+        <div class="analogy-text">
+          <strong>Analogy — A single tile vs a word in Scrabble:</strong> In Scrabble, each tile holds exactly one letter — that's a char. When you place multiple tiles together to form a word, that's a string. A string is built from chars. You can always pull apart a string into its individual chars.
+        </div>
+      </div>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('ch','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('ch','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('ch','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('ch','c',this)">🔧 C</button>
+      </div>
+      <div id="ch-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># Python has no separate char type — a single-character string IS a char</span>
+letter = <span class="str">'A'</span>        <span class="cm"># this is just a string of length 1</span>
+digit  = <span class="str">'7'</span>        <span class="cm"># still a string, not an integer</span>
+
+<span class="cm"># You can pick a character from a string using its index</span>
+name = <span class="str">"Priya"</span>
+first_char = name[<span class="num">0</span>]  <span class="cm"># 'P'</span>
+last_char  = name[<span class="num">-1</span>] <span class="cm"># 'a'</span>
+
+<span class="cm"># Checking if a character is a vowel</span>
+ch = <span class="str">'e'</span>
+<span class="kw">if</span> ch <span class="kw">in</span> <span class="str">'aeiou'</span>:
+    <span class="fn">print</span>(ch, <span class="str">"is a vowel"</span>)  <span class="cm"># e is a vowel</span></pre></div></div>
+
+      <div id="ch-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="cm">// In C++, char uses single quotes. String uses double quotes.</span>
+<span class="kw">char</span> letter = <span class="str">'A'</span>;    <span class="cm">// single character — single quotes</span>
+<span class="kw">char</span> digit  = <span class="str">'7'</span>;    <span class="cm">// '7' is a char. 7 without quotes is an int.</span>
+
+<span class="cm">// Each char is stored as a number internally (ASCII value)</span>
+<span class="cm">// 'A' = 65, 'a' = 97, '0' = 48</span>
+cout &lt;&lt; (<span class="kw">int</span>)letter &lt;&lt; endl;  <span class="cm">// prints 65</span>
+
+<span class="cm">// Extract char from string using index</span>
+string name = <span class="str">"Priya"</span>;
+<span class="kw">char</span> first = name[<span class="num">0</span>];  <span class="cm">// 'P'</span>
+
+<span class="cm">// Check if vowel</span>
+<span class="kw">char</span> ch = <span class="str">'e'</span>;
+<span class="kw">if</span> (ch==<span class="str">'a'</span>||ch==<span class="str">'e'</span>||ch==<span class="str">'i'</span>||ch==<span class="str">'o'</span>||ch==<span class="str">'u'</span>)
+    cout &lt;&lt; <span class="str">"vowel"</span> &lt;&lt; endl;</pre></div></div>
+
+      <div id="ch-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="cm">// Java has a dedicated char type — also uses single quotes</span>
+<span class="kw">char</span> letter = <span class="str">'A'</span>;
+<span class="kw">char</span> digit  = <span class="str">'7'</span>;
+
+<span class="cm">// Get ASCII value by casting to int</span>
+<span class="fn">System.out.println</span>((<span class="kw">int</span>) letter);  <span class="cm">// 65</span>
+
+<span class="cm">// Extract from String</span>
+String name = <span class="str">"Priya"</span>;
+<span class="kw">char</span> first = name.<span class="fn">charAt</span>(<span class="num">0</span>);  <span class="cm">// 'P'</span>
+
+<span class="cm">// Useful Character class methods</span>
+Character.<span class="fn">isLetter</span>(<span class="str">'A'</span>)    <span class="cm">// true</span>
+Character.<span class="fn">isDigit</span>(<span class="str">'5'</span>)     <span class="cm">// true</span>
+Character.<span class="fn">toLowerCase</span>(<span class="str">'A'</span>) <span class="cm">// 'a'</span>
+Character.<span class="fn">isUpperCase</span>(<span class="str">'A'</span>) <span class="cm">// true</span></pre></div></div>
+
+      <div id="ch-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre>#<span class="kw">include</span> &lt;stdio.h&gt;
+#<span class="kw">include</span> &lt;ctype.h&gt;    <span class="cm">/* for character functions */</span>
+
+<span class="kw">char</span> letter = <span class="str">'A'</span>;
+<span class="kw">char</span> digit  = <span class="str">'7'</span>;
+
+<span class="cm">/* Print ASCII value */</span>
+<span class="fn">printf</span>(<span class="str">"%d\n"</span>, letter);   <span class="cm">/* 65 */</span>
+<span class="fn">printf</span>(<span class="str">"%c\n"</span>, letter);   <span class="cm">/* A  — %c prints the character */</span>
+
+<span class="cm">/* ctype.h gives you helper functions */</span>
+<span class="fn">isalpha</span>(<span class="str">'A'</span>)    <span class="cm">/* non-zero if letter */</span>
+<span class="fn">isdigit</span>(<span class="str">'5'</span>)    <span class="cm">/* non-zero if digit */</span>
+<span class="fn">tolower</span>(<span class="str">'A'</span>)    <span class="cm">/* 'a' */</span>
+<span class="fn">toupper</span>(<span class="str">'a'</span>)    <span class="cm">/* 'A' */</span></pre></div></div>
+
+      <div class="note-box">💡 <strong>ASCII — every char is secretly a number:</strong> Internally, your computer stores characters as numbers. 'A' is stored as 65. 'a' is 97. '0' is 48. This is called the <strong>ASCII table</strong>. So <code>'A' + 1</code> gives you 66, which is 'B'. This trick is used constantly in DSA — especially in problems involving letter frequencies, character shifting, and encoding.</div>
+
+      <div class="warning-box">⚠️ <strong>Single quotes vs double quotes — this is a real error source:</strong> In C, C++, and Java — <code>'A'</code> with single quotes is a char (one character). <code>"A"</code> with double quotes is a string. These are different types. Using the wrong one causes a type mismatch error. Python doesn't distinguish — both work for strings — but for consistency, use single quotes for single characters even in Python.</div>
+    </div>
+
+    <!-- ── NEW: INTEGER OVERFLOW ── -->
+    <div class="content-block" id="overflow">
+      <div class="block-section-label">📖 Section 9C</div>
+      <h2 class="block-title">Integer Overflow — When Numbers Get Too Big</h2>
+      <p class="block-text">
+        Every data type has a <strong>size limit</strong>. An <code>int</code> in C, C++, and Java is typically 4 bytes — meaning it can hold values from roughly <strong>−2.1 billion to +2.1 billion</strong> (specifically, -2,147,483,648 to 2,147,483,647).<br/><br/>
+        What happens if your number exceeds this range? The value <strong>wraps around</strong> and becomes completely wrong — this is called <strong>integer overflow</strong>. The program doesn't crash. It doesn't warn you. It silently gives you a wrong answer. This is one of the most dangerous bugs in DSA.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">🕐</div>
+        <div class="analogy-text">
+          <strong>Analogy — A clock that only goes to 12:</strong> When a clock hits 12 and you add 1 more hour, it doesn't show 13 — it wraps back to 1. That's exactly what integer overflow does. The number reaches its maximum, and the next addition wraps it back around to a very negative number. The "clock" of an int only goes to 2,147,483,647.
+        </div>
+      </div>
+
+      <div class="code-wrap" style="margin-top:16px"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++ / Java (same behaviour)</span></div>
+      <pre><span class="kw">int</span> max_val = <span class="num">2147483647</span>;   <span class="cm">// the largest int value possible</span>
+<span class="fn">cout</span> &lt;&lt; max_val + <span class="num">1</span>;        <span class="cm">// Output: -2147483648  ← WRONG! wraps around</span>
+
+<span class="cm">// A classic DSA overflow trap:</span>
+<span class="kw">int</span> a = <span class="num">2000000000</span>;
+<span class="kw">int</span> b = <span class="num">2000000000</span>;
+<span class="kw">int</span> sum = a + b;             <span class="cm">// overflow — gives wrong negative number</span>
+
+<span class="cm">// Fix: use long long instead of int</span>
+<span class="kw">long long</span> sum2 = (<span class="kw">long long</span>)a + b;  <span class="cm">// correct: 4000000000</span></pre></div>
+
+      <table class="compare-table" style="margin-top:20px">
+        <tr><th>Type</th><th>Size</th><th>Range</th><th>When to use</th></tr>
+        <tr><td><code>int</code></td><td>4 bytes</td><td>−2.1B to +2.1B</td><td>Most everyday use</td></tr>
+        <tr><td><code>long</code> (Java) / <code>long long</code> (C/C++)</td><td>8 bytes</td><td>−9.2 quintillion to +9.2 quintillion</td><td>When values can exceed 2 billion</td></tr>
+        <tr><td><code>short</code></td><td>2 bytes</td><td>−32768 to +32767</td><td>Memory-constrained situations</td></tr>
+      </table>
+
+      <div class="warning-box" style="margin-top:16px">⚠️ <strong>DSA overflow trap — array size and factorials:</strong> In competitive programming and DSA, overflow happens most often when: (1) you multiply two large numbers together, (2) you compute factorials or Fibonacci numbers, or (3) you add two values close to INT_MAX. <strong>When in doubt, use <code>long long</code> in C++ or <code>long</code> in Java.</strong> Python never overflows — it automatically uses unlimited precision integers.</div>
+
+      <div class="note-box">💡 <strong>Python is special:</strong> Python integers have no fixed limit. They grow as large as your RAM allows. So <code>2 ** 1000</code> works perfectly in Python — it gives a 301-digit number. In C/C++/Java, that would overflow catastrophically.</div>
+    </div>
+
+    <!-- ── NEW: CONSTANTS ── -->
+    <div class="content-block" id="constants">
+      <div class="block-section-label">📖 Section 9D</div>
+      <h2 class="block-title">Constants — Values That Never Change</h2>
+      <p class="block-text">
+        A <strong>constant</strong> is like a variable, but its value is set once and can never be changed afterwards. You use constants when a value should stay fixed throughout your program — like the value of Pi, the number of days in a week, or the maximum allowed array size in your solution.<br/><br/>
+        Constants make your code safer (nothing accidentally changes the value) and more readable (a name like <code>MAX_SIZE</code> is clearer than a magic number <code>1000</code> appearing randomly in your code).
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">🧱</div>
+        <div class="analogy-text">
+          <strong>Analogy — Load-bearing walls in a building:</strong> In a building, most walls can be moved during renovation. But some walls are load-bearing — remove or modify them and the whole building collapses. Constants are your load-bearing walls. They're there for a reason, and your code depends on them staying exactly as they are.
+        </div>
+      </div>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="sw('cn','py',this)">🐍 Python</button>
+        <button class="lang-btn" onclick="sw('cn','cpp',this)">⚡ C++</button>
+        <button class="lang-btn" onclick="sw('cn','java',this)">☕ Java</button>
+        <button class="lang-btn" onclick="sw('cn','c',this)">🔧 C</button>
+      </div>
+      <div id="cn-py" class="code-section active"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="cm"># Python has no built-in constant keyword</span>
+<span class="cm"># Convention: UPPERCASE name = "please don't change this"</span>
+PI       = <span class="num">3.14159</span>
+MAX_SIZE = <span class="num">1000</span>
+DAYS_IN_WEEK = <span class="num">7</span>
+
+<span class="cm"># Python won't stop you from reassigning it — but by convention</span>
+<span class="cm"># UPPERCASE means "this is a constant — don't touch it"</span>
+<span class="fn">print</span>(PI * <span class="num">5</span> ** <span class="num">2</span>)   <span class="cm"># area of circle with radius 5 → 78.53975</span></pre></div></div>
+
+      <div id="cn-cpp" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C++</span></div>
+      <pre><span class="cm">// Method 1: const keyword — declared like a variable, but fixed</span>
+<span class="kw">const double</span> PI       = <span class="num">3.14159</span>;
+<span class="kw">const int</span>    MAX_SIZE = <span class="num">1000</span>;
+
+<span class="cm">// PI = 3.0;  ← This would cause a compile-time error ✅ (safely blocked)</span>
+
+<span class="cm">// Method 2: #define (older style — still used widely)</span>
+#<span class="kw">define</span> MAX_N 100000   <span class="cm">// used in competitive programming constantly</span>
+
+<span class="cm">// Using it:</span>
+<span class="kw">int</span> arr[MAX_N];   <span class="cm">// array of 100000 elements</span>
+<span class="fn">cout</span> &lt;&lt; PI * <span class="num">5</span> * <span class="num">5</span>;  <span class="cm">// 78.53975</span></pre></div></div>
+
+      <div id="cn-java" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Java</span></div>
+      <pre><span class="cm">// Java uses 'final' keyword to create constants</span>
+<span class="kw">final double</span> PI       = <span class="num">3.14159</span>;
+<span class="kw">final int</span>    MAX_SIZE = <span class="num">1000</span>;
+
+<span class="cm">// PI = 3.0;  ← Compile-time error — cannot reassign a final variable</span>
+
+<span class="cm">// Class-level constants use 'static final' (most common pattern)</span>
+<span class="kw">static final int</span> MAX_N = <span class="num">100000</span>;
+
+System.out.<span class="fn">println</span>(PI * <span class="num">5</span> * <span class="num">5</span>);  <span class="cm">// 78.53975</span></pre></div></div>
+
+      <div id="cn-c" class="code-section"><div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">C</span></div>
+      <pre>#<span class="kw">include</span> &lt;stdio.h&gt;
+
+<span class="cm">/* Method 1: const keyword */</span>
+<span class="kw">const double</span> PI       = <span class="num">3.14159</span>;
+<span class="kw">const int</span>    MAX_SIZE = <span class="num">1000</span>;
+
+<span class="cm">/* Method 2: #define — preprocessor constant (very common in C) */</span>
+#<span class="kw">define</span> MAX_N 100000
+
+<span class="kw">int</span> arr[MAX_N];   <span class="cm">/* valid — uses the constant for size */</span>
+
+<span class="fn">printf</span>(<span class="str">"%.5f\n"</span>, PI);   <span class="cm">/* 3.14159 */</span></pre></div></div>
+
+      <div class="tip-box"><span>💡</span><span><strong>When should you use a constant in DSA?</strong> Any time you write a "magic number" — a bare number in your code whose meaning isn't obvious. Instead of <code>if (n &gt; 1000000)</code>, write <code>const int LIMIT = 1000000; if (n &gt; LIMIT)</code>. This makes your code readable, and if you need to change the limit later, you change it in one place only — not everywhere it appears.</span></div>
+    </div>
+
+    <!-- ── 10. NAMING RULES ── -->
+    <div class="content-block" id="naming">
+      <div class="block-section-label">📖 Section 10</div>
+      <h2 class="block-title">Variable Naming Rules & Best Practices</h2>
+      <p class="block-text">
+        You can't just name a variable anything you want. Every language has strict rules. Breaking them gives you an error. And even within the rules, there are best practices that make your code readable and professional.
+      </p>
+
+      <div class="rules-grid">
+        <div class="rule-card good">
+          <div class="rule-header" style="color:var(--green)">✅ Valid Names</div>
+          <ul class="rule-items">
+            <li style="color:var(--green)">✅ <span>student_name</span></li>
+            <li style="color:var(--green)">✅ <span>age2</span></li>
+            <li style="color:var(--green)">✅ <span>_private</span></li>
+            <li style="color:var(--green)">✅ <span>totalScore</span></li>
+            <li style="color:var(--green)">✅ <span>MAX_SIZE</span></li>
+          </ul>
+        </div>
+        <div class="rule-card bad">
+          <div class="rule-header" style="color:var(--red)">❌ Invalid Names</div>
+          <ul class="rule-items">
+            <li style="color:var(--red)">❌ <span>2student</span> <span style="font-family:'DM Sans',sans-serif;font-size:0.72rem;opacity:0.7">(starts with digit)</span></li>
+            <li style="color:var(--red)">❌ <span>student name</span> <span style="font-family:'DM Sans',sans-serif;font-size:0.72rem;opacity:0.7">(has space)</span></li>
+            <li style="color:var(--red)">❌ <span>my-score</span> <span style="font-family:'DM Sans',sans-serif;font-size:0.72rem;opacity:0.7">(hyphen not allowed)</span></li>
+            <li style="color:var(--red)">❌ <span>for</span> <span style="font-family:'DM Sans',sans-serif;font-size:0.72rem;opacity:0.7">(reserved keyword)</span></li>
+            <li style="color:var(--red)">❌ <span>@score</span> <span style="font-family:'DM Sans',sans-serif;font-size:0.72rem;opacity:0.7">(special char)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="block-text" style="margin-top:20px"><strong>The universal rules for all languages:</strong></p>
+      <p class="block-text" style="margin-top:10px">
+        1. Must start with a letter or underscore ( _ ) — never a digit.<br/>
+        2. Can contain letters, digits, and underscores — nothing else.<br/>
+        3. Cannot be a reserved keyword (like <code>for</code>, <code>if</code>, <code>int</code>, <code>class</code>).<br/>
+        4. Case-sensitive — <code>Score</code> and <code>score</code> are two different variables.
+      </p>
+
+      <div class="tip-box" style="margin-top:16px"><span>💡</span><span><strong>Best practice — use descriptive names:</strong> <code>x = 20</code> tells you nothing. <code>student_age = 20</code> tells you exactly what it stores. Good variable names are your gift to your future self when you read your own code six months later.</span></div>
+
+      <p class="block-text" style="margin-top:16px"><strong>Naming conventions across languages:</strong></p>
+      <table class="compare-table" style="margin-top:10px">
+        <tr><th>Convention</th><th>Example</th><th>Used in</th></tr>
+        <tr><td>snake_case</td><td>student_name, total_score</td><td>Python (standard)</td></tr>
+        <tr><td>camelCase</td><td>studentName, totalScore</td><td>Java, JavaScript</td></tr>
+        <tr><td>PascalCase</td><td>StudentName, TotalScore</td><td>Class names (all languages)</td></tr>
+        <tr><td>UPPER_SNAKE</td><td>MAX_SIZE, PI_VALUE</td><td>Constants (all languages)</td></tr>
+      </table>
+    </div>
+
+    <!-- ── 11. LANGUAGE DIFFERENCES ── -->
+    <div class="content-block" id="lang-diff">
+      <div class="block-section-label">📖 Section 11</div>
+      <h2 class="block-title">How Languages Handle Variables Differently</h2>
+      <p class="block-text">
+        This is where many students get confused when switching between languages. The core concept is the same — a named storage box. But how you create variables and what rules apply differ significantly.
+      </p>
+
+      <table class="compare-table">
+        <tr><th>Feature</th><th>Python</th><th>C / C++</th><th>Java</th></tr>
+        <tr><td>Type declaration needed?</td><td>No — automatic</td><td>Yes — mandatory</td><td>Yes — mandatory</td></tr>
+        <tr><td>Can change type?</td><td>Yes — dynamic</td><td>No — fixed at declare</td><td>No — fixed at declare</td></tr>
+        <tr><td>String type</td><td>str</td><td>char[] / string</td><td>String (capital S)</td></tr>
+        <tr><td>Boolean values</td><td>True / False</td><td>true / false (or 1/0)</td><td>true / false</td></tr>
+        <tr><td>Declare without value?</td><td>No</td><td>Yes — int x;</td><td>Yes — int x;</td></tr>
+        <tr><td>Multiple assignment</td><td>a = b = c = 0</td><td>int a = b = c = 0</td><td>int a, b, c = 0</td></tr>
+      </table>
+
+      <div class="analogy-box" style="margin-top:20px">
+        <div class="analogy-icon">🌍</div>
+        <div class="analogy-text"><strong>Analogy:</strong> Think of Python like a smart warehouse that figures out what kind of box to use on its own. C and Java are like strict warehouses where you must fill out a form specifying the exact box type before anything goes in. Both store the same items — they just have different procedures.</div>
+      </div>
+    </div>
+
+    <!-- ── SUMMARY ── -->
+    <div class="content-block">
+      <div class="block-section-label">✅ Summary</div>
+      <h2 class="block-title">Everything You Learned in This Topic</h2>
+      <div class="summary-box">
+        <div class="summary-title">Variables & Data Types — Complete Checklist</div>
+        <ul class="summary-list">
+          <li>A variable is a named container that stores a value in memory</li>
+          <li>Assigning a value puts it in the box. Reassigning replaces the old value.</li>
+          <li><strong>int</strong> — whole numbers. Division of two ints gives int (decimal chopped)</li>
+          <li><strong>float / double</strong> — decimal numbers. Use double for better precision</li>
+          <li><strong>string</strong> — text. "5" and 5 are NOT the same. Quotes make it text.</li>
+          <li><strong>bool</strong> — True/False only. Produced by every comparison in your code</li>
+          <li><strong>char</strong> — single character. Single quotes in C/C++/Java. Every char has an ASCII number value.</li>
+          <li>Python is dynamically typed — no need to declare type. C, C++, Java require explicit type declaration</li>
+          <li>Type conversion: int() str() float() in Python. Casting with (int) in C/C++/Java</li>
+          <li>float to int always truncates — does not round. 3.99 becomes 3, not 4</li>
+          <li><strong>Integer overflow:</strong> int has a max value of ~2.1 billion. Exceeding it wraps to wrong value. Use long long / long for large numbers.</li>
+          <li><strong>Constants:</strong> const in C/C++, final in Java, UPPERCASE convention in Python. Values that should never change.</li>
+          <li>Naming rules: start with letter or _, no spaces, no keywords, case-sensitive</li>
+          <li>Use snake_case in Python, camelCase in Java — be consistent</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ── PRACTICE ── -->
+    <div class="content-block" id="problems">
+      <div class="block-section-label">🧩 Practice</div>
+      <h2 class="block-title">Practice Problems</h2>
+      <p class="block-text" style="margin-bottom:8px">Try each one. They seem simple — but they test whether you truly understand types, not just syntax.</p>
+
+      <a href="../playground.html?topic=variables&problem=var-1" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">📋</div><div><div class="pc-title">Store and print your own details</div><div class="pc-sub">Create variables for your name, age, CGPA, and whether you passed. Print all four using correct types.</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+
+      <a href="../playground.html?topic=variables&problem=var-2" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">➕</div><div><div class="pc-title">Simple calculator — two numbers</div><div class="pc-sub">Store two integers. Print their sum, difference, product, and both kinds of division (int and float).</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+
+      <a href="../playground.html?topic=variables&problem=var-3" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">🔄</div><div><div class="pc-title">Swap two variables</div><div class="pc-sub">Given a = 5 and b = 10, make a = 10 and b = 5. Without using a third variable in Python. With a third variable in C.</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+
+      <a href="../playground.html?topic=variables&problem=var-4" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">🧮</div><div><div class="pc-title">Type conversion chain</div><div class="pc-sub">Take "42.7" as a string. Convert to float. Then multiply by 2. Then convert result to int. Print each step with its type.</div></div></div><span class="difficulty-chip medium">Medium</span></a>
+
+      <a href="../playground.html?topic=variables&problem=var-5" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">🔍</div><div><div class="pc-title">Identify the bug</div><div class="pc-sub">Given: age = "20" and result = age + 5. This crashes. Why? Fix it and explain the type error in your own words.</div></div></div><span class="difficulty-chip medium">Medium</span></a>
+    </div>
+
+    <div class="topic-nav">
+      <a href="../index.html" class="tnav-btn">← Home</a>
+      <a href="conditionals.html" class="tnav-btn next">Conditionals →</a>
+    </div>
+
+    <!-- ── AI ASSISTANT ── -->
+    <div class="ai-section">
+      <div class="ai-header">
+        <div class="ai-header-label">✨ AI Powered</div>
+        <div class="ai-header-title">Need further assistance? Ask AI</div>
+        <div class="ai-header-sub">Didn't understand something? Want a simpler explanation? Want to go deeper? Just ask.</div>
+      </div>
+
+      <div class="ai-chat" id="ai-chat">
+        <div class="ai-msg">
+          <div class="ai-avatar bot">AI</div>
+          <div class="ai-bubble bot">Hi! I'm here to help you understand <strong>Variables &amp; Data Types</strong> better. Ask me anything — a simpler explanation, a different analogy, more examples, or how something works in a specific language.</div>
+        </div>
+      </div>
+
+      <div class="ai-suggestions" id="ai-suggestions">
+        <button class="ai-suggestion" onclick="aiSuggest(this)">What is a variable in simple terms?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">int vs float — when to use which?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">How does type conversion work?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">What are constants?</button>
+      </div>
+
+      <div class="ai-inputbar">
+        <div class="ai-input-wrap">
+          <button class="ai-plus" title="New chat" onclick="aiClear()">+</button>
+          <input class="ai-input" id="ai-input" type="text" placeholder="Ask anything about variables & data types..." autocomplete="off" onkeydown="if(event.key==='Enter') aiSend()"/>
+          <button class="ai-mic" title="Voice input">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="12" rx="3" fill="#BBB"/><path d="M5 10a7 7 0 0014 0" stroke="#BBB" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="23" stroke="#BBB" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="ai-send" id="ai-send-btn" onclick="aiSend()">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M12 4L12 20M12 4L6 10M12 4L18 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+  <aside class="right-panel">
+
+    <!-- ON THIS PAGE -->
+    <div class="rp-card open" id="rp-toc-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-toc-card')">
+        <span class="rp-card-title">On This Page</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <nav class="rp-toc" id="rp-toc">
+        <a href="#what-is-var"><span class="rp-dot"></span>What is a Variable?</a>
+        <a href="#how-vars-work"><span class="rp-dot"></span>Memory Model</a>
+        <a href="#data-types"><span class="rp-dot"></span>Data Types</a>
+        <a href="#int"><span class="rp-dot"></span>Integer</a>
+        <a href="#float"><span class="rp-dot"></span>Float</a>
+        <a href="#string"><span class="rp-dot"></span>String</a>
+        <a href="#bool"><span class="rp-dot"></span>Boolean</a>
+        <a href="#char"><span class="rp-dot"></span>char</a>
+        <a href="#type-check"><span class="rp-dot"></span>Checking Type</a>
+        <a href="#type-convert"><span class="rp-dot"></span>Type Conversion</a>
+        <a href="#overflow"><span class="rp-dot"></span>Overflow</a>
+        <a href="#constants"><span class="rp-dot"></span>Constants</a>
+        <a href="#naming"><span class="rp-dot"></span>Naming Rules</a>
+        <a href="#lang-diff"><span class="rp-dot"></span>Languages Compared</a>
+        <a href="#problems"><span class="rp-dot"></span>Practice Problems</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANCE -->
+    <div class="rp-card open" id="rp-ai-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-ai-card')">
+        <span class="rp-card-title">✨ AI Assistance</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <a class="rp-ai-link" onclick="scrollToAI()" href="javascript:void(0)">
+          <div class="rp-ai-icon">AI</div>
+          Ask Adhyay AI →
+        </a>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="rp-card open" id="rp-quiz-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-quiz-card')">
+        <span class="rp-card-title">🧠 Quiz</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <a class="rp-quiz-trigger" onclick="launchQuiz()" href="javascript:void(0)">
+          <div class="rp-quiz-left">
+            <span class="rp-quiz-name" id="rp-quiz-topic-name">Topic Quiz</span>
+            <span class="rp-quiz-sub" id="rp-quiz-score-sub">5 questions · Not attempted</span>
+          </div>
+          <span class="rp-quiz-badge">Start →</span>
+        </a>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<script>
+
+  // Lang switcher
+  function sw(prefix, lang, btn) {
+    document.querySelectorAll('[id^="' + prefix + '-"]').forEach(s => s.classList.remove('active'));
+    btn.closest('.lang-switcher').querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const t = document.getElementById(prefix + '-' + lang);
+    if (t) t.classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Scroll fade
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ── ADHYAY AI (powered by OpenAI) ──
+  const OPENAI_API_KEY = 'YOUR_OPENAI_API_KEY_HERE'; // ← paste your key from platform.openai.com
+  const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
+
+  function getAiTopic() { return document.title.split('—')[0].trim(); }
+  const AI_SYSTEM_PROMPT = `You are Adhyay AI, a warm and knowledgeable programming tutor built into DSAdhyay — a free DSA learning platform for Indian CS students. The student is studying: "${getAiTopic()}". Your job: help them understand concepts with simple explanations, real-world analogies, and clear code examples. Keep responses concise and student-friendly. For inline code use backtick formatting. Never say you are ChatGPT or any other AI — you are simply Adhyay AI.`;
+
+  let aiHistory = [];
+
+  async function aiSend() {
+    const input = document.getElementById('ai-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    aiAddMsg(msg, 'user');
+    const sugBox = document.getElementById('ai-suggestions');
+    if (sugBox) sugBox.style.display = 'none';
+    document.getElementById('ai-send-btn').disabled = true;
+    aiShowTyping();
+    aiHistory.push({ role: 'user', content: msg });
+    try {
+      const res = await fetch(OPENAI_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + OPENAI_API_KEY },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, ...aiHistory]
+        })
+      });
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content || "Sorry, I couldn't get a response. Please try again.";
+      aiHistory.push({ role: 'assistant', content: reply });
+      aiRemoveTyping();
+      aiAddMsg(reply, 'bot');
+    } catch(e) {
+      aiRemoveTyping();
+      aiAddMsg("Something went wrong. Please check your connection.", 'bot');
+    }
+    document.getElementById('ai-send-btn').disabled = false;
+    document.getElementById('ai-input').focus();
+  }
+
+  function aiSuggest(btn) {
+    document.getElementById('ai-input').value = btn.textContent;
+    aiSend();
+  }
+
+  function aiClear() {
+    aiHistory = [];
+    document.getElementById('ai-chat').innerHTML = '<div class="ai-msg"><div class="ai-avatar bot">AI</div><div class="ai-bubble bot">Chat cleared! Ask me anything.</div></div>';
+    const sugBox = document.getElementById('ai-suggestions');
+    if (sugBox) sugBox.style.display = 'flex';
+  }
+
+  function aiAddMsg(text, role) {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = 'ai-msg ' + role;
+    const fmt = text
+      .replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre style="background:#1e1c1a;color:#c9c5c0;padding:10px 14px;border-radius:8px;font-size:0.8rem;overflow-x:auto;margin:6px 0;font-family:monospace;line-height:1.6">$1</pre>')
+      .replace(/`([^`]+)`/g, '<code style="font-family:monospace;background:rgba(0,0,0,0.08);padding:1px 5px;border-radius:3px">$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+    const av = role === 'bot'
+      ? '<div class="ai-avatar bot">AI</div>'
+      : '<div class="ai-avatar user">You</div>';
+    div.innerHTML = (role === 'bot' ? av : '') + '<div class="ai-bubble ' + role + '">' + fmt + '</div>' + (role === 'user' ? av : '');
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function aiShowTyping() {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = 'ai-msg'; div.id = 'ai-typing-indicator';
+    div.innerHTML = '<div class="ai-avatar bot">AI</div><div class="ai-typing"><span></span><span></span><span></span></div>';
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function aiRemoveTyping() {
+    const t = document.getElementById('ai-typing-indicator');
+    if (t) t.remove();
+  }
+
+
+
+  // ── VISUALIZERS (from original) ──
+// Language switcher
+  function sw(prefix, lang, btn) {
+    document.querySelectorAll('[id^="' + prefix + '-"]').forEach(s => s.classList.remove('active'));
+    btn.closest('.lang-switcher').querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const t = document.getElementById(prefix + '-' + lang);
+    if (t) t.classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── VISUALIZER 1: Variable Memory ──
+  let vmStep = 0;
+  const vmSteps = [
+    {
+      code: '<span style="color:#FFB800">student_name</span> = <span style="color:#50FA7B">"Priya"</span>',
+      boxes: [
+        { name: 'student_name', value: '"Priya"', type: 'str', color: '#2DC653', bg: '#E8F9ED', active: true },
+        { name: '—', value: '—', type: 'empty', color: '#EBEBF5', bg: 'white', active: false },
+        { name: '—', value: '—', type: 'empty', color: '#EBEBF5', bg: 'white', active: false }
+      ],
+      explain: '① <strong>student_name = "Priya"</strong> — A new box is created in memory, labelled "student_name". The text "Priya" is placed inside. Type is automatically detected as <strong>str</strong>.'
+    },
+    {
+      code: '<span style="color:#FFB800">student_age</span> = <span style="color:#FF7043">20</span>',
+      boxes: [
+        { name: 'student_name', value: '"Priya"', type: 'str', color: '#2DC653', bg: '#E8F9ED', active: false },
+        { name: 'student_age', value: '20', type: 'int', color: '#5B6EF5', bg: '#EEF0FF', active: true },
+        { name: '—', value: '—', type: 'empty', color: '#EBEBF5', bg: 'white', active: false }
+      ],
+      explain: '② <strong>student_age = 20</strong> — A second box is created. The integer 20 goes in. Python sees no quotes, no decimal — it\'s an <strong>int</strong>.'
+    },
+    {
+      code: '<span style="color:#FFB800">cgpa</span> = <span style="color:#FF7043">8.5</span>',
+      boxes: [
+        { name: 'student_name', value: '"Priya"', type: 'str', color: '#2DC653', bg: '#E8F9ED', active: false },
+        { name: 'student_age', value: '20', type: 'int', color: '#5B6EF5', bg: '#EEF0FF', active: false },
+        { name: 'cgpa', value: '8.5', type: 'float', color: '#0EA5E9', bg: '#E0F2FE', active: true }
+      ],
+      explain: '③ <strong>cgpa = 8.5</strong> — A third box. Has a decimal point → Python stores it as <strong>float</strong>. All three variables now exist simultaneously in memory.'
+    },
+    {
+      code: '<span style="color:#FFB800">student_age</span> = <span style="color:#FF7043">21</span> <span style="color:#9999BB">← reassigning!</span>',
+      boxes: [
+        { name: 'student_name', value: '"Priya"', type: 'str', color: '#2DC653', bg: '#E8F9ED', active: false },
+        { name: 'student_age', value: '21 ← updated!', type: 'int', color: '#FF7043', bg: '#FFF0EB', active: true },
+        { name: 'cgpa', value: '8.5', type: 'float', color: '#0EA5E9', bg: '#E0F2FE', active: false }
+      ],
+      explain: '④ <strong>student_age = 21</strong> — The box labelled "student_age" is opened. The old value (20) is replaced by 21. The box itself stays — only the content changes. This is reassignment.'
+    },
+    {
+      code: '<span style="color:#FFB800">total</span> = <span style="color:#FFB800">student_age</span> + <span style="color:#FF7043">4</span>',
+      boxes: [
+        { name: 'student_name', value: '"Priya"', type: 'str', color: '#2DC653', bg: '#E8F9ED', active: false },
+        { name: 'student_age', value: '21', type: 'int', color: '#5B6EF5', bg: '#EEF0FF', active: false },
+        { name: 'total', value: '25', type: 'int', color: '#8B5CF6', bg: '#F3F0FF', active: true }
+      ],
+      explain: '⑤ <strong>total = student_age + 4</strong> — Python reads the box "student_age" (gets 21), adds 4, stores result 25 in a new box "total". Variables can be used inside expressions to compute new values.'
+    }
+  ];
+  function vmNext() {
+    if (vmStep >= vmSteps.length) return;
+    const s = vmSteps[vmStep];
+    document.getElementById('vm-codeline').innerHTML = '▶ ' + s.code;
+    s.boxes.forEach((b, i) => {
+      const el = document.getElementById('vmb' + i);
+      el.className = 'mem-cell' + (b.active ? ' active' : '') + (b.type === 'empty' ? ' empty' : '');
+      el.style.background = b.bg;
+      el.style.borderColor = b.color;
+      el.innerHTML = `<div class="mem-name" style="color:${b.color}">${b.name}</div><div class="mem-value">${b.value}</div><div class="mem-type" style="color:${b.color}">${b.type}</div>`;
+    });
+    document.getElementById('vm-explain').innerHTML = s.explain;
+    vmStep++;
+    document.getElementById('vm-counter').textContent = 'Step ' + vmStep + ' / ' + vmSteps.length;
+  }
+  function vmReset() {
+    vmStep = 0;
+    document.getElementById('vm-codeline').textContent = '▶ Click Next Step to begin';
+    [0,1,2].forEach(i => {
+      const el = document.getElementById('vmb' + i);
+      el.className = 'mem-cell empty';
+      el.style.background = 'white';
+      el.style.borderColor = '#EBEBF5';
+      el.innerHTML = '<div class="mem-name">—</div><div class="mem-value">—</div><div class="mem-type">empty</div>';
+    });
+    document.getElementById('vm-explain').innerHTML = 'Press <strong>Next Step</strong> to watch variables being created one by one in memory.';
+    document.getElementById('vm-counter').textContent = 'Step 0 / ' + vmSteps.length;
+  }
+
+  // ── VISUALIZER 2: Type Guesser ──
+  function revealType(el, type, color, bg) {
+    el.textContent = type;
+    el.style.background = bg;
+    el.style.borderColor = color;
+    el.style.color = color;
+    el.classList.add('revealed');
+    el.onclick = null;
+    el.style.cursor = 'default';
+  }
+</script>
+<script>
+  // ── RIGHT PANEL ──
+  (function() {
+    // --- Scroll Spy ---
+    const links = document.querySelectorAll('#rp-toc a');
+    const ids = Array.from(links).map(a => a.getAttribute('href').slice(1));
+    const sections = ids.map(id => document.getElementById(id)).filter(Boolean);
+
+    function onScroll() {
+      const scrollY = window.scrollY + 130;
+      let active = sections[0];
+      for (const sec of sections) {
+        if (sec && sec.offsetTop <= scrollY) active = sec;
+      }
+      links.forEach(a => {
+        a.classList.toggle('rp-active', a.getAttribute('href') === '#' + (active ? active.id : ''));
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // --- Populate Problems ---
+    const rpList = document.getElementById('rp-problems-list');
+    if (rpList) {
+      const cards = document.querySelectorAll('.problem-card');
+      if (cards.length === 0) {
+        rpList.innerHTML = '<div style="padding:0.5rem;color:var(--muted);font-size:0.75rem">No problems listed.</div>';
+      } else {
+        cards.forEach(card => {
+          const title = card.querySelector('.pc-title')?.textContent || '';
+          const diffEl = card.querySelector('.difficulty-chip');
+          const diff = diffEl ? diffEl.textContent.trim().toLowerCase() : 'easy';
+          const a = document.createElement('a');
+          a.className = 'rp-problem-item';
+          a.href = '#problems';
+          a.innerHTML = '<span class="rp-problem-title">' + title + '</span>' +
+            '<span class="rp-problem-difficulty rp-' + diff + '">' + (diffEl?.textContent || diff) + '</span>';
+          rpList.appendChild(a);
+        });
+      }
+    }
+
+    // --- Quiz label from score store ---
+    const slug = document.querySelector('[data-slug]')?.dataset?.slug ||
+      location.pathname.split('/').pop().replace('.html','');
+    const nameEl = document.getElementById('rp-quiz-topic-name');
+    const subEl  = document.getElementById('rp-quiz-score-sub');
+    if (nameEl && slug) {
+      const saved = localStorage.getItem('dsadhyay_quiz_' + slug);
+      if (saved !== null) {
+        const best = parseInt(saved);
+        if (subEl) subEl.textContent = '5 questions · Best: ' + best + '/5';
+      }
+    }
+  })();
+
+  function toggleRpCard(id) {
+    const card = document.getElementById(id);
+    if (!card) return;
+    card.classList.toggle('open');
+  }
+
+  function scrollToAI() {
+    const ai = document.querySelector('.ai-section') || document.getElementById('ai-chat');
+    if (ai) {
+      ai.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        const inp = document.getElementById('ai-input');
+        if (inp) inp.focus();
+      }, 700);
+    }
+  }
+
+  function launchQuiz() {
+    // features-script.js may not be loaded yet — defer safely
+    function doLaunch() {
+      let quizSec = document.getElementById('quiz-section');
+      if (!quizSec) {
+        if (typeof initQuiz === 'function') {
+          initQuiz();
+          quizSec = document.getElementById('quiz-section');
+        }
+      }
+      if (quizSec) {
+        quizSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    // If initQuiz already available run now, else wait for DOMContentLoaded/load
+    if (typeof initQuiz === 'function') {
+      doLaunch();
+    } else {
+      window.addEventListener('load', doLaunch, { once: true });
+    }
+  }
+
+</script>
+<script src="../assets/features-script.js"></script>
+</body>
+</html>

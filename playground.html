@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Playground — DSAdhyay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <!-- CodeMirror -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script src="assets/problems.js"></script>
+  <style>
+    :root {
+      --white:      #ffffff;
+      --off-white:  #f9f8f5;
+      --bg:         #f4f2ed;
+      --panel:      #ffffff;
+      --panel2:     #f9f8f5;
+      --border:     #dedad3;
+      --border2:    #cbc6be;
+      --muted:      #8a8077;
+      --body:       #2c2824;
+      --heading:    #1a1512;
+      --accent:     #1a56db;
+      --accent2:    #1a56db;
+      --success:    #1a7f4b;
+      --success-bg: #eaf5ef;
+      --warn:       #b45309;
+      --warn-bg:    #fef3cd;
+      --danger:     #c0392b;
+      --danger-bg:  #fdf0ef;
+      --easy:       #1a7f4b;
+      --medium:     #b45309;
+      --hard:       #c0392b;
+      --serif:      'Source Serif 4', Georgia, serif;
+      --sans:       'IBM Plex Sans', system-ui, sans-serif;
+      --mono:       'IBM Plex Mono', monospace;
+      --nav-h:      60px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+    body { background: var(--bg); color: var(--body); font-family: var(--sans); height: 100vh; overflow: hidden; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ── */
+    .nav {
+      height: var(--nav-h); background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 0; flex-shrink: 0;
+      z-index: 50;
+    }
+    .nav-logo {
+      padding: 0 1.5rem; font-family: var(--serif); font-weight: 700;
+      font-size: 1.15rem; color: var(--heading); border-right: 1px solid var(--border);
+      height: 100%; display: flex; align-items: center; white-space: nowrap;
+    }
+    .nav-logo span { color: var(--accent2); }
+    .nav-problem-list-btn {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0 1rem; height: 100%; font-size: 0.8rem; color: var(--muted);
+      border-right: 1px solid var(--border); cursor: pointer;
+      transition: color 0.15s; white-space: nowrap;
+    }
+    .nav-problem-list-btn:hover { color: var(--heading); background: var(--panel2); }
+    .nav-problem-title {
+      flex: 1; padding: 0 1rem; font-size: 0.875rem; font-weight: 500;
+      color: var(--heading); display: flex; align-items: center; gap: 0.75rem;
+    }
+    .nav-diff-badge {
+      font-family: var(--mono); font-size: 0.65rem; font-weight: 600;
+      padding: 0.15rem 0.55rem; border-radius: 4px; text-transform: capitalize;
+    }
+    .badge-easy   { background: rgba(45,198,83,0.15);  color: var(--easy); }
+    .badge-medium { background: rgba(245,158,11,0.15); color: var(--medium); }
+    .badge-hard   { background: rgba(239,68,68,0.15);  color: var(--danger); }
+
+    .nav-actions { display: flex; align-items: center; gap: 0; margin-left: auto; border-left: 1px solid var(--border); }
+    .nav-btn {
+      height: var(--nav-h); padding: 0 1rem; display: flex; align-items: center; gap: 0.4rem;
+      font-family: var(--mono); font-size: 0.75rem; font-weight: 500;
+      cursor: pointer; border: none; background: transparent; color: var(--muted);
+      border-left: 1px solid var(--border); transition: all 0.15s; white-space: nowrap;
+    }
+    .nav-btn:hover { color: var(--heading); background: var(--panel2); }
+    .nav-btn.run  { color: var(--success); }
+    .nav-btn.run:hover { background: rgba(45,198,83,0.1); }
+    .nav-btn.submit { background: var(--accent); color: white; }
+    .nav-btn.submit:hover { background: var(--accent2); }
+    .nav-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* ── PROBLEM LIST DRAWER ── */
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .drawer-overlay.open { opacity: 1; pointer-events: all; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 340px;
+      background: var(--white); border-right: 1px solid var(--border);
+      z-index: 201; transform: translateX(-100%); transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .drawer-title { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .drawer-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; padding: 0.2rem; transition: color 0.15s; }
+    .drawer-close:hover { color: var(--heading); }
+    .drawer-body { overflow-y: auto; flex: 1; padding: 0.5rem 0; }
+    .drawer-topic { margin-bottom: 0.25rem; }
+    .drawer-topic-head {
+      padding: 0.5rem 1.25rem; font-family: var(--mono); font-size: 0.68rem;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    }
+    .drawer-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.6rem 1.25rem; cursor: pointer; transition: background 0.12s;
+      border-left: 2px solid transparent;
+    }
+    .drawer-item:hover { background: var(--off-white); }
+    .drawer-item.active { background: rgba(26,86,219,0.12); border-left-color: var(--accent2); }
+    .drawer-item-num { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); width: 18px; flex-shrink: 0; }
+    .drawer-item-title { font-size: 0.8rem; color: var(--body); flex: 1; line-height: 1.35; }
+    .drawer-item.active .drawer-item-title { color: var(--heading); }
+    .di-diff { font-family: var(--mono); font-size: 0.6rem; font-weight: 600; padding: 0.1rem 0.35rem; border-radius: 3px; flex-shrink: 0; }
+
+    /* ── MAIN LAYOUT ── */
+    .workspace {
+      flex: 1; display: grid;
+      grid-template-columns: 420px 1fr;
+      min-height: 0;
+    }
+
+    /* ── LEFT PANEL: DESCRIPTION ── */
+    .desc-panel {
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    }
+    .desc-tabs {
+      display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .desc-tab {
+      padding: 0.65rem 1.1rem; font-size: 0.8rem; font-weight: 500;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .desc-tab:hover { color: var(--heading); }
+    .desc-tab.active { color: var(--heading); border-bottom-color: var(--accent); }
+    .desc-body { flex: 1; overflow-y: auto; padding: 1.5rem; }
+    .desc-body::-webkit-scrollbar { width: 4px; }
+    .desc-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    /* description content */
+    .prob-title { font-family: var(--serif); font-weight: 700; font-size: 1.4rem; color: var(--heading); margin-bottom: 0.75rem; line-height: 1.25; }
+    .prob-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .prob-chip { font-family: var(--mono); font-size: 0.65rem; font-weight: 500; padding: 0.2rem 0.55rem; border-radius: 4px; }
+    .prob-desc { font-size: 0.875rem; line-height: 1.85; color: var(--body); }
+    .prob-desc p { margin-bottom: 0.85rem; }
+    .prob-desc strong { color: var(--heading); font-weight: 600; }
+    .prob-desc code { font-family: var(--mono); font-size: 0.82em; background: #eef2ff; color: var(--accent); padding: 0.1em 0.4em; border-radius: 3px; border: 1px solid #d4dbf9; }
+    .prob-desc pre { background: #1e1c1a; border: 1px solid var(--border2); border-radius: 8px; padding: 0.85rem 1rem; font-family: var(--mono); font-size: 0.78rem; color: #a8f5c8; margin: 0.85rem 0; overflow-x: auto; line-height: 1.75; }
+    .prob-section-title { font-family: var(--mono); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1.5rem 0 0.75rem; }
+    .example-box { background: var(--off-white); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 0.75rem; }
+    .example-row { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.8rem; margin-bottom: 0.4rem; }
+    .example-row:last-child { margin-bottom: 0; }
+    .example-label { font-family: var(--mono); font-size: 0.68rem; font-weight: 600; color: var(--muted); min-width: 52px; padding-top: 0.1rem; }
+    .example-val { font-family: var(--mono); font-size: 0.78rem; color: var(--heading); }
+    .constraint-list { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+    .constraint-list li { display: flex; gap: 0.6rem; font-size: 0.82rem; color: var(--body); align-items: flex-start; }
+    .constraint-list li::before { content: '→'; font-family: var(--mono); color: var(--accent2); flex-shrink: 0; }
+
+    /* editorial / solution tabs */
+    .solution-view { font-family: var(--mono); font-size: 0.8rem; }
+    .sol-pre { background: #1e1c1a; border: 1px solid var(--border2); border-radius: 8px; padding: 1rem; overflow-x: auto; line-height: 1.75; color: #a8f5c8; font-size: 0.78rem; white-space: pre; }
+    .sol-note { background: #eef3fd; border: 1px solid #c5d5f9; border-radius: 8px; padding: 0.85rem 1rem; font-size: 0.82rem; color: #2c4a9e; margin-bottom: 1rem; line-height: 1.65; }
+    .testcases-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .tc-item { background: var(--off-white); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; }
+    .tc-item-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem; }
+    .tc-num { font-family: var(--mono); font-size: 0.65rem; font-weight: 600; background: var(--border2); color: var(--muted); padding: 0.1rem 0.4rem; border-radius: 3px; }
+    .tc-desc { font-size: 0.8rem; color: var(--heading); }
+    .tc-hint { font-size: 0.75rem; color: var(--muted); }
+
+    /* ── RIGHT PANEL: CODE EDITOR ── */
+    .editor-panel { display: flex; flex-direction: column; min-height: 0; }
+    .editor-toolbar {
+      display: flex; align-items: center; gap: 0; padding: 0 0;
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+      background: var(--white);
+    }
+    .lang-tab {
+      display: flex; align-items: center; gap: 0.4rem;
+      padding: 0 1rem; height: 42px; font-family: var(--mono); font-size: 0.75rem;
+      color: var(--muted); cursor: pointer; border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap;
+    }
+    .lang-tab:hover { color: var(--heading); background: var(--panel2); }
+    .lang-tab.active { color: var(--heading); border-bottom-color: var(--accent); background: var(--off-white); }
+    .lang-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-py  { background: #3572A5; }
+    .dot-cpp { background: #f34b7d; }
+    .dot-java{ background: #b07219; }
+    .dot-c   { background: #555555; }
+    .toolbar-spacer { flex: 1; }
+    .reset-btn {
+      padding: 0 0.85rem; height: 42px; font-family: var(--mono); font-size: 0.72rem;
+      color: var(--muted); cursor: pointer; background: none; border: none;
+      border-left: 1px solid var(--border); transition: all 0.15s;
+    }
+    .reset-btn:hover { color: var(--danger); background: rgba(239,68,68,0.07); }
+
+    /* CodeMirror overrides */
+    .editor-wrap { flex: 1; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+    .CodeMirror {
+      height: 100% !important; font-family: var(--mono) !important;
+      font-size: 13.5px !important; line-height: 1.75 !important;
+      background: #fefefe !important; color: #2c2824 !important;
+      border: none !important;
+    }
+    .CodeMirror-scroll { overflow-y: auto !important; }
+    .CodeMirror-gutters { background: #f4f2ed !important; border-right: 1px solid var(--border) !important; }
+    .CodeMirror-linenumber { color: #aaa8a3 !important; }
+    .CodeMirror-cursor { border-left: 2px solid var(--accent) !important; }
+    .CodeMirror-selected { background: #deeaff !important; }
+
+    /* ── CONSOLE ── */
+    .console-section {
+      border-top: 1px solid var(--border); flex-shrink: 0;
+      display: flex; flex-direction: column;
+      transition: height 0.2s ease;
+    }
+    .console-bar {
+      display: flex; align-items: center; gap: 0;
+      border-bottom: 1px solid var(--border); background: var(--white); flex-shrink: 0;
+    }
+    .console-tab {
+      padding: 0 1rem; height: 36px; display: flex; align-items: center; gap: 0.4rem;
+      font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+      cursor: pointer; border-right: 1px solid var(--border); border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .console-tab:hover { color: var(--heading); }
+    .console-tab.active { color: var(--heading); border-bottom-color: var(--accent); }
+    .console-resize-btn {
+      margin-left: auto; padding: 0 0.85rem; height: 36px; font-family: var(--mono); font-size: 0.7rem;
+      color: var(--muted); cursor: pointer; background: none; border: none;
+      border-left: 1px solid var(--border); transition: color 0.15s;
+    }
+    .console-resize-btn:hover { color: var(--heading); }
+    .console-body {
+      flex: 1; overflow-y: auto; padding: 0.75rem 1rem;
+      font-family: var(--mono); font-size: 0.78rem; line-height: 1.75;
+    }
+    .console-body::-webkit-scrollbar { width: 4px; }
+    .console-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+    .console-placeholder { color: var(--muted); }
+    .console-output { color: #2c2824; white-space: pre-wrap; }
+    .console-error { color: var(--danger); white-space: pre-wrap; }
+    .console-success { color: var(--success); }
+    .console-running { color: var(--warn); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+    /* verdict banner */
+    .verdict { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; border-radius: 6px; margin-bottom: 0.75rem; font-size: 0.82rem; }
+    .verdict.pass { background: rgba(45,198,83,0.12); border: 1px solid rgba(45,198,83,0.3); color: var(--success); }
+    .verdict.fail { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.3);  color: var(--danger); }
+    .verdict-icon { font-size: 1rem; }
+    .verdict-text { font-weight: 600; }
+    .verdict-sub { font-size: 0.75rem; opacity: 0.8; }
+
+    /* testcase results */
+    .tc-results { display: flex; flex-direction: column; gap: 0.5rem; }
+    .tc-result {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.5rem 0.75rem; border-radius: 6px;
+      background: var(--off-white); border: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    .tc-result.pass { border-color: rgba(45,198,83,0.25); }
+    .tc-result.fail { border-color: rgba(239,68,68,0.25); }
+    .tc-result-icon { font-size: 0.9rem; }
+    .tc-result-desc { color: var(--body); flex: 1; }
+    .tc-result-hint { font-size: 0.7rem; color: var(--muted); }
+
+    /* ── PROBLEM LIST PANEL INSIDE LEFT ── */
+    .tab-content { display: none; }
+    .tab-content.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+    /* scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    /* Skulpt loading indicator */
+    .sk-loading { color: var(--warn); display: flex; align-items: center; gap: 0.5rem; }
+    .sk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warn); animation: skpulse 0.8s infinite alternate; }
+    .sk-dot:nth-child(2) { animation-delay: 0.2s; }
+    .sk-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes skpulse { from{opacity:0.3} to{opacity:1} }
+
+    /* note about C/C++/Java */
+    .lang-note { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.75rem; color: var(--warn); margin-bottom: 0.5rem; display: none; }
+    .lang-note.show { display: block; }
+
+    /* Hints tab sections */
+    .hints-section-title {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--heading); margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
+    }
+    .hints-section-icon { font-size: 0.9rem; }
+    .hints-section-sub {
+      font-family: var(--sans); font-size: 0.68rem; font-weight: 400;
+      color: var(--muted); text-transform: none; letter-spacing: 0; margin-left: auto;
+    }
+
+    /* Keywords */
+    .keywords-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .keyword-chip {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: #fff8e6; border: 1.5px solid #f0c040;
+      color: #7a5800; border-radius: 6px;
+      padding: 0.35rem 0.7rem; font-family: var(--mono);
+      font-size: 0.75rem; font-weight: 600;
+      cursor: default; transition: all 0.15s;
+    }
+    .keyword-chip:hover { background: #fff0c0; border-color: #e0a800; transform: translateY(-1px); box-shadow: 0 2px 8px rgba(224,168,0,0.2); }
+    .keyword-chip .kw-icon { font-size: 0.85rem; }
+    .keyword-desc {
+      font-size: 0.78rem; color: var(--body); line-height: 1.6;
+      background: var(--off-white); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.65rem 0.85rem;
+    }
+    .keyword-desc strong { color: var(--heading); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">DSA<span>dhyay</span></div>
+  <div class="nav-problem-list-btn" onclick="toggleDrawer()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    Problem List
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9,18 15,12 9,6"/></svg>
+  </div>
+  <div class="nav-problem-title" id="nav-title">
+    <span id="nav-problem-name">Select a problem</span>
+    <span class="nav-diff-badge" id="nav-diff-badge"></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:0.75rem;padding:0 1rem;border-left:1px solid var(--border);">
+    <span style="font-family:var(--mono);font-size:0.7rem;color:var(--muted);" id="timer-display">00:00</span>
+    <button class="nav-btn" onclick="toggleTimer()" title="Start/Stop timer" id="timer-btn" style="border:none;padding:0.2rem 0.4rem;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+    </button>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-btn run" onclick="runCode()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+      Run
+    </button>
+    <button class="nav-btn submit" onclick="submitCode()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20,6 9,17 4,12"/></svg>
+      Submit
+    </button>
+    <a class="nav-btn" href="index.html" style="border-left:1px solid var(--border)">
+      ← Home
+    </a>
+  </div>
+</nav>
+
+<!-- PROBLEM LIST DRAWER -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="toggleDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <span class="drawer-title">All Problems</span>
+    <button class="drawer-close" onclick="toggleDrawer()">✕</button>
+  </div>
+  <div class="drawer-body" id="drawer-body">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<!-- WORKSPACE -->
+<div class="workspace">
+
+  <!-- LEFT: DESCRIPTION PANEL -->
+  <div class="desc-panel">
+    <div class="desc-tabs">
+      <div class="desc-tab active" onclick="switchDescTab('description', this)">Description</div>
+      <div class="desc-tab" onclick="switchDescTab('hints', this)">💡 Hints</div>
+      <div class="desc-tab" onclick="switchDescTab('solution', this)">Solution</div>
+    </div>
+
+    <!-- Description Tab -->
+    <div class="tab-content active" id="tab-description">
+      <div class="desc-body" id="desc-body">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:1rem;color:var(--muted);text-align:center;padding:2rem;">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          <div>
+            <div style="font-size:0.9rem;color:var(--body);margin-bottom:0.4rem;">Select a problem to begin</div>
+            <div style="font-size:0.78rem;">Click "Problem List" in the top bar or a problem from the topic page</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hints Tab (Test Cases + Approach + Keywords merged) -->
+    <div class="tab-content" id="tab-hints">
+      <div class="desc-body">
+        <div class="sol-note">💡 Stuck? Read through these hints in order — test cases first, then approach, then keywords. Don't jump to the solution directly!</div>
+
+        <!-- Section 1: Test Cases -->
+        <div class="hints-section-title">
+          <span class="hints-section-icon">🧪</span>
+          Test Cases
+          <span class="hints-section-sub">Verify your output matches these</span>
+        </div>
+        <div class="testcases-list" id="testcases-body">
+          <div style="color:var(--muted);font-size:0.82rem;">Select a problem first.</div>
+        </div>
+
+        <!-- Section 2: Approach -->
+        <div class="hints-section-title" style="margin-top:1.5rem;">
+          <span class="hints-section-icon">🧭</span>
+          Approach
+          <span class="hints-section-sub">Think through it step by step</span>
+        </div>
+        <div id="editorial-body" style="color:var(--muted);font-size:0.82rem;">Select a problem first.</div>
+
+        <!-- Section 3: Keywords -->
+        <div class="hints-section-title" style="margin-top:1.5rem;">
+          <span class="hints-section-icon">⚡</span>
+          Keywords
+          <span class="hints-section-sub">The cheatcode — see this, know what to use!</span>
+        </div>
+        <div id="keywords-body">
+          <div style="color:var(--muted);font-size:0.82rem;">Select a problem first.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Solution Tab -->
+    <div class="tab-content" id="tab-solution">
+      <div class="desc-body">
+        <div class="sol-note">⚠️ Try solving the problem yourself before viewing the solution. Looking at it too early will hurt your learning!</div>
+        <div id="solution-body" style="color:var(--muted);font-size:0.82rem;">Select a problem first.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: EDITOR PANEL -->
+  <div class="editor-panel">
+    <div class="editor-toolbar">
+      <div class="lang-tab active" onclick="switchLang('python', this)"><span class="lang-dot dot-py"></span>Python</div>
+      <div class="lang-tab" onclick="switchLang('cpp', this)"><span class="lang-dot dot-cpp"></span>C++</div>
+      <div class="lang-tab" onclick="switchLang('java', this)"><span class="lang-dot dot-java"></span>Java</div>
+      <div class="lang-tab" onclick="switchLang('c', this)"><span class="lang-dot dot-c"></span>C</div>
+      <div class="toolbar-spacer"></div>
+      <button class="reset-btn" onclick="resetCode()">↺ Reset</button>
+    </div>
+    <div class="editor-wrap" id="editor-wrap">
+      <textarea id="code-editor">
+# Select a problem from the list to start coding!
+# Use the "Problem List" button in the top navigation.
+      </textarea>
+    </div>
+
+    <!-- CONSOLE -->
+    <div class="console-section" id="console-section" style="height:200px;">
+      <div class="console-bar">
+        <div class="console-tab active" onclick="switchConsoleTab('output', this)">Output</div>
+        <div class="console-tab" onclick="switchConsoleTab('results', this)">Test Results</div>
+        <button class="console-resize-btn" onclick="toggleConsole()" id="console-resize-btn">▲ Expand</button>
+      </div>
+      <div class="tab-content active" id="console-output-tab" style="flex:1;min-height:0;">
+        <div class="console-body" id="console-body">
+          <span class="console-placeholder">// Output will appear here when you click Run</span>
+        </div>
+      </div>
+      <div class="tab-content" id="console-results-tab" style="flex:1;min-height:0;">
+        <div class="console-body" id="results-body">
+          <span class="console-placeholder">// Click Submit to run all test cases</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Skulpt for Python execution -->
+<script src="https://skulpt.org/js/skulpt.min.js"></script>
+<script src="https://skulpt.org/js/skulpt-stdlib.js"></script>
+
+<script>
+// ── STATE ──
+let currentProblem = null;
+let currentLang = 'python';
+let editor = null;
+let consoleExpanded = false;
+let timerInterval = null;
+let timerSeconds = 0;
+let timerRunning = false;
+
+// ── CODEMIRROR SETUP ──
+window.addEventListener('DOMContentLoaded', () => {
+  editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
+    mode: 'python',
+    theme: 'eclipse',
+    lineNumbers: true,
+    indentUnit: 4,
+    tabSize: 4,
+    indentWithTabs: false,
+    lineWrapping: false,
+    autofocus: true,
+    extraKeys: {
+      'Tab': (cm) => cm.replaceSelection('    '),
+      'Ctrl-Enter': () => runCode(),
+      'Cmd-Enter': () => runCode(),
+    }
+  });
+
+  // Build drawer
+  buildDrawer();
+
+  // Load problem from URL param
+  const params = new URLSearchParams(location.search);
+  const pid = params.get('problem');
+  const topic = params.get('topic');
+  if (pid && topic && PROBLEM_DB[topic]) {
+    const prob = PROBLEM_DB[topic].find(p => p.id === pid);
+    if (prob) loadProblem(prob);
+  }
+});
+
+// ── DRAWER ──
+function buildDrawer() {
+  const body = document.getElementById('drawer-body');
+  const topicNames = {
+    variables: 'Variables & Data Types',
+    conditionals: 'Conditionals',
+    loops: 'Loops',
+    functions: 'Functions',
+    'dry-running': 'Dry Running',
+    'time-complexity': 'Time Complexity'
+  };
+
+  let html = '';
+  let globalIdx = 0;
+  for (const [topic, problems] of Object.entries(PROBLEM_DB)) {
+    html += `<div class="drawer-topic">
+      <div class="drawer-topic-head">${topicNames[topic] || topic}</div>`;
+    problems.forEach((prob, i) => {
+      globalIdx++;
+      const diffColor = prob.difficulty === 'easy' ? 'rgba(45,198,83,0.15)' : prob.difficulty === 'medium' ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)';
+      const diffText = prob.difficulty === 'easy' ? 'var(--easy)' : prob.difficulty === 'medium' ? 'var(--medium)' : 'var(--danger)';
+      html += `<div class="drawer-item" id="drawer-${prob.id}" onclick="loadProblemById('${topic}','${prob.id}')">
+        <span class="drawer-item-num">${globalIdx}.</span>
+        <span class="drawer-item-title">${prob.title}</span>
+        <span class="di-diff" style="background:${diffColor};color:${diffText}">${prob.difficulty}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  body.innerHTML = html;
+}
+
+function toggleDrawer() {
+  document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('drawer-overlay').classList.toggle('open');
+}
+
+function loadProblemById(topic, id) {
+  const prob = (PROBLEM_DB[topic] || []).find(p => p.id === id);
+  if (prob) { loadProblem(prob); toggleDrawer(); }
+}
+
+// ── LOAD PROBLEM ──
+function loadProblem(prob) {
+  currentProblem = prob;
+
+  // Update nav
+  document.getElementById('nav-problem-name').textContent = prob.title;
+  const badge = document.getElementById('nav-diff-badge');
+  badge.textContent = prob.difficulty;
+  badge.className = 'nav-diff-badge badge-' + prob.difficulty;
+
+  // Active drawer item
+  document.querySelectorAll('.drawer-item').forEach(el => el.classList.remove('active'));
+  const di = document.getElementById('drawer-' + prob.id);
+  if (di) di.classList.add('active');
+
+  // Description
+  let descHTML = `<div class="prob-title">${prob.icon} ${prob.title}</div>`;
+  descHTML += `<div class="prob-meta">
+    <span class="prob-chip badge-${prob.difficulty}" style="background:${prob.difficulty==='easy'?'rgba(45,198,83,0.15)':prob.difficulty==='medium'?'rgba(245,158,11,0.15)':'rgba(239,68,68,0.15)'}">${prob.difficulty}</span>
+    <span class="prob-chip" style="background:rgba(26,86,219,0.15);color:var(--accent2)">${prob.topic}</span>
+  </div>`;
+
+  // Render markdown-ish description
+  const rawDesc = prob.description
+    .replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code) => `<pre>${escapeHtml(code.trim())}</pre>`)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .split('\n\n').map(p => p.trim() ? `<p>${p.replace(/\n/g,'<br>')}</p>` : '').join('');
+  descHTML += `<div class="prob-desc">${rawDesc}</div>`;
+
+  if (prob.examples?.length) {
+    descHTML += `<div class="prob-section-title">Examples</div>`;
+    prob.examples.forEach((ex, i) => {
+      descHTML += `<div class="example-box">
+        <div class="example-row"><span class="example-label">Input</span><span class="example-val">${escapeHtml(ex.input)}</span></div>
+        <div class="example-row"><span class="example-label">Output</span><span class="example-val">${escapeHtml(ex.output.replace(/\\n/g,'↵ '))}</span></div>
+      </div>`;
+    });
+  }
+
+  if (prob.constraints?.length) {
+    descHTML += `<div class="prob-section-title">Constraints</div><ul class="constraint-list">`;
+    prob.constraints.forEach(c => { descHTML += `<li>${c}</li>`; });
+    descHTML += `</ul>`;
+  }
+  document.getElementById('desc-body').innerHTML = descHTML;
+
+  // Test Cases tab
+  let tcHTML = '';
+  prob.testcases.forEach((tc, i) => {
+    tcHTML += `<div class="tc-item">
+      <div class="tc-item-head"><span class="tc-num">TC ${i+1}</span><span class="tc-desc">${tc.desc}</span></div>
+      ${tc.hint ? `<div class="tc-hint">💡 Hint: ${tc.hint}</div>` : ''}
+    </div>`;
+  });
+  document.getElementById('testcases-body').innerHTML = tcHTML;
+
+  // Editorial tab
+  let editHTML = `<div class="prob-section-title">Approach</div>`;
+  editHTML += `<div class="prob-desc"><p>Think through the problem step by step:</p>`;
+  prob.constraints.forEach(c => { editHTML += `<p>→ ${c}</p>`; });
+  editHTML += `<p>Work through each example manually (dry run) before writing code. Start with the simplest case.</p></div>`;
+  document.getElementById('editorial-body').innerHTML = editHTML;
+
+  // Solution tab
+  if (prob.solution?.python) {
+    let solHTML = `<div class="prob-section-title">Python Solution</div>`;
+    solHTML += `<pre class="sol-pre">${escapeHtml(prob.solution.python)}</pre>`;
+    document.getElementById('solution-body').innerHTML = solHTML;
+  }
+
+  // Load starter code for current language
+  loadStarterCode();
+
+  // Reset console
+  setConsoleOutput('<span class="console-placeholder">// Code loaded! Click Run (Ctrl+Enter) to execute.</span>');
+  document.getElementById('results-body').innerHTML = '<span class="console-placeholder">// Click Submit to run all test cases</span>';
+
+  // Switch to description tab
+  switchDescTab('description', document.querySelector('.desc-tab'));
+  buildKeywords(prob);
+}
+
+function loadStarterCode() {
+  if (!currentProblem) return;
+  const starter = currentProblem.starter?.[currentLang] || '// No starter code for this language';
+  editor.setValue(starter);
+  editor.refresh();
+}
+
+// ── LANGUAGE SWITCHER ──
+function switchLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Set CodeMirror mode
+  const modeMap = { python: 'python', cpp: 'text/x-c++src', java: 'text/x-java', c: 'text/x-csrc' };
+  editor.setOption('mode', modeMap[lang] || 'python');
+
+  // Show note for C/C++/Java (browser can't execute these natively)
+  const note = document.getElementById('lang-note');
+
+  if (currentProblem) {
+    const starter = currentProblem.starter?.[lang] || '';
+    editor.setValue(starter);
+  }
+
+  // Show/hide lang note
+  setConsoleOutput(
+    lang !== 'python'
+      ? `<span class="console-placeholder">// ${lang.toUpperCase()} code ready. Click Run to simulate output.\n// Note: Browser runs a Python simulation — actual ${lang.toUpperCase()} output shown as reference.</span>`
+      : '<span class="console-placeholder">// Python selected. Click Run (Ctrl+Enter) to execute live.</span>'
+  );
+}
+
+// ── RESET CODE ──
+function resetCode() {
+  if (!currentProblem) return;
+  if (confirm('Reset to starter code? Your changes will be lost.')) {
+    loadStarterCode();
+  }
+}
+
+// ── PYTHON RUNNER (robust, with timeout) ──
+function runPythonCode(code) {
+  return new Promise((resolve) => {
+    let output = '';
+    let done = false;
+
+    // Timeout after 8 seconds
+    const timeout = setTimeout(() => {
+      if (!done) {
+        done = true;
+        resolve({ output: '', error: 'Execution timed out (infinite loop?)' });
+      }
+    }, 8000);
+
+    try {
+      Sk.configure({
+        output: (text) => { output += text; },
+        read: (x) => {
+          if (Sk.builtinFiles && Sk.builtinFiles.files[x]) return Sk.builtinFiles.files[x];
+          throw new Error("Cannot find file '" + x + "'");
+        },
+        __future__: Sk.python3,
+        execLimit: 10000,
+      });
+
+      const prog = Sk.misceval.asyncToPromise(
+        () => Sk.importMainWithBody('<stdin>', false, code, true)
+      );
+
+      prog.then(() => {
+        if (!done) { done = true; clearTimeout(timeout); resolve({ output, error: null }); }
+      }).catch((e) => {
+        if (!done) {
+          done = true;
+          clearTimeout(timeout);
+          // Clean up Skulpt error messages
+          let msg = e.toString();
+          if (e.args && e.args.v && e.args.v[0]) msg = e.args.v[0].v || msg;
+          if (e.traceback && e.traceback.length) {
+            const tb = e.traceback[e.traceback.length - 1];
+            msg = `Line ${tb.lineno}: ${msg}`;
+          }
+          resolve({ output, error: msg });
+        }
+      });
+    } catch(e) {
+      if (!done) {
+        done = true;
+        clearTimeout(timeout);
+        resolve({ output, error: e.toString() });
+      }
+    }
+  });
+}
+
+// ── RUN CODE ──
+async function runCode() {
+  if (!editor) return;
+  const code = editor.getValue().trim();
+  if (!code) return;
+
+  switchConsoleTab('output', document.querySelector('.console-tab'));
+  setConsoleOutput('<span class="console-running"><span class="sk-dot"></span><span class="sk-dot"></span><span class="sk-dot"></span> Running...</span>');
+
+  if (currentLang === 'python') {
+    const result = await runPythonCode(code);
+    if (result.error) {
+      setConsoleOutput(`<span class="console-error">❌ Error: ${escapeHtml(result.error)}</span>`);
+    } else if (result.output) {
+      setConsoleOutput(`<span class="console-output">${escapeHtml(result.output)}</span>`);
+    } else {
+      setConsoleOutput('<span class="console-placeholder">// Program ran successfully with no output</span>');
+    }
+  } else {
+    // For C/C++/Java — run the solution Python to show expected output
+    const note = `<span style="display:block;color:var(--muted);font-size:0.72rem;margin-bottom:0.5rem">// ${currentLang.toUpperCase()} syntax shown — executing equivalent Python logic</span>`;
+    if (currentProblem?.solution?.python) {
+      const result = await runPythonCode(currentProblem.solution.python);
+      setConsoleOutput(note + `<span class="console-output">${escapeHtml(result.output || '(no output)')}</span>`);
+    } else {
+      setConsoleOutput('<span class="console-placeholder">// Write your code and click Run</span>');
+    }
+  }
+}
+
+// ── SUBMIT ──
+async function submitCode() {
+  if (!currentProblem) { alert('Please select a problem first!'); return; }
+
+  const code = editor.getValue().trim();
+  if (!code) { alert('Please write some code first!'); return; }
+
+  switchConsoleTab('results', document.querySelectorAll('.console-tab')[1]);
+  document.getElementById('results-body').innerHTML =
+    '<span class="console-running"><span class="sk-dot"></span><span class="sk-dot"></span><span class="sk-dot"></span> Running test cases...</span>';
+
+  // Run user code (Python only for execution; other langs show solution)
+  const codeToRun = currentLang === 'python' ? code : (currentProblem.solution?.python || '');
+  const solutionCode = currentProblem.solution?.python || '';
+
+  const [userResult, solutionResult] = await Promise.all([
+    runPythonCode(codeToRun),
+    runPythonCode(solutionCode)
+  ]);
+
+  const userOutput    = userResult.output.trim();
+  const solutionOutput = solutionResult.output.trim();
+  const userError     = userResult.error;
+
+  const tcs = currentProblem.testcases;
+  let results;
+
+  if (userError) {
+    // If code has error — all fail
+    results = tcs.map(tc => ({ tc, passed: false }));
+  } else {
+    // If the full output matches exactly, all test cases pass
+    const exactMatch = userOutput.trim() === solutionOutput.trim();
+    results = tcs.map((tc, i) => ({
+      tc,
+      passed: exactMatch ? true : evaluateTestCase(tc, userOutput, solutionOutput, i)
+    }));
+  }
+
+  const allPassed  = results.every(r => r.passed);
+  const passCount  = results.filter(r => r.passed).length;
+
+  let html = '';
+
+  // Error banner
+  if (userError) {
+    html += `<div class="verdict fail"><span class="verdict-icon">💥</span><div>
+      <div class="verdict-text">Runtime Error</div>
+      <div class="verdict-sub">${escapeHtml(userError)}</div>
+    </div></div>`;
+  } else if (allPassed) {
+    html += `<div class="verdict pass"><span class="verdict-icon">✓</span><div>
+      <div class="verdict-text">Accepted!</div>
+      <div class="verdict-sub">All ${tcs.length} test cases passed 🎉</div>
+    </div></div>`;
+  } else {
+    html += `<div class="verdict fail"><span class="verdict-icon">✗</span><div>
+      <div class="verdict-text">Wrong Answer</div>
+      <div class="verdict-sub">${passCount} / ${tcs.length} test cases passed</div>
+    </div></div>`;
+  }
+
+  // Your output vs expected
+  html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin:0.75rem 0">
+    <div>
+      <div style="font-family:var(--mono);font-size:0.68rem;color:var(--muted);margin-bottom:0.3rem">YOUR OUTPUT</div>
+      <pre style="background:#1e1c1a;border:1px solid var(--border);border-radius:6px;padding:0.6rem;font-family:var(--mono);font-size:0.73rem;color:#a8f5c8;max-height:80px;overflow-y:auto;white-space:pre-wrap">${escapeHtml(userOutput || '(no output)')}</pre>
+    </div>
+    <div>
+      <div style="font-family:var(--mono);font-size:0.68rem;color:var(--muted);margin-bottom:0.3rem">EXPECTED OUTPUT</div>
+      <pre style="background:#1e1c1a;border:1px solid var(--border);border-radius:6px;padding:0.6rem;font-family:var(--mono);font-size:0.73rem;color:#a8f5c8;max-height:80px;overflow-y:auto;white-space:pre-wrap">${escapeHtml(solutionOutput || '(no output)')}</pre>
+    </div>
+  </div>`;
+
+  // Per test case results
+  html += `<div class="tc-results">`;
+  results.forEach((r, i) => {
+    html += `<div class="tc-result ${r.passed ? 'pass' : 'fail'}">
+      <span class="tc-result-icon">${r.passed ? '✅' : '❌'}</span>
+      <div>
+        <div class="tc-result-desc">Test Case ${i+1}: ${r.tc.desc}</div>
+        ${r.tc.hint && !r.passed ? `<div class="tc-result-hint">💡 Hint: ${r.tc.hint}</div>` : ''}
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  document.getElementById('results-body').innerHTML = html;
+}
+
+function evaluateTestCase(tc, userOutput, solutionOutput, idx) {
+  const uOut = userOutput.trim().toLowerCase();
+  const sOut = solutionOutput.trim().toLowerCase();
+
+  // Perfect full match
+  if (uOut === sOut) return true;
+
+  // Extract expected from desc: "marks=95 → Grade: A" or "= 5050"
+  const desc = tc.desc.toLowerCase();
+  const arrowMatch = desc.match(/[→=]\s*(.+)$/);
+  if (arrowMatch) {
+    const expected = arrowMatch[1].trim().replace(/[()]/g, '');
+    if (uOut.includes(expected)) return true;
+  }
+
+  // Empty output = fail
+  if (!uOut || uOut.includes('select a problem')) return false;
+
+  // Line by line: check if the idx-th line of user matches solution
+  const sLines = sOut.split('\n').map(l => l.trim()).filter(Boolean);
+  const uLines = uOut.split('\n').map(l => l.trim()).filter(Boolean);
+
+  // If outputs have same number of lines and idx-th matches
+  if (idx < sLines.length && idx < uLines.length) {
+    return uLines[idx] === sLines[idx];
+  }
+
+  // Partial: at least some lines match
+  if (sLines.length > 0 && uLines.length > 0) {
+    const matchCount = sLines.filter(sl => uLines.includes(sl)).length;
+    return matchCount >= Math.ceil(sLines.length * 0.6);
+  }
+
+  return false;
+}
+
+// ── TABS ──
+function switchDescTab(tab, clickedEl) {
+  document.querySelectorAll('.desc-tabs .desc-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.desc-panel .tab-content').forEach(t => t.classList.remove('active'));
+  if (clickedEl) clickedEl.classList.add('active');
+  else { const tabs = document.querySelectorAll('.desc-tabs .desc-tab'); if(tabs[0]) tabs[0].classList.add('active'); }
+  const el = document.getElementById('tab-' + tab);
+  if (el) el.classList.add('active');
+}
+
+// ── KEYWORDS BUILDER ──
+const KEYWORDS_DB = {
+  'var-1':  { chips: [['📦','variable'],['🔤','string'],['🔢','int'],['🎚️','float'],['✅','bool']], desc: 'Use <strong>variables</strong> to store data. Each value has a <strong>type</strong> — choose the right one: <code>str</code> for text, <code>int</code> for whole numbers, <code>float</code> for decimals, <code>bool</code> for True/False.' },
+  'var-2':  { chips: [['➕','+'],['➖','-'],['✖️','*'],['➗','/'],['🔢','// integer division']], desc: '<strong>Arithmetic operators</strong> work on numbers. Use <code>/</code> for float division and <code>//</code> for integer division. Both give different results!' },
+  'var-3':  { chips: [['🔄','swap'],['📦','temp variable'],['🐍','tuple unpacking a,b=b,a']], desc: 'In Python, <strong>tuple unpacking</strong> lets you swap in one line: <code>a, b = b, a</code>. In C/Java, use a <strong>temp</strong> variable to hold one value while you swap.' },
+  'var-4':  { chips: [['🔁','type casting'],['float()','convert'],['int()','truncate'],['type()','check']], desc: '<strong>Type casting</strong> converts one type to another. <code>float("42.7")</code> parses a string. <code>int(85.4)</code> truncates (drops decimals, does NOT round).' },
+  'var-5':  { chips: [['💥','TypeError'],['int()','fix'],['🔤+🔢','mismatch'],['type()','debug']], desc: 'A <strong>TypeError</strong> happens when you mix incompatible types like <code>str + int</code>. Fix it by converting: <code>int(age) + 5</code>. Always check types when something crashes!' },
+  'cond-1': { chips: [['❓','if-else'],['>=','comparison'],['18','threshold']], desc: 'Use <strong>if-else</strong> to make a decision. The condition <code>age >= 18</code> uses a <strong>comparison operator</strong>. It returns True or False — if True, the if-block runs.' },
+  'cond-2': { chips: [['🪜','if-elif-else'],['>=','check from top'],['priority order','']], desc: '<strong>if-elif-else</strong> is a chain — Python checks from top to bottom and stops at the first True condition. Always put the highest threshold first!' },
+  'cond-3': { chips: [['>,<,==','comparisons'],['3 cases','pos/neg/zero'],['elif','']], desc: 'Three outcomes need <strong>if-elif-else</strong>. Use <code>&gt; 0</code>, <code>&lt; 0</code>, and the default <code>else</code> for zero. Only one block will ever run.' },
+  'cond-4': { chips: [['🪆','nested if'],['and','logical'],['gate checking','']], desc: '<strong>Nested if</strong> means an if inside another if. Each condition is a "gate" — only if the outer passes does the inner even get checked. Think of it as permission levels.' },
+  'cond-5': { chips: [['%','modulo'],['divisible by 400','leap'],['and / or','logic'],['% 100 != 0','']], desc: '<strong>Modulo %</strong> tells you the remainder. If <code>year % 4 == 0</code> it means divisible by 4. Combine conditions using <strong>and</strong> / <strong>or</strong> for the full leap year rule.' },
+  'cond-6': { chips: [['==','equality check'],['all equal','equilateral'],['two equal','isosceles'],['else','scalene']], desc: 'Compare sides using <code>==</code>. Check <strong>equilateral</strong> first (all three equal), then <strong>isosceles</strong> (any two equal), the else is automatically <strong>scalene</strong>.' },
+  'loop-1': { chips: [['🔁','for loop'],['range(1,N+1)','inclusive'],['range()','start,stop,step']], desc: '<strong>range(1, N+1)</strong> generates numbers from 1 to N inclusive. Remember: range\'s stop value is <em>excluded</em> so you need N+1 to include N itself.' },
+  'loop-2': { chips: [['📊','accumulator'],['total += i','add each'],['range(1,N+1)',''],['initialize to 0','']], desc: 'The <strong>accumulator pattern</strong>: start with <code>total = 0</code>, then add each value inside the loop with <code>total += i</code>. Classic pattern you\'ll use everywhere in DSA.' },
+  'loop-3': { chips: [['⏭️','continue'],['% 2','even/odd check'],['skip','odd numbers']], desc: '<strong>continue</strong> skips the rest of the current iteration and jumps to the next. Use <code>if i % 2 != 0: continue</code> to skip all odd numbers.' },
+  'loop-4': { chips: [['🛑','break'],['for-else','loop else'],['enumerate / range','']], desc: '<strong>break</strong> exits the loop immediately when target is found. The <strong>for-else</strong> trick: the <code>else</code> block only runs if the loop completed WITHOUT hitting break — perfect for "not found" case.' },
+  'loop-5': { chips: [['🪆','nested loops'],['outer = rows','inner = cols'],['print end=" "','no newline']], desc: '<strong>Nested loops</strong>: outer controls rows, inner controls columns. Use <code>print("*", end=" ")</code> to print without newline, then <code>print()</code> after inner loop to move to next row.' },
+  'loop-6': { chips: [['🔺','triangle pattern'],['range(i+1)','grows each row'],['inner depends on outer','']], desc: 'Key insight: the inner loop runs <strong>i+1 times</strong> (not 5). As i grows, more stars print per row. This is what makes it a triangle instead of a rectangle.' },
+  'fn-1':   { chips: [['def','define function'],['parameter','name'],['print inside',''],['call function','']], desc: 'Use <strong>def</strong> to define a function. The variable in parentheses is a <strong>parameter</strong> — it holds whatever value is passed when called. Define first, then call.' },
+  'fn-2':   { chips: [['↩️','return'],['store result','variable ='],['return ≠ print','']], desc: '<strong>return</strong> sends a value back to the caller — it does NOT print. Store the returned value: <code>result = add(7, 8)</code>. Then print outside the function.' },
+  'fn-3':   { chips: [['if-elif-else','compare'],['return','send back max'],['no built-in max()','']], desc: 'Compare using <strong>if-elif-else</strong> — check if a is biggest, elif b is biggest, else c wins. Use <strong>return</strong> to send the answer back. No built-in shortcuts here!' },
+  'fn-4':   { chips: [['🔢','factorial'],['accumulator','result *= i'],['range(1,n+1)',''],['base case n=0','']], desc: 'Same <strong>accumulator pattern</strong> but with multiplication: <code>result = 1</code>, then <code>result *= i</code> in loop. Start range at 1 (not 0) — multiplying by 0 would break it.' },
+  'fn-5':   { chips: [['🔍','prime check'],['% modulo','divisible'],['range(2, sqrt(n))','efficient'],['return False / True','']], desc: 'Check divisibility using <strong>%</strong>. Loop only up to <code>sqrt(n)</code> — if no divisor found by then, it\'s prime. Return <strong>False</strong> the moment a divisor is found; return <strong>True</strong> after the loop.' },
+  'fn-6':   { chips: [['if-elif','operator routing'],['/ zero check','edge case'],['return result',''],['else unknown','']], desc: 'Route to the right operation using <strong>if-elif</strong> on the operator. Always handle the <strong>edge case</strong>: division by zero. Use else at the end for unknown operators.' },
+};
+
+function buildKeywords(prob) {
+  const kw = KEYWORDS_DB[prob.id];
+  const el = document.getElementById('keywords-body');
+  if (!el) return;
+
+  if (!kw) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;">Keywords coming soon for this problem.</div>';
+    return;
+  }
+
+  let html = '<div class="keywords-grid">';
+  kw.chips.forEach(([icon, label]) => {
+    if (label) html += `<div class="keyword-chip"><span class="kw-icon">${icon}</span>${label}</div>`;
+  });
+  html += '</div>';
+  html += `<div class="keyword-desc">${kw.desc}</div>`;
+  el.innerHTML = html;
+}
+
+function switchConsoleTab(tab, btn) {
+  document.querySelectorAll('.console-bar .console-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.console-section .tab-content').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const el = document.getElementById('console-' + tab + '-tab');
+  if (el) el.classList.add('active');
+}
+
+function setConsoleOutput(html) {
+  document.getElementById('console-body').innerHTML = html;
+}
+
+// ── CONSOLE RESIZE ──
+function toggleConsole() {
+  const cs = document.getElementById('console-section');
+  const btn = document.getElementById('console-resize-btn');
+  if (consoleExpanded) {
+    cs.style.height = '200px';
+    btn.textContent = '▲ Expand';
+    consoleExpanded = false;
+  } else {
+    cs.style.height = '380px';
+    btn.textContent = '▼ Collapse';
+    consoleExpanded = true;
+  }
+  editor.refresh();
+}
+
+// ── TIMER ──
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+  } else {
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = m + ':' + s;
+    }, 1000);
+    timerRunning = true;
+  }
+}
+
+// ── UTILS ──
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

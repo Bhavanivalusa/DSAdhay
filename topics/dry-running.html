@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dry Running Code — DSAdhyay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body { background: #f4f2ed; color: #2c2824; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.7; }
+    a { color: inherit; text-decoration: none; }
+    ul, ol { list-style: none; }
+
+    :root {
+      --white:      #ffffff;
+      --off-white:  #f9f8f5;
+      --bg:         #f4f2ed;
+      --rule:       #dedad3;
+      --muted:      #8a8077;
+      --body:       #2c2824;
+      --heading:    #1a1512;
+      --accent:     #1a56db;
+      --accent-bg:  #eef3fd;
+      --success:    #1a7f4b;
+      --success-bg: #eaf5ef;
+      --warn:       #b45309;
+      --warn-bg:    #fef3cd;
+      --danger:     #c0392b;
+      --danger-bg:  #fdf0ef;
+      --tag-bg:     #ede9e2;
+      --nav-h:      60px;
+      --serif:  'Source Serif 4', Georgia, serif;
+      --sans:   'IBM Plex Sans', system-ui, sans-serif;
+      --mono:   'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    /* NAV */
+    .nav {
+      position: sticky; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+    }
+    .nav-logo {
+      font-family: var(--serif); font-weight: 700; font-size: 1.15rem;
+      color: var(--heading); letter-spacing: -0.01em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-back {
+      font-size: 0.875rem; font-weight: 500; color: var(--muted);
+      display: flex; align-items: center; gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    .nav-back:hover { color: var(--accent); }
+
+    /* LAYOUT */
+    .page-wrap {
+      max-width: 1520px; margin: 0 auto;
+      display: grid; grid-template-columns: 220px 1fr 240px;
+      gap: 0; padding: 2.5rem 0 5rem;
+    }
+    @media (max-width: 1024px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .right-panel { display: none; }
+    }
+
+    /* SIDEBAR */
+    .sidebar { position: sticky; top: calc(var(--nav-h) + 1.5rem); height: fit-content; padding: 0 1rem 0 1.5rem; }
+
+    .sidebar-section { margin-bottom: 1.25rem; }
+    .sidebar-label {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .sidebar-progress-wrap {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 8px; padding: 0.85rem 1rem;
+    }
+    .sidebar-progress-bar {
+      height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; margin-bottom: 0.4rem;
+    }
+    .sidebar-progress-fill {
+      height: 100%; background: var(--accent); border-radius: 2px;
+    }
+    .sidebar-progress-text {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+      display: flex; justify-content: space-between;
+    }
+
+    .sidebar-nav { background: var(--white); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+    .sidebar-nav a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.55rem 1rem; font-size: 0.8125rem; color: var(--muted);
+      border-bottom: 1px solid var(--rule); transition: all 0.12s;
+    }
+    .sidebar-nav a:last-child { border-bottom: none; }
+    .sidebar-nav a:hover { background: var(--off-white); color: var(--heading); }
+    .sidebar-nav a.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+    .sidebar-nav a.sub { padding-left: 2rem; font-size: 0.775rem; }
+    .sidebar-nav a .dot-indicator {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    /* CONTENT */
+    .content { min-width: 0; padding: 0 2.5rem; }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .breadcrumb a { color: var(--accent); }
+    .breadcrumb span { color: var(--rule); }
+
+    /* TOPIC HEADER */
+    .topic-header {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 12px; padding: 2rem 2rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .topic-phase {
+      font-family: var(--mono); font-size: 0.72rem;
+      color: var(--accent); letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 0.75rem;
+    }
+    .topic-title {
+      font-family: var(--serif); font-weight: 700;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      color: var(--heading); letter-spacing: -0.02em;
+      line-height: 1.15; margin-bottom: 0.75rem;
+    }
+    .topic-subtitle {
+      font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 1.25rem;
+    }
+    .topic-meta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .meta-chip {
+      font-family: var(--mono); font-size: 0.72rem;
+      background: var(--tag-bg); color: var(--muted);
+      padding: 0.25rem 0.65rem; border-radius: 4px;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--accent-bg); border: 1px solid #c7d8f8;
+      border-radius: 10px; padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .toc-heading {
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.85rem;
+    }
+    .toc-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem;
+    }
+    @media (max-width: 600px) { .toc-grid { grid-template-columns: 1fr; } }
+    .toc-grid li a {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.4rem 0.6rem; border-radius: 6px;
+      font-size: 0.8125rem; color: var(--body);
+      transition: background 0.12s;
+    }
+    .toc-grid li a:hover { background: white; }
+    .toc-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: white;
+      font-size: 0.65rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* CONTENT BLOCKS */
+    .content-block {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 12px; padding: 1.75rem 2rem;
+      margin-bottom: 1.25rem;
+    }
+    .block-section-label {
+      font-family: var(--mono); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .block-title {
+      font-family: var(--serif); font-weight: 600;
+      font-size: 1.25rem; color: var(--heading);
+      letter-spacing: -0.01em; margin-bottom: 0.85rem; line-height: 1.3;
+    }
+    .block-text {
+      font-size: 0.9375rem; color: var(--muted); line-height: 1.85;
+    }
+    .block-text strong { color: var(--body); font-weight: 500; }
+    .block-text code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--accent-bg); color: var(--accent);
+      padding: 0.1em 0.4em; border-radius: 3px;
+    }
+    .block-text + .block-text { margin-top: 0.85rem; }
+
+    /* ANALOGY BOX */
+    .analogy-box {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: var(--warn-bg); border: 1px solid #f6d88a;
+      border-radius: 10px; padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .analogy-icon { font-size: 1.5rem; flex-shrink: 0; line-height: 1; }
+    .analogy-text { font-size: 0.9rem; color: var(--body); line-height: 1.7; }
+    .analogy-text strong { font-weight: 600; }
+
+    /* NOTE / WARNING / TIP */
+    .note-box, .warning-box, .tip-box {
+      border-radius: 0 8px 8px 0; padding: 0.75rem 1rem;
+      margin: 0.85rem 0; font-size: 0.875rem; line-height: 1.65;
+    }
+    .note-box { background: var(--success-bg); border-left: 3px solid var(--success); color: #155136; }
+    .warning-box { background: var(--danger-bg); border-left: 3px solid var(--danger); color: var(--danger); }
+    .tip-box { background: var(--accent-bg); border-left: 3px solid var(--accent); color: #1040a8; }
+    .note-box code, .tip-box code, .warning-box code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 3px;
+    }
+
+    /* LANGUAGE SWITCHER */
+    .lang-switcher { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .lang-btn {
+      padding: 0.35rem 0.9rem; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.75rem; font-weight: 500;
+      cursor: pointer; border: 1.5px solid var(--rule);
+      background: var(--white); color: var(--muted);
+      transition: all 0.15s;
+    }
+    .lang-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+    .lang-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* CODE BLOCKS */
+    .code-section { display: none; }
+    .code-section.active { display: block; }
+
+    .code-wrap {
+      background: #1e1c1a; border-radius: 8px; overflow: hidden;
+      margin-bottom: 0.75rem; border: 1px solid rgba(255,255,255,0.05);
+    }
+    .code-topbar {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.6rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.07);
+      background: #171512;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; } .dot-y { background: #febc2e; } .dot-g { background: #28c840; }
+    .code-lang-label {
+      margin-left: auto; font-family: var(--mono); font-size: 0.7rem;
+      color: #6e9ef5; letter-spacing: 0.06em;
+    }
+    pre {
+      padding: 1.1rem 1.25rem; font-family: var(--mono);
+      font-size: 0.82rem; line-height: 1.85; overflow-x: auto;
+      color: #c9c5c0; white-space: pre;
+    }
+    .kw  { color: #7b8fff; font-weight: 500; }
+    .fn  { color: #ffb86c; }
+    .str { color: #50fa7b; }
+    .cm  { color: #5a5650; font-style: italic; }
+    .num { color: #ff9580; }
+
+    /* TABLES */
+    .iter-table, .compare-table {
+      width: 100%; border-collapse: collapse; margin: 1rem 0;
+      font-size: 0.85rem; border-radius: 8px; overflow: hidden;
+    }
+    .iter-table th, .compare-table th {
+      background: var(--heading); color: white;
+      padding: 0.65rem 1rem; text-align: left;
+      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+    .iter-table td, .compare-table td {
+      padding: 0.65rem 1rem; border-bottom: 1px solid var(--rule);
+      color: var(--muted);
+    }
+    .iter-table tr:last-child td, .compare-table tr:last-child td { border-bottom: none; }
+    .iter-table tr:nth-child(even) td,
+    .compare-table tr:nth-child(even) td { background: var(--off-white); }
+
+    /* FLOW DIAGRAM */
+    .flow-diagram {
+      background: var(--accent-bg); border: 1px solid #c7d8f8;
+      border-radius: 10px; padding: 1.25rem; margin: 1rem 0;
+    }
+    .flow-label {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .flow-step {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: white; border: 1px solid var(--rule);
+      border-radius: 8px; padding: 0.65rem 1rem;
+      font-size: 0.875rem; color: var(--body); margin-bottom: 0;
+    }
+    .flow-step.diamond { background: var(--warn-bg); border-color: #f6d88a; }
+    .flow-step.end { background: var(--danger-bg); border-color: #f5b7b1; }
+    .flow-icon {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; flex-shrink: 0; font-family: var(--mono);
+    }
+    .flow-arrow { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); padding: 0.2rem 0 0.2rem 1.5rem; }
+
+    /* RANGE VISUAL */
+    .range-visual { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.75rem 0; }
+    .rv-wrap { text-align: center; }
+    .rv-box {
+      width: 42px; height: 42px; display: flex; align-items: center;
+      justify-content: center; font-weight: 600; font-size: 0.85rem;
+      border: 2px solid; border-radius: 8px;
+    }
+    .rv-in  { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .rv-out { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); opacity: 0.6; text-decoration: line-through; }
+    .rv-label { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .range-option {
+      background: var(--off-white); border: 1px solid var(--rule);
+      border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem;
+    }
+    .range-option-title {
+      font-weight: 500; font-size: 0.9375rem; margin-bottom: 0.75rem;
+    }
+    .range-option-title code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--accent-bg); color: var(--accent);
+      padding: 0.1em 0.4em; border-radius: 3px;
+    }
+
+    /* VISUALIZER */
+    .viz-box {
+      background: #f0f2fd; border: 1.5px solid #c7d0f8;
+      border-radius: 12px; padding: 1.5rem; margin: 1.25rem 0;
+    }
+    .viz-title {
+      font-family: var(--mono); font-size: 0.8rem; font-weight: 500;
+      color: var(--accent); margin-bottom: 0.25rem;
+    }
+    .viz-subtitle { font-size: 0.8125rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .viz-stage {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 8px; padding: 1.25rem; min-height: 100px; margin-bottom: 1rem;
+    }
+    .viz-explanation {
+      background: var(--accent-bg); border-radius: 8px;
+      padding: 0.75rem 1rem; font-size: 0.875rem; color: var(--body);
+      line-height: 1.6; margin-top: 0.75rem; min-height: 44px;
+    }
+    .viz-controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.85rem; }
+    .viz-btn {
+      padding: 0.45rem 1.1rem; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+      cursor: pointer; border: none; transition: all 0.15s;
+    }
+    .viz-btn-next { background: var(--accent); color: white; }
+    .viz-btn-next:hover { opacity: 0.88; }
+    .viz-btn-reset { background: var(--off-white); color: var(--muted); border: 1.5px solid var(--rule); }
+    .viz-btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+    .viz-step-counter { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-left: auto; }
+
+    /* LIST VIZ */
+    .list-viz { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
+    .list-item { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+    .list-box {
+      width: 72px; height: 52px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.82rem; border: 2px solid;
+      transition: all 0.3s; font-family: var(--mono);
+    }
+    .list-box.waiting { background: white; border-color: var(--rule); color: var(--muted); }
+    .list-box.current { background: var(--accent); border-color: var(--accent); color: white; transform: translateY(-6px); box-shadow: 0 6px 16px rgba(26,86,219,0.25); }
+    .list-box.done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .list-box.skipped { background: var(--warn-bg); border-color: #e8a020; color: #b45309; opacity: 0.7; text-decoration: line-through; }
+    .list-box.exited { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .list-label { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+
+    .var-display { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.65rem; }
+    .var-chip {
+      background: var(--heading); color: white;
+      font-family: var(--mono); font-size: 0.8rem;
+      padding: 0.3rem 0.85rem; border-radius: 6px;
+    }
+    .var-chip span { color: #ffd700; }
+    .output-line {
+      background: #1e1c1a; color: #50fa7b;
+      font-family: var(--mono); font-size: 0.8rem;
+      border-radius: 8px; padding: 0.6rem 1rem; min-height: 36px;
+    }
+
+    /* LOOP FLOW VIZ */
+    .loop-flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .lf-node {
+      padding: 0.6rem 1.5rem; border-radius: 8px;
+      font-size: 0.875rem; font-weight: 500; border: 2px solid;
+      text-align: center; min-width: 240px;
+      transition: all 0.3s;
+    }
+    .lf-node.inactive { opacity: 0.3; transform: scale(0.97); }
+    .lf-node.active  { opacity: 1; transform: scale(1.03); box-shadow: 0 4px 16px rgba(26,86,219,0.2); }
+    .lf-arrow-down { font-family: var(--mono); font-size: 1rem; color: var(--muted); margin: 0.25rem 0; transition: color 0.2s; }
+    .lf-arrow-down.active { color: var(--accent); }
+    .lf-back-arrow { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); font-style: italic; margin: 0.2rem 0; }
+
+    /* NESTED LOOP VIZ */
+    .nested-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem; }
+    .nested-outer, .nested-inner {
+      background: var(--off-white); border: 2px solid var(--rule);
+      border-radius: 10px; padding: 0.85rem;
+      transition: all 0.2s;
+    }
+    .nested-outer.active-outer { border-color: var(--accent); background: var(--accent-bg); }
+    .nested-inner.active-inner { border-color: var(--warn); background: var(--warn-bg); }
+    .nested-label { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.6rem; }
+    .nested-items { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .n-item {
+      min-width: 60px; height: 36px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 600; border: 2px solid;
+      font-family: var(--mono); transition: all 0.25s; padding: 0 0.5rem;
+    }
+    .n-item.waiting { background: white; border-color: var(--rule); color: var(--muted); }
+    .n-item.current-outer { background: var(--accent); border-color: var(--accent); color: white; }
+    .n-item.done-outer { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .n-item.current-inner { background: var(--warn); border-color: var(--warn); color: white; transform: scale(1.1); }
+    .n-item.done-inner { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .nested-output { background: #1e1c1a; color: #50fa7b; font-family: var(--mono); font-size: 0.78rem; border-radius: 8px; padding: 0.75rem 1rem; min-height: 36px; line-height: 1.85; }
+
+    /* RANGE CELLS */
+    .range-viz-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .rv-cell {
+      width: 40px; height: 40px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; border: 2px solid;
+      font-family: var(--mono); transition: all 0.3s;
+    }
+    .rv-cell.waiting  { background: white; border-color: var(--rule); color: var(--muted); }
+    .rv-cell.excluded { background: var(--bg); border-color: var(--rule); color: var(--rule); }
+    .rv-cell.current  { background: var(--accent); border-color: var(--accent); color: white; transform: scale(1.15); box-shadow: 0 4px 12px rgba(26,86,219,0.3); }
+    .rv-cell.visited  { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    /* SUMMARY BOX */
+    .summary-box {
+      background: linear-gradient(135deg, var(--accent-bg), var(--success-bg));
+      border: 1px solid #c7d8f8; border-radius: 12px; padding: 1.5rem 1.75rem;
+    }
+    .summary-title {
+      font-family: var(--serif); font-weight: 700; font-size: 1.1rem;
+      color: var(--heading); margin-bottom: 1rem;
+    }
+    .summary-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .summary-list li {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      font-size: 0.875rem; color: var(--body); line-height: 1.6;
+    }
+    .summary-list li::before { content: '→'; font-family: var(--mono); color: var(--success); flex-shrink: 0; }
+
+    /* PRACTICE PROBLEMS */
+    .problem-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.25rem; border-radius: 10px;
+      border: 1.5px solid var(--rule); background: var(--off-white);
+      text-decoration: none; color: inherit;
+      transition: all 0.2s; margin-top: 0.75rem;
+    }
+    .problem-card:hover { border-color: var(--accent); background: var(--accent-bg); transform: translateX(3px); }
+    .pc-left { display: flex; align-items: center; gap: 0.85rem; }
+    .pc-icon { font-size: 1.5rem; }
+    .pc-title { font-weight: 500; font-size: 0.9375rem; color: var(--heading); }
+    .pc-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+    .difficulty-chip {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+      padding: 0.2rem 0.6rem; border-radius: 4px; white-space: nowrap;
+    }
+    .easy   { background: var(--success-bg); color: var(--success); }
+    .medium { background: var(--warn-bg);    color: var(--warn); }
+    .hard   { background: var(--danger-bg);  color: var(--danger); }
+
+    /* TOPIC NAV */
+    .topic-nav {
+      display: flex; justify-content: space-between;
+      gap: 1rem; margin-top: 2rem;
+    }
+    .tnav-btn {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.65rem 1.35rem; border-radius: 8px;
+      font-family: var(--sans); font-size: 0.875rem; font-weight: 500;
+      border: 1.5px solid var(--rule); color: var(--body); background: white;
+      transition: all 0.15s; text-decoration: none;
+    }
+    .tnav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tnav-btn.next { background: var(--accent); color: white; border-color: var(--accent); }
+    .tnav-btn.next:hover { opacity: 0.88; }
+
+    /* AI ASSISTANT */
+    .ai-section {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 12px; overflow: hidden; margin-top: 1.5rem;
+    }
+    .ai-header { padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--rule); }
+    .ai-header-label {
+      font-family: var(--mono); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.3rem;
+    }
+    .ai-header-title { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; color: var(--heading); margin-bottom: 0.2rem; }
+    .ai-header-sub { font-size: 0.8125rem; color: var(--muted); }
+    .ai-chat {
+      padding: 1.25rem 1.5rem; max-height: 380px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem;
+      scroll-behavior: smooth;
+    }
+    .ai-chat::-webkit-scrollbar { width: 4px; }
+    .ai-chat::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 2px; }
+    .ai-msg { display: flex; gap: 0.65rem; align-items: flex-start; animation: msgIn 0.2s ease; }
+    .ai-msg.user { flex-direction: row-reverse; }
+    @keyframes msgIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .ai-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 0.62rem; font-weight: 600;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .ai-avatar.bot { background: var(--accent); color: white; }
+    .ai-avatar.user { background: var(--heading); color: white; }
+    .ai-bubble {
+      max-width: 80%; padding: 0.65rem 0.9rem; border-radius: 12px;
+      font-size: 0.875rem; line-height: 1.7;
+    }
+    .ai-bubble.bot { background: var(--off-white); border: 1px solid var(--rule); color: var(--body); border-top-left-radius: 3px; }
+    .ai-bubble.user { background: var(--accent); color: white; border-top-right-radius: 3px; }
+    .ai-bubble code { font-family: var(--mono); font-size: 0.82em; background: rgba(0,0,0,0.08); padding: 0.1em 0.35em; border-radius: 3px; }
+    .ai-bubble.user code { background: rgba(255,255,255,0.2); }
+    .ai-typing { display: flex; gap: 4px; align-items: center; padding: 0.65rem 0.9rem; background: var(--off-white); border-radius: 12px; border-top-left-radius: 3px; width: fit-content; }
+    .ai-typing span { width: 6px; height: 6px; background: var(--muted); border-radius: 50%; animation: typingDot 1.2s infinite; }
+    .ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingDot { 0%,60%,100% { transform:translateY(0); opacity:0.4; } 30% { transform:translateY(-4px); opacity:1; } }
+    .ai-suggestions { display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0 1.5rem 0.75rem; }
+    .ai-suggestion {
+      font-family: var(--mono); font-size: 0.75rem;
+      background: var(--accent-bg); color: var(--accent);
+      border: 1px solid #c7d8f8; border-radius: 20px;
+      padding: 0.35rem 0.85rem; cursor: pointer; transition: all 0.15s;
+    }
+    .ai-suggestion:hover { background: var(--accent); color: white; }
+    .ai-inputbar { padding: 0.75rem 1rem 1rem; }
+    .ai-input-wrap {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: var(--off-white); border-radius: 24px;
+      padding: 0.35rem 0.35rem 0.35rem 1rem;
+      border: 1.5px solid var(--rule); transition: border-color 0.15s;
+    }
+    .ai-input-wrap:focus-within { border-color: var(--accent); background: white; }
+    .ai-input {
+      flex: 1; border: none; background: transparent;
+      font-family: var(--sans); font-size: 0.875rem; color: var(--body); outline: none;
+    }
+    .ai-input::placeholder { color: #bbb; }
+    .ai-send {
+      width: 34px; height: 34px; background: var(--heading);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; border: none; flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .ai-send:hover:not(:disabled) { background: var(--accent); }
+    .ai-send:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ai-send svg { width: 14px; height: 14px; }
+
+
+    /* RIGHT PANEL */
+    .right-panel {
+      position: sticky; top: calc(var(--nav-h) + 1.5rem);
+      height: fit-content; padding: 0 1.5rem 0 0.5rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .rp-card {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: 10px; overflow: hidden;
+    }
+    .rp-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer; user-select: none;
+      transition: background 0.12s;
+    }
+    .rp-card-header:hover { background: var(--off-white); }
+    .rp-card-title {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    }
+    .rp-card-arrow {
+      font-size: 0.65rem; color: var(--muted); transition: transform 0.2s;
+    }
+    .rp-card.open .rp-card-arrow { transform: rotate(180deg); }
+    .rp-card-body { display: none; }
+    .rp-card.open .rp-card-body { display: block; }
+
+    /* On This Page TOC */
+    .rp-toc a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.38rem 0.9rem; font-size: 0.775rem; color: var(--muted);
+      border-bottom: 1px solid var(--rule); transition: all 0.12s;
+      line-height: 1.35;
+    }
+    .rp-toc a:last-child { border-bottom: none; }
+    .rp-toc a:hover { background: var(--off-white); color: var(--heading); }
+    .rp-toc a.rp-active {
+      background: var(--accent-bg); color: var(--accent); font-weight: 500;
+      border-left: 2px solid var(--accent);
+    }
+    .rp-toc a .rp-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--rule); flex-shrink: 0; transition: background 0.15s;
+    }
+    .rp-toc a.rp-active .rp-dot { background: var(--accent); }
+
+    /* AI Assistance link */
+    .rp-ai-link {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.7rem 0.9rem; font-size: 0.8rem; color: var(--accent);
+      font-weight: 500; cursor: pointer; transition: background 0.12s;
+      text-decoration: none;
+    }
+    .rp-ai-link:hover { background: var(--accent-bg); }
+    .rp-ai-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem; font-weight: 700; flex-shrink: 0;
+      font-family: var(--mono);
+    }
+
+    /* Problems in right panel */
+    .rp-problem-item {
+      display: flex; flex-direction: column; gap: 0.18rem;
+      padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--rule);
+      font-size: 0.775rem; color: var(--body); transition: background 0.12s;
+      cursor: pointer; text-decoration: none;
+    }
+    .rp-problem-item:last-child { border-bottom: none; }
+    .rp-problem-item:hover { background: var(--off-white); }
+    .rp-problem-title { font-weight: 500; color: var(--heading); line-height: 1.3; font-size: 0.75rem; }
+    .rp-problem-difficulty {
+      font-family: var(--mono); font-size: 0.62rem; font-weight: 500;
+      padding: 0.1rem 0.4rem; border-radius: 3px; display: inline-block; width: fit-content;
+    }
+    .rp-easy   { background: var(--success-bg); color: var(--success); }
+    .rp-medium { background: var(--warn-bg);    color: var(--warn); }
+    .rp-hard   { background: var(--danger-bg);  color: var(--danger); }
+
+    /* Quiz trigger in right panel */
+    .rp-quiz-trigger {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 0.9rem; cursor: pointer; transition: background 0.12s;
+      text-decoration: none; color: inherit;
+    }
+    .rp-quiz-trigger:hover { background: var(--off-white); }
+    .rp-quiz-left { display: flex; flex-direction: column; gap: 0.15rem; }
+    .rp-quiz-name { font-size: 0.8rem; font-weight: 500; color: var(--heading); }
+    .rp-quiz-sub  { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+    .rp-quiz-badge {
+      font-family: var(--mono); font-size: 0.65rem; font-weight: 600;
+      background: var(--accent); color: white;
+      padding: 0.2rem 0.55rem; border-radius: 4px; white-space: nowrap;
+    }
+
+            /* FADE UP */
+    .fade-up { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.45s ease; }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+  </style>
+  <link rel="stylesheet" href="../assets/features-style.css"/>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">DSA<span>dhyay</span></div>
+  <a class="nav-back" href="../index.html">← Home</a>
+</nav>
+
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Phase 0 Progress</div>
+      <div class="sidebar-progress-wrap">
+        <div class="sidebar-progress-bar">
+          <div class="sidebar-progress-fill" style="width:83%"></div>
+        </div>
+        <div class="sidebar-progress-text">
+          <span>Topic 5 of 6</span><span>83%</span>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Phase 0 Topics</div>
+            <nav class="sidebar-nav">
+        <a href="variables.html" class="" data-slug="variables"><span class="progress-dot"></span>Variables & Data Types</a>
+        <a href="conditionals.html" class="" data-slug="conditionals"><span class="progress-dot"></span>Conditionals</a>
+        <a href="loops.html" class="" data-slug="loops"><span class="progress-dot"></span>Loops</a>
+        <a href="functions.html" class="" data-slug="functions"><span class="progress-dot"></span>Functions</a>
+        <a href="dry-running.html" class=" active" data-slug="dry-running"><span class="progress-dot"></span>Dry Running Code</a>
+        <a href="time-complexity.html" class="" data-slug="time-complexity"><span class="progress-dot"></span>Time Complexity</a>
+      </nav>
+    </div>
+      <div class="sidebar-section">
+      <div class="sidebar-label">Bookmarks</div>
+      <div class="bookmarks-widget">
+        <div id="bookmarks-widget-list"><div class="bookmark-empty">No bookmarks yet</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>›</span>
+      <span>Phase 0</span>
+      <span>›</span>
+      <span>Dry Running Code</span>
+    </div>
+
+    
+
+    <div class="topic-header">
+      <div class="topic-phase">🌱 Phase 0 · Programming Basics · Topic 5 of 6</div>
+      <h1 class="topic-title">🔍 Dry Running Code</h1>
+      <p class="topic-subtitle">Dry running is the skill of reading code like a computer — step by step, tracking every variable, every condition, every output, entirely in your head or on paper. This is not a beginner skill. This is the skill that separates students who understand code from students who only write it.</p>
+      <div class="topic-meta">
+        <div class="meta-chip">⏱️ 35 min read</div>
+        <div class="meta-chip">🟡 Foundational</div>
+        <div class="meta-chip">🎬 3 Visualizers</div>
+        <div class="meta-chip">🐛 Bug Hunt Section</div>
+      </div>
+    </div>
+
+    <div class="toc">
+      <div class="toc-heading">📋 What you'll learn in this topic</div>
+      <ol class="toc-grid">
+        <li><a href="#what-is"><span class="toc-num">1</span> What is Dry Running?</a></li>
+        <li><a href="#why"><span class="toc-num">2</span> Why It Matters in DSA</a></li>
+        <li><a href="#how"><span class="toc-num">3</span> How to Dry Run — Step by Step</a></li>
+        <li><a href="#trace-table"><span class="toc-num">4</span> The Trace Table Method</a></li>
+        <li><a href="#example1"><span class="toc-num">5</span> Example 1 — Simple Loop</a></li>
+        <li><a href="#example2"><span class="toc-num">6</span> Example 2 — Conditional</a></li>
+        <li><a href="#example3"><span class="toc-num">7</span> Example 3 — Nested Loop</a></li>
+        <li><a href="#example4"><span class="toc-num">8</span> Example 4 — Function Call</a></li>
+        <li><a href="#bug-hunt"><span class="toc-num">9</span> Bug Hunting with Dry Run</a></li>
+        <li><a href="#mistakes"><span class="toc-num">10</span> Common Mistakes</a></li>
+        <li><a href="#problems"><span class="toc-num">11</span> Practice Problems</a></li>
+      </ol>
+    </div>
+
+    <!-- ── 1. WHAT IS DRY RUNNING ── -->
+    <div class="content-block" id="what-is">
+      <div class="block-section-label">📖 Section 1</div>
+      <h2 class="block-title">What is Dry Running?</h2>
+      <p class="block-text">
+        <strong>Dry running</strong> (also called tracing or desk checking) means executing a piece of code manually — not on a computer, but in your own head or on paper. You pretend to be the computer. You read each line, follow each instruction exactly, update each variable, and track what the output would be.<br/><br/>
+        The word "dry" comes from the fact that you run the code without actually running it — no computer, no compiler, no output window. Just you, the code, and a piece of paper.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">🎭</div>
+        <div class="analogy-text">
+          <strong>Analogy — Rehearsing a script without the stage:</strong> Before a play opens, actors rehearse the script without any lights, costumes, or audience. They go through every line, every move, every cue — in a plain room. They understand every part of the play deeply before stepping on stage. Dry running is exactly that — you rehearse the code without running it, so when problems appear, you already understand every line intimately.
+        </div>
+      </div>
+
+      <p class="block-text" style="margin-top:16px">
+        Here is a small piece of code. Below it, you'll see exactly what dry running it looks like — tracking every variable at every line:
+      </p>
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>x = <span class="num">5</span>
+y = <span class="num">3</span>
+z = x + y
+x = z * <span class="num">2</span>
+<span class="fn">print</span>(x)</pre></div>
+
+      <p class="block-text" style="margin-top:4px">A dry run of the above — tracking variable values line by line:</p>
+      <table class="trace-table">
+        <tr><th>Line</th><th>Instruction</th><th>x</th><th>y</th><th>z</th><th>Output</th></tr>
+        <tr><td>1</td><td>x = 5</td><td>5</td><td>—</td><td>—</td><td></td></tr>
+        <tr><td>2</td><td>y = 3</td><td>5</td><td>3</td><td>—</td><td></td></tr>
+        <tr><td>3</td><td>z = x + y = 5 + 3</td><td>5</td><td>3</td><td>8</td><td></td></tr>
+        <tr><td>4</td><td>x = z * 2 = 8 * 2</td><td>16</td><td>3</td><td>8</td><td></td></tr>
+        <tr><td>5</td><td>print(x)</td><td>16</td><td>3</td><td>8</td><td class="output-col">16</td></tr>
+      </table>
+      <div class="note-box">💡 <strong>Every step is fully written out.</strong> On line 3, we don't write "z = x + y" in the table — we substitute the actual current values: z = 5 + 3 = 8. This is the discipline that makes dry running powerful. You never skip the substitution.</div>
+    </div>
+
+    <!-- ── 2. WHY IT MATTERS ── -->
+    <div class="content-block" id="why">
+      <div class="block-section-label">📖 Section 2</div>
+      <h2 class="block-title">Why Dry Running Matters in DSA</h2>
+      <p class="block-text">
+        If you can write code but cannot read it — you cannot debug it, you cannot predict it, and you cannot improve it. Dry running is the bridge between writing code and truly understanding it.<br/><br/>
+        In DSA, every algorithm you study — binary search, sorting, graph traversal, dynamic programming — must be dry run to be understood. You cannot just look at code and hope to understand it. You must trace through it with actual values and watch it work.
+      </p>
+
+      <div class="dr-layout">
+        <div class="dr-panel">
+          <div class="dr-panel-title" style="color:var(--red)">❌ Without dry running</div>
+          <p style="font-size:0.88rem;color:var(--ink-light);line-height:1.7">You copy code from GeeksForGeeks. It looks right. You submit it. It fails on edge cases. You have no idea why. You change a random line. It still fails. You're guessing blindly.</p>
+        </div>
+        <div class="dr-panel">
+          <div class="dr-panel-title" style="color:var(--green)">✅ With dry running</div>
+          <p style="font-size:0.88rem;color:var(--ink-light);line-height:1.7">You trace the code with the failing test case. At line 7, you see the variable becomes -1 when it should be 0. You find the exact line causing the bug. You fix it with confidence.</p>
+        </div>
+      </div>
+
+      <p class="block-text"><strong>Dry running develops four critical skills:</strong></p>
+      <p class="block-text" style="margin-top:10px">
+        <strong>1. Understanding</strong> — You understand what every line actually does, not what you think it does.<br/>
+        <strong>2. Debugging</strong> — You can trace where a variable went wrong and exactly which line caused it.<br/>
+        <strong>3. Prediction</strong> — You can predict what code does before running it — essential in interviews and exams.<br/>
+        <strong>4. Verification</strong> — You can check if your own written code is correct before submitting it.
+      </p>
+
+      <div class="tip-box"><span>🔥</span><span><strong>In every coding interview and viva:</strong> The examiner will give you code and ask "what is the output?" or "trace through this with input X." The only way to answer this correctly is to dry run. This is not theory — it is a testable skill that appears in every placement exam, every university practical exam, and every technical interview.</span></div>
+    </div>
+
+    <!-- ── 3. HOW TO DRY RUN ── -->
+    <div class="content-block" id="how">
+      <div class="block-section-label">📖 Section 3</div>
+      <h2 class="block-title">How to Dry Run — The Method</h2>
+      <p class="block-text">
+        Dry running has a clear, repeatable method. Follow these steps exactly every time, especially when learning. With practice, you'll do this automatically in your head.
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:20px">
+
+        <div style="background:var(--primary-light);border-radius:14px;padding:18px 22px;border:1px solid #D0D5FF;display:flex;gap:16px;align-items:flex-start">
+          <div style="width:32px;height:32px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.9rem;flex-shrink:0">1</div>
+          <div>
+            <div style="font-weight:600;font-size:0.92rem;margin-bottom:4px">Write down all variables and set them to "undefined" or "—"</div>
+            <div style="font-size:0.85rem;color:var(--ink-light);line-height:1.6">Before the code even starts, list every variable you'll encounter. Mark their initial state as empty. This forces you to actively track each one.</div>
+          </div>
+        </div>
+
+        <div style="background:var(--primary-light);border-radius:14px;padding:18px 22px;border:1px solid #D0D5FF;display:flex;gap:16px;align-items:flex-start">
+          <div style="width:32px;height:32px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.9rem;flex-shrink:0">2</div>
+          <div>
+            <div style="font-weight:600;font-size:0.92rem;margin-bottom:4px">Execute one line at a time — literally one line</div>
+            <div style="font-size:0.85rem;color:var(--ink-light);line-height:1.6">Point to the first line. Execute it. Update your variable list. Then move to the next line. Never jump ahead. Your computer doesn't, and neither should you when tracing.</div>
+          </div>
+        </div>
+
+        <div style="background:var(--primary-light);border-radius:14px;padding:18px 22px;border:1px solid #D0D5FF;display:flex;gap:16px;align-items:flex-start">
+          <div style="width:32px;height:32px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.9rem;flex-shrink:0">3</div>
+          <div>
+            <div style="font-weight:600;font-size:0.92rem;margin-bottom:4px">Substitute actual values — never leave expressions unevaluated</div>
+            <div style="font-size:0.85rem;color:var(--ink-light);line-height:1.6">If the code says <code>z = x + y</code> and x=5, y=3 — write <code>z = 5 + 3 = 8</code>. Never leave it as "z = x + y". Evaluate it completely with the real current values.</div>
+          </div>
+        </div>
+
+        <div style="background:var(--primary-light);border-radius:14px;padding:18px 22px;border:1px solid #D0D5FF;display:flex;gap:16px;align-items:flex-start">
+          <div style="width:32px;height:32px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.9rem;flex-shrink:0">4</div>
+          <div>
+            <div style="font-weight:600;font-size:0.92rem;margin-bottom:4px">Evaluate conditions explicitly — write out True or False</div>
+            <div style="font-size:0.85rem;color:var(--ink-light);line-height:1.6">When you hit an if or while, substitute values and write the result. <code>if x > 3</code> with x=5 becomes <code>if 5 > 3</code> → <code>True</code>. Don't assume — calculate.</div>
+          </div>
+        </div>
+
+        <div style="background:var(--primary-light);border-radius:14px;padding:18px 22px;border:1px solid #D0D5FF;display:flex;gap:16px;align-items:flex-start">
+          <div style="width:32px;height:32px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.9rem;flex-shrink:0">5</div>
+          <div>
+            <div style="font-weight:600;font-size:0.92rem;margin-bottom:4px">Record every output in order</div>
+            <div style="font-size:0.85rem;color:var(--ink-light);line-height:1.6">Every time a print or output statement runs, write it down exactly. At the end, your list of recorded outputs is what the program would have printed.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="warning-box" style="margin-top:20px">⚠️ <strong>The most common dry running mistake:</strong> Skipping loop iterations mentally by thinking "yeah this just runs 5 times." DO NOT do this. Trace every single iteration. The bug is almost always in the iteration you skipped.</div>
+    </div>
+
+    <!-- ── 4. TRACE TABLE ── -->
+    <div class="content-block" id="trace-table">
+      <div class="block-section-label">📖 Section 4</div>
+      <h2 class="block-title">The Trace Table Method</h2>
+      <p class="block-text">
+        A <strong>trace table</strong> is a structured way to record your dry run. It has one column for each variable and one row for each step. After every line of code executes, you write the new values of all changed variables in the next row.<br/><br/>
+        Trace tables are the standard format used in university examinations and placement test theory sections. Learning to build them correctly is as important as learning to build them fast.
+      </p>
+
+      <div class="analogy-box">
+        <div class="analogy-icon">📊</div>
+        <div class="analogy-text">
+          <strong>Analogy — A flight data recorder (black box):</strong> Aeroplanes have a black box that records every instrument reading, every control input, every second of flight. When something goes wrong, engineers replay the recording and find the exact moment things diverged from normal. A trace table is your code's black box. It records every variable at every step, so when the output is wrong, you replay the trace and find the exact line where the variable first went wrong.
+        </div>
+      </div>
+
+      <p class="block-text" style="margin-top:16px"><strong>Structure of a trace table:</strong></p>
+      <table class="trace-table" style="margin-top:12px">
+        <tr><th>Step / Line</th><th>Variable 1</th><th>Variable 2</th><th>Variable 3</th><th>Condition result</th><th>Output</th></tr>
+        <tr><td>Start</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Line 1 executes</td><td>new value</td><td>(unchanged)</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Line 2 executes</td><td>(unchanged)</td><td>new value</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Line 3: if (...)</td><td>(unchanged)</td><td>(unchanged)</td><td>—</td><td>True / False</td><td>—</td></tr>
+        <tr><td>Line 4: print(...)</td><td>(unchanged)</td><td>(unchanged)</td><td>new value</td><td>—</td><td class="output-col">printed value</td></tr>
+      </table>
+
+      <div class="note-box">💡 <strong>What to include in each row:</strong> Only write a new value in a cell if that variable CHANGED in that step. If it didn't change, leave the cell blank (or repeat the value if the table format requires it). The output column only gets filled when a print statement executes. Conditions go in the condition column whenever an if/while/for is evaluated.</div>
+    </div>
+
+    <!-- ── 5. EXAMPLE 1: SIMPLE LOOP ── -->
+    <div class="content-block" id="example1">
+      <div class="block-section-label">📖 Section 5</div>
+      <h2 class="block-title">Example 1 — Dry Running a Simple Loop</h2>
+      <p class="block-text">
+        Let's dry run this loop completely. Don't read ahead — trace each line one at a time, exactly as the computer would.
+      </p>
+
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>total = <span class="num">0</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">5</span>):
+    total = total + i
+<span class="fn">print</span>(total)</pre></div>
+
+      <!-- VISUALIZER 1: Step through the loop -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — Dry Run This Loop Step by Step</div>
+        <div class="viz-subtitle">Watch each line execute. See every variable update. Build the trace table in real time.</div>
+        <div class="viz-stage">
+          <div id="e1-lines">
+            <div class="trace-line inactive" id="e1l0"><span class="ln">1</span><span class="code-text">total = 0</span></div>
+            <div class="trace-line inactive" id="e1l1"><span class="ln">2</span><span class="code-text"><span style="color:#CBA6F7">for</span> i <span style="color:#CBA6F7">in</span> <span style="color:#89B4FA">range</span>(1, 5):  <span style="color:#6C7086;font-style:italic">← check: is there a next value?</span></span></div>
+            <div class="trace-line inactive" id="e1l2"><span class="ln">3</span><span class="code-text">&nbsp;&nbsp;&nbsp;&nbsp;total = total + i</span></div>
+            <div class="trace-line inactive" id="e1l3"><span class="ln">4</span><span class="code-text"><span style="color:#89B4FA">print</span>(total)</span></div>
+          </div>
+          <div class="var-state" style="margin-top:14px">
+            <div class="vs-chip" id="e1-total">total = <span>—</span></div>
+            <div class="vs-chip" id="e1-i">i = <span>—</span></div>
+          </div>
+          <div class="output-display" id="e1-output">▶ output will appear here...</div>
+        </div>
+        <div class="viz-explanation" id="e1-explain">Press <strong>Next Step</strong> to begin the dry run, one line at a time.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="e1Reset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="e1Next()">Next Step →</button>
+          <span class="viz-step-counter" id="e1-counter">Step 0 / 12</span>
+        </div>
+      </div>
+
+      <p class="block-text" style="margin-top:4px">The complete trace table for this loop:</p>
+      <table class="trace-table">
+        <tr><th>Step</th><th>Line</th><th>total</th><th>i</th><th>Substitution</th><th>Output</th></tr>
+        <tr><td>Start</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>1</td><td>total = 0</td><td>0</td><td>—</td><td>—</td><td></td></tr>
+        <tr><td>2</td><td>for i in range(1,5)</td><td>0</td><td>1</td><td>first value: i=1</td><td></td></tr>
+        <tr><td>3</td><td>total = total + i</td><td>1</td><td>1</td><td>0 + 1 = 1</td><td></td></tr>
+        <tr><td>4</td><td>for i in range(1,5)</td><td>1</td><td>2</td><td>next value: i=2</td><td></td></tr>
+        <tr><td>5</td><td>total = total + i</td><td>3</td><td>2</td><td>1 + 2 = 3</td><td></td></tr>
+        <tr><td>6</td><td>for i in range(1,5)</td><td>3</td><td>3</td><td>next value: i=3</td><td></td></tr>
+        <tr><td>7</td><td>total = total + i</td><td>6</td><td>3</td><td>3 + 3 = 6</td><td></td></tr>
+        <tr><td>8</td><td>for i in range(1,5)</td><td>6</td><td>4</td><td>next value: i=4</td><td></td></tr>
+        <tr><td>9</td><td>total = total + i</td><td>10</td><td>4</td><td>6 + 4 = 10</td><td></td></tr>
+        <tr><td>10</td><td>for — range exhausted</td><td>10</td><td>4</td><td>no more values, loop ends</td><td></td></tr>
+        <tr><td>11</td><td>print(total)</td><td>10</td><td>4</td><td>print(10)</td><td class="output-col">10</td></tr>
+      </table>
+      <div class="note-box">💡 <strong>What this confirms:</strong> range(1, 5) gives values 1, 2, 3, 4 — NOT 5. The loop runs 4 times. total accumulates 1+2+3+4 = 10. This is exactly what running the code produces. Dry run verified.</div>
+    </div>
+
+    <!-- ── 6. EXAMPLE 2: CONDITIONAL ── -->
+    <div class="content-block" id="example2">
+      <div class="block-section-label">📖 Section 6</div>
+      <h2 class="block-title">Example 2 — Dry Running Code with Conditionals</h2>
+      <p class="block-text">
+        When conditionals are involved, the dry run must record what the condition evaluated to, and then only execute the branch that was True — skipping the rest.
+      </p>
+
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre>marks = <span class="num">73</span>
+
+<span class="kw">if</span> marks &gt;= <span class="num">90</span>:
+    grade = <span class="str">"A"</span>
+<span class="kw">elif</span> marks &gt;= <span class="num">70</span>:
+    grade = <span class="str">"B"</span>
+<span class="kw">elif</span> marks &gt;= <span class="num">50</span>:
+    grade = <span class="str">"C"</span>
+<span class="kw">else</span>:
+    grade = <span class="str">"F"</span>
+
+<span class="fn">print</span>(grade)</pre></div>
+
+      <table class="trace-table">
+        <tr><th>Step</th><th>Line</th><th>marks</th><th>grade</th><th>Condition</th><th>Output</th></tr>
+        <tr><td>1</td><td>marks = 73</td><td>73</td><td>—</td><td>—</td><td></td></tr>
+        <tr><td>2</td><td>if marks >= 90</td><td>73</td><td>—</td><td>73 >= 90 → <strong>False</strong></td><td></td></tr>
+        <tr><td>3</td><td>elif marks >= 70</td><td>73</td><td>—</td><td>73 >= 70 → <strong>True</strong></td><td></td></tr>
+        <tr><td>4</td><td>grade = "B"</td><td>73</td><td>"B"</td><td>— (this branch runs)</td><td></td></tr>
+        <tr><td>5</td><td>skip elif/else blocks</td><td>73</td><td>"B"</td><td>— (skipped since match found)</td><td></td></tr>
+        <tr><td>6</td><td>print(grade)</td><td>73</td><td>"B"</td><td>—</td><td class="output-col">"B"</td></tr>
+      </table>
+
+      <div class="note-box">💡 <strong>Key discipline with conditionals:</strong> Once a branch matches (step 3: True), you cross out all remaining elif and else branches. They are skipped entirely. In your trace table, record "skipped" for those lines. This is the most important rule in tracing if-elif-else chains.</div>
+    </div>
+
+    <!-- ── 7. EXAMPLE 3: NESTED LOOP ── -->
+    <div class="content-block" id="example3">
+      <div class="block-section-label">📖 Section 7</div>
+      <h2 class="block-title">Example 3 — Dry Running a Nested Loop</h2>
+      <p class="block-text">
+        Nested loops are where dry running becomes non-negotiable. You cannot guess what a nested loop does — you must trace every single combination of outer and inner iterations. No shortcuts.
+      </p>
+
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">4</span>):
+    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">4</span>):
+        <span class="fn">print</span>(i * j, end=<span class="str">" "</span>)
+    <span class="fn">print</span>()   <span class="cm"># newline after each row</span></pre></div>
+
+      <!-- VISUALIZER 2: Nested loop dry run -->
+      <div class="viz-box">
+        <div class="viz-title">🎬 Interactive — Dry Run the Nested Loop</div>
+        <div class="viz-subtitle">Watch i and j move. See every multiplication print. Follow how the inner loop resets each time outer moves.</div>
+        <div class="viz-stage">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px">
+            <div>
+              <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--primary);margin-bottom:8px">Outer Loop — i</div>
+              <div style="display:flex;gap:8px">
+                <div id="nl2-i1" style="width:48px;height:40px;border-radius:10px;background:white;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink-light);font-size:0.9rem;transition:all 0.3s">1</div>
+                <div id="nl2-i2" style="width:48px;height:40px;border-radius:10px;background:white;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink-light);font-size:0.9rem;transition:all 0.3s">2</div>
+                <div id="nl2-i3" style="width:48px;height:40px;border-radius:10px;background:white;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink-light);font-size:0.9rem;transition:all 0.3s">3</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--accent);margin-bottom:8px">Inner Loop — j</div>
+              <div style="display:flex;gap:8px">
+                <div id="nl2-j1" style="width:48px;height:40px;border-radius:10px;background:white;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink-light);font-size:0.9rem;transition:all 0.3s">1</div>
+                <div id="nl2-j2" style="width:48px;height:40px;border-radius:10px;background:white;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink-light);font-size:0.9rem;transition:all 0.3s">2</div>
+                <div id="nl2-j3" style="width:48px;height:40px;border-radius:10px;background:white;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink-light);font-size:0.9rem;transition:all 0.3s">3</div>
+              </div>
+            </div>
+          </div>
+          <div class="var-state">
+            <div class="vs-chip" id="nl2-ivar">i = <span>—</span></div>
+            <div class="vs-chip" id="nl2-jvar">j = <span>—</span></div>
+            <div class="vs-chip" id="nl2-prod">i × j = <span>—</span></div>
+          </div>
+          <div class="output-display" id="nl2-output">▶ output will appear here...</div>
+        </div>
+        <div class="viz-explanation" id="nl2-explain">Press <strong>Next Step</strong> to begin. Watch the inner loop complete fully before the outer loop moves.</div>
+        <div class="viz-controls" style="margin-top:14px">
+          <button class="viz-btn viz-btn-reset" onclick="nl2Reset()">↺ Reset</button>
+          <button class="viz-btn viz-btn-next" onclick="nl2Next()">Next Step →</button>
+          <span class="viz-step-counter" id="nl2-counter">Step 0 / 11</span>
+        </div>
+      </div>
+
+      <table class="trace-table">
+        <tr><th>i</th><th>j</th><th>i × j</th><th>Output</th></tr>
+        <tr><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td>1</td><td>2</td><td>2</td><td>2</td></tr>
+        <tr><td>1</td><td>3</td><td>3</td><td>3 &nbsp;← newline (inner done)</td></tr>
+        <tr><td>2</td><td>1</td><td>2</td><td>2</td></tr>
+        <tr><td>2</td><td>2</td><td>4</td><td>4</td></tr>
+        <tr><td>2</td><td>3</td><td>6</td><td>6 &nbsp;← newline</td></tr>
+        <tr><td>3</td><td>1</td><td>3</td><td>3</td></tr>
+        <tr><td>3</td><td>2</td><td>6</td><td>6</td></tr>
+        <tr><td>3</td><td>3</td><td>9</td><td class="output-col">9 &nbsp;← newline (both done)</td></tr>
+      </table>
+      <div class="warning-box">⚠️ <strong>Total iterations = outer × inner = 3 × 3 = 9 print calls.</strong> In interviews, you will be asked to predict the output of nested loops. The ONLY reliable way is to trace every combination. There is no shortcut here.</div>
+    </div>
+
+    <!-- ── 8. EXAMPLE 4: FUNCTION ── -->
+    <div class="content-block" id="example4">
+      <div class="block-section-label">📖 Section 8</div>
+      <h2 class="block-title">Example 4 — Dry Running a Function Call</h2>
+      <p class="block-text">
+        Functions add a new dimension to dry running. When a function is called, you must: pause the current trace, jump into the function body, trace that separately with the given arguments, then return to where you left off with the return value.
+      </p>
+
+      <div class="code-wrap"><div class="code-topbar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="code-lang-label">Python</span></div>
+      <pre><span class="kw">def</span> <span class="fn">add_square</span>(a, b):
+    s = a + b
+    result = s * s
+    <span class="kw">return</span> result
+
+x = <span class="num">3</span>
+y = <span class="num">4</span>
+answer = <span class="fn">add_square</span>(x, y)
+<span class="fn">print</span>(answer)</pre></div>
+
+      <p class="block-text" style="margin-top:14px"><strong>Phase 1 — Main program execution:</strong></p>
+      <table class="trace-table">
+        <tr><th>Step</th><th>Line</th><th>x</th><th>y</th><th>answer</th><th>Note</th></tr>
+        <tr><td>1</td><td>x = 3</td><td>3</td><td>—</td><td>—</td><td></td></tr>
+        <tr><td>2</td><td>y = 4</td><td>3</td><td>4</td><td>—</td><td></td></tr>
+        <tr><td>3</td><td>answer = add_square(x, y)</td><td>3</td><td>4</td><td>?</td><td>⏸ pause — call function with a=3, b=4</td></tr>
+      </table>
+
+      <p class="block-text" style="margin-top:14px"><strong>Phase 2 — Inside the function (a=3, b=4):</strong></p>
+      <table class="trace-table">
+        <tr><th>Step</th><th>Line</th><th>a</th><th>b</th><th>s</th><th>result</th></tr>
+        <tr><td>F1</td><td>s = a + b</td><td>3</td><td>4</td><td>7</td><td>—</td></tr>
+        <tr><td>F2</td><td>result = s * s</td><td>3</td><td>4</td><td>7</td><td>49</td></tr>
+        <tr><td>F3</td><td>return result</td><td>3</td><td>4</td><td>7</td><td>49 → <strong>returns 49 to caller</strong></td></tr>
+      </table>
+
+      <p class="block-text" style="margin-top:14px"><strong>Phase 3 — Back in main program (function returned 49):</strong></p>
+      <table class="trace-table">
+        <tr><th>Step</th><th>Line</th><th>x</th><th>y</th><th>answer</th><th>Output</th></tr>
+        <tr><td>4</td><td>answer = 49 (returned)</td><td>3</td><td>4</td><td>49</td><td></td></tr>
+        <tr><td>5</td><td>print(answer)</td><td>3</td><td>4</td><td>49</td><td class="output-col">49</td></tr>
+      </table>
+
+      <div class="note-box">💡 <strong>The key rule for functions:</strong> Variables inside a function (a, b, s, result) are completely separate from variables in the main program (x, y, answer). They live in different scopes. In your trace table, use two separate tables — one for main, one for the function. Never mix them into a single table.</div>
+    </div>
+
+    <!-- ── 9. BUG HUNTING ── -->
+    <div class="content-block" id="bug-hunt">
+      <div class="block-section-label">🐛 Section 9</div>
+      <h2 class="block-title">Bug Hunting with Dry Running</h2>
+      <p class="block-text">
+        The most practical use of dry running is finding bugs. Each buggy code snippet below has a problem. Dry run it, find the bug, then click "Reveal Bug" to check your answer. Do not click reveal before trying.
+      </p>
+
+      <!-- Bug 1 -->
+      <div class="bug-card">
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;color:var(--red)">🐛 Bug 1 — The Off-By-One</div>
+        <p style="font-size:0.85rem;color:var(--ink-light);margin-bottom:8px">This code should print numbers 1 through 5. It doesn't. Dry run it and find why.</p>
+        <div class="bug-code"><span style="color:#CBA6F7">for</span> i <span style="color:#CBA6F7">in</span> <span style="color:#89B4FA">range</span>(<span style="color:#FAB387">0</span>, <span style="color:#FAB387">5</span>):<br>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#89B4FA">print</span>(i)</div>
+        <button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Bug</button>
+        <div class="bug-reveal">✅ <strong>Bug found:</strong> range(0, 5) generates 0, 1, 2, 3, 4 — not 1, 2, 3, 4, 5. The loop starts at 0 (not 1) and stops before 5 (not at 5). Fix: range(1, 6) to get 1, 2, 3, 4, 5. This is the classic off-by-one error — one of the most common bugs in all of programming.</div>
+      </div>
+
+      <!-- Bug 2 -->
+      <div class="bug-card">
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;color:var(--red)">🐛 Bug 2 — Wrong Accumulation</div>
+        <p style="font-size:0.85rem;color:var(--ink-light);margin-bottom:8px">This should find the sum of 1+2+3+4+5 = 15. It gives wrong output. What's wrong?</p>
+        <div class="bug-code">total = <span style="color:#FAB387">0</span><br><span style="color:#CBA6F7">for</span> i <span style="color:#CBA6F7">in</span> <span style="color:#89B4FA">range</span>(<span style="color:#FAB387">1</span>, <span style="color:#FAB387">6</span>):<br>&nbsp;&nbsp;&nbsp;&nbsp;total = i<br><span style="color:#89B4FA">print</span>(total)</div>
+        <button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Bug</button>
+        <div class="bug-reveal">✅ <strong>Bug found:</strong> Line 3 says <code>total = i</code> — this <em>replaces</em> total with i every iteration. It should be <code>total = total + i</code> — which <em>adds</em> i to the running total. After dry running: each iteration just overwrites total, so at the end total = 5 (the last value of i). Fix: <code>total = total + i</code> or equivalently <code>total += i</code>.</div>
+      </div>
+
+      <!-- Bug 3 -->
+      <div class="bug-card">
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;color:var(--red)">🐛 Bug 3 — The Infinite Loop</div>
+        <p style="font-size:0.85rem;color:var(--ink-light);margin-bottom:8px">This while loop never stops. Dry run it — you'll see why after just 2 iterations.</p>
+        <div class="bug-code">i = <span style="color:#FAB387">1</span><br><span style="color:#CBA6F7">while</span> i &lt;= <span style="color:#FAB387">5</span>:<br>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#89B4FA">print</span>(i)<br>&nbsp;&nbsp;&nbsp;&nbsp;i = i - <span style="color:#FAB387">1</span></div>
+        <button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Bug</button>
+        <div class="bug-reveal">✅ <strong>Bug found:</strong> The update line says <code>i = i - 1</code> — this DECREASES i every iteration. i starts at 1, becomes 0, then -1, -2, -3... It will ALWAYS be ≤ 5, so the condition never becomes False. The loop never ends. Fix: <code>i = i + 1</code> (or <code>i += 1</code>) to move i upward toward the exit condition.</div>
+      </div>
+
+      <!-- Bug 4 -->
+      <div class="bug-card">
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;color:var(--red)">🐛 Bug 4 — Wrong Condition Logic</div>
+        <p style="font-size:0.85rem;color:var(--ink-light);margin-bottom:8px">This should print "even" for even numbers. Dry run with n=4 — it prints "odd".</p>
+        <div class="bug-code">n = <span style="color:#FAB387">4</span><br><span style="color:#CBA6F7">if</span> n % <span style="color:#FAB387">2</span> == <span style="color:#FAB387">1</span>:<br>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#89B4FA">print</span>(<span style="color:#A6E3A1">"even"</span>)<br><span style="color:#CBA6F7">else</span>:<br>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#89B4FA">print</span>(<span style="color:#A6E3A1">"odd"</span>)</div>
+        <button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Bug</button>
+        <div class="bug-reveal">✅ <strong>Bug found:</strong> The condition and the labels are swapped. <code>n % 2 == 1</code> is True when n is ODD — but the if-branch prints "even". Dry run: n=4, 4%2=0, condition 0==1 is False → else branch runs → prints "odd". But 4 IS even! Fix: either change the condition to <code>n % 2 == 0</code>, or swap the print statements.</div>
+      </div>
+    </div>
+
+    <!-- ── 10. COMMON MISTAKES ── -->
+    <div class="content-block" id="mistakes">
+      <div class="block-section-label">📖 Section 10</div>
+      <h2 class="block-title">Common Dry Running Mistakes</h2>
+      <p class="block-text">These are the exact errors students make when dry running. Each one leads to a wrong trace and therefore a wrong predicted output.</p>
+
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+        <div class="warning-box"><strong>❌ Mistake 1 — Skipping loop iterations</strong><br/>Thinking "this just runs 5 times" and not tracing each one. The bug is always in the iteration you skipped. Trace every single one.</div>
+        <div class="warning-box"><strong>❌ Mistake 2 — Not substituting actual values</strong><br/>Writing "z = x + y" in the trace instead of "z = 3 + 5 = 8". You must substitute — otherwise you're not actually tracing, you're just re-reading the code.</div>
+        <div class="warning-box"><strong>❌ Mistake 3 — Forgetting the condition column</strong><br/>Skipping over if/while conditions and just assuming they're True. Always evaluate the condition with real values and write True or False explicitly.</div>
+        <div class="warning-box"><strong>❌ Mistake 4 — Mixing function and main variables</strong><br/>Treating variables inside a function as the same as variables outside it. They are in completely separate scopes. Use separate trace tables.</div>
+        <div class="warning-box"><strong>❌ Mistake 5 — Forgetting to update the variable</strong><br/>After executing an assignment line, forgetting to cross out the old value and write the new one. The trace table must always reflect the most current state of each variable.</div>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="content-block">
+      <div class="block-section-label">✅ Summary</div>
+      <h2 class="block-title">Everything You Learned in This Topic</h2>
+      <div class="summary-box">
+        <div class="summary-title">Dry Running — Complete Checklist</div>
+        <ul class="summary-list">
+          <li>Dry running means executing code manually on paper, pretending to be the computer, without actually running it</li>
+          <li>Use it to understand algorithms, find bugs, predict output, and verify your own code before submitting</li>
+          <li>The method: list variables, execute one line at a time, substitute actual values, evaluate conditions explicitly, record every output</li>
+          <li>A trace table records the state of every variable at every step — it is the standard format for dry runs in exams and interviews</li>
+          <li>Never skip loop iterations — trace every single one. The bug is almost always in the iteration you skipped</li>
+          <li>In conditionals: when a branch is True, cross out all remaining elif and else — they are skipped</li>
+          <li>In nested loops: the inner loop completes entirely before the outer loop moves to its next value</li>
+          <li>In functions: use a separate trace table for the function body. Function variables are separate from main program variables.</li>
+          <li>Bug hunting: trace with the failing input, track where a variable first gets an unexpected value — that's your bug location</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PRACTICE -->
+    <div class="content-block" id="problems">
+      <div class="block-section-label">🧩 Practice</div>
+      <h2 class="block-title">Practice — Dry Run These Yourself</h2>
+      <p class="block-text" style="margin-bottom:16px">For each problem: write out the full trace table on paper, predict the output, then verify by running the code. If your trace gives a different answer than the computer — find exactly where your trace went wrong.</p>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">🔢</div><div><div class="pc-title">Dry run: countdown loop</div><div class="pc-sub">for i in range(5, 0, -1): print(i). Build the full trace table. Predict every line of output before running.</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">✖️</div><div><div class="pc-title">Dry run: multiplication accumulator</div><div class="pc-sub">prod=1; for i in range(1,6): prod=prod*i; print(prod). Trace every iteration. What does this compute?</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">🔀</div><div><div class="pc-title">Dry run: nested if inside loop</div><div class="pc-sub">Loop i from 1 to 5. Inside: if i%2==0: print("even") else: print("odd"). Trace every iteration. What's the output?</div></div></div><span class="difficulty-chip easy">Easy</span></a>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">🐛</div><div><div class="pc-title">Find the bug — swap logic</div><div class="pc-sub">a=5; b=3; a=b; b=a; print(a,b). Dry run it. Does it successfully swap the values? If not, what went wrong and how would you fix it?</div></div></div><span class="difficulty-chip medium">Medium</span></a>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">🔁</div><div><div class="pc-title">Dry run: while loop with break</div><div class="pc-sub">i=0; while True: i+=1; if i==4: break; print(i). Trace every step. When does it stop? What gets printed vs what doesn't?</div></div></div><span class="difficulty-chip medium">Medium</span></a>
+
+      <a href="#" class="problem-card"><div class="pc-left"><div style="font-size:1.6rem">⚙️</div><div><div class="pc-title">Dry run: recursive feel — function calls function</div><div class="pc-sub">def double(n): return n*2 &nbsp; def quad(n): return double(double(n)) &nbsp; print(quad(3)). Trace each function call separately.</div></div></div><span class="difficulty-chip medium">Medium</span></a>
+    </div>
+
+    <div class="topic-nav">
+      <a href="functions.html" class="tnav-btn">← Functions</a>
+      <a href="time-complexity.html" class="tnav-btn next">Time Complexity →</a>
+    </div>
+
+    <!-- ── AI ASSISTANT ── -->
+    <div class="ai-section">
+      <div class="ai-header">
+        <div class="ai-header-label">✨ AI Powered</div>
+        <div class="ai-header-title">Need further assistance? Ask AI</div>
+        <div class="ai-header-sub">Didn't understand something? Want a simpler explanation? Want to go deeper? Just ask.</div>
+      </div>
+
+      <div class="ai-chat" id="ai-chat">
+        <div class="ai-msg">
+          <div class="ai-avatar bot">AI</div>
+          <div class="ai-bubble bot">Hi! I'm here to help you understand <strong>Dry Running</strong> better. Ask me anything — a simpler explanation, a different analogy, more examples, or how something works in a specific language.</div>
+        </div>
+      </div>
+
+      <div class="ai-suggestions" id="ai-suggestions">
+        <button class="ai-suggestion" onclick="aiSuggest(this)">What is dry running?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">How to trace a loop step by step?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">Why is dry running important for DSA?</button>
+        <button class="ai-suggestion" onclick="aiSuggest(this)">Show me a dry run example</button>
+      </div>
+
+      <div class="ai-inputbar">
+        <div class="ai-input-wrap">
+          <button class="ai-plus" title="New chat" onclick="aiClear()">+</button>
+          <input class="ai-input" id="ai-input" type="text" placeholder="Ask anything about dry running..." autocomplete="off" onkeydown="if(event.key==='Enter') aiSend()"/>
+          <button class="ai-mic" title="Voice input">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="12" rx="3" fill="#BBB"/><path d="M5 10a7 7 0 0014 0" stroke="#BBB" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="23" stroke="#BBB" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="ai-send" id="ai-send-btn" onclick="aiSend()">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M12 4L12 20M12 4L6 10M12 4L18 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+  <aside class="right-panel">
+
+    <!-- ON THIS PAGE -->
+    <div class="rp-card open" id="rp-toc-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-toc-card')">
+        <span class="rp-card-title">On This Page</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <nav class="rp-toc" id="rp-toc">
+        <a href="#what-is"><span class="rp-dot"></span>What is Dry Running?</a>
+        <a href="#why"><span class="rp-dot"></span>Why It Matters</a>
+        <a href="#how"><span class="rp-dot"></span>How to Dry Run</a>
+        <a href="#trace-table"><span class="rp-dot"></span>Trace Table Method</a>
+        <a href="#example1"><span class="rp-dot"></span>Example 1 — Loop</a>
+        <a href="#example2"><span class="rp-dot"></span>Example 2 — Conditional</a>
+        <a href="#example3"><span class="rp-dot"></span>Example 3 — Nested Loop</a>
+        <a href="#example4"><span class="rp-dot"></span>Example 4 — Function</a>
+        <a href="#bug-hunt"><span class="rp-dot"></span>Bug Hunting</a>
+        <a href="#mistakes"><span class="rp-dot"></span>Common Mistakes</a>
+        <a href="#problems"><span class="rp-dot"></span>Practice Problems</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANCE -->
+    <div class="rp-card open" id="rp-ai-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-ai-card')">
+        <span class="rp-card-title">✨ AI Assistance</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <a class="rp-ai-link" onclick="scrollToAI()" href="javascript:void(0)">
+          <div class="rp-ai-icon">AI</div>
+          Ask Adhyay AI →
+        </a>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="rp-card open" id="rp-quiz-card">
+      <div class="rp-card-header" onclick="toggleRpCard('rp-quiz-card')">
+        <span class="rp-card-title">🧠 Quiz</span>
+        <span class="rp-card-arrow">▲</span>
+      </div>
+      <div class="rp-card-body">
+        <a class="rp-quiz-trigger" onclick="launchQuiz()" href="javascript:void(0)">
+          <div class="rp-quiz-left">
+            <span class="rp-quiz-name" id="rp-quiz-topic-name">Topic Quiz</span>
+            <span class="rp-quiz-sub" id="rp-quiz-score-sub">5 questions · Not attempted</span>
+          </div>
+          <span class="rp-quiz-badge">Start →</span>
+        </a>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<script>
+
+  // Lang switcher
+  function sw(prefix, lang, btn) {
+    document.querySelectorAll('[id^="' + prefix + '-"]').forEach(s => s.classList.remove('active'));
+    btn.closest('.lang-switcher').querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const t = document.getElementById(prefix + '-' + lang);
+    if (t) t.classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Scroll fade
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ── ADHYAY AI (powered by OpenAI) ──
+  const OPENAI_API_KEY = 'YOUR_OPENAI_API_KEY_HERE'; // ← paste your key from platform.openai.com
+  const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
+
+  function getAiTopic() { return document.title.split('—')[0].trim(); }
+  const AI_SYSTEM_PROMPT = `You are Adhyay AI, a warm and knowledgeable programming tutor built into DSAdhyay — a free DSA learning platform for Indian CS students. The student is studying: "${getAiTopic()}". Your job: help them understand concepts with simple explanations, real-world analogies, and clear code examples. Keep responses concise and student-friendly. For inline code use backtick formatting. Never say you are ChatGPT or any other AI — you are simply Adhyay AI.`;
+
+  let aiHistory = [];
+
+  async function aiSend() {
+    const input = document.getElementById('ai-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    aiAddMsg(msg, 'user');
+    const sugBox = document.getElementById('ai-suggestions');
+    if (sugBox) sugBox.style.display = 'none';
+    document.getElementById('ai-send-btn').disabled = true;
+    aiShowTyping();
+    aiHistory.push({ role: 'user', content: msg });
+    try {
+      const res = await fetch(OPENAI_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + OPENAI_API_KEY },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, ...aiHistory]
+        })
+      });
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content || "Sorry, I couldn't get a response. Please try again.";
+      aiHistory.push({ role: 'assistant', content: reply });
+      aiRemoveTyping();
+      aiAddMsg(reply, 'bot');
+    } catch(e) {
+      aiRemoveTyping();
+      aiAddMsg("Something went wrong. Please check your connection and try again.", 'bot');
+    }
+    document.getElementById('ai-send-btn').disabled = false;
+    document.getElementById('ai-input').focus();
+  }
+
+  function aiSuggest(btn) {
+    document.getElementById('ai-input').value = btn.textContent;
+    aiSend();
+  }
+
+  function aiClear() {
+    aiHistory = [];
+    document.getElementById('ai-chat').innerHTML = '<div class="ai-msg"><div class="ai-avatar bot">AI</div><div class="ai-bubble bot">Chat cleared! Ask me anything.</div></div>';
+    const sugBox = document.getElementById('ai-suggestions');
+    if (sugBox) sugBox.style.display = 'flex';
+  }
+
+  function aiAddMsg(text, role) {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = 'ai-msg ' + role;
+    const fmt = text
+      .replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre style="background:#1e1c1a;color:#c9c5c0;padding:10px 14px;border-radius:8px;font-size:0.8rem;overflow-x:auto;margin:6px 0;font-family:monospace;line-height:1.6">$1</pre>')
+      .replace(/`([^`]+)`/g, '<code style="font-family:monospace;background:rgba(0,0,0,0.08);padding:1px 5px;border-radius:3px">$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+    const av = role === 'bot'
+      ? '<div class="ai-avatar bot">AI</div>'
+      : '<div class="ai-avatar user">You</div>';
+    div.innerHTML = `${role === 'bot' ? av : ''}<div class="ai-bubble ${role}">${fmt}</div>${role === 'user' ? av : ''}`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function aiShowTyping() {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = 'ai-msg'; div.id = 'ai-typing-indicator';
+    div.innerHTML = '<div class="ai-avatar bot">AI</div><div class="ai-typing"><span></span><span></span><span></span></div>';
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function aiRemoveTyping() {
+    const t = document.getElementById('ai-typing-indicator');
+    if (t) t.remove();
+  }
+
+  // VISUALIZERS
+</script>
+
+<script>
+// ── VISUALIZER 1: Simple loop dry run ──
+  let e1Step = 0;
+  const e1Steps = [
+    { active: 'e1l0', done: [], total: '0', i: '—', out: '', explain: '<strong>Line 1:</strong> total = 0. We create the variable total and give it value 0. This is our accumulator — it will collect the running sum.' },
+    { active: 'e1l1', done: ['e1l0'], total: '0', i: '1', out: '', explain: '<strong>Line 2 (iteration 1):</strong> for i in range(1, 5). First value is i = 1. Condition: is there a value? Yes.' },
+    { active: 'e1l2', done: ['e1l0','e1l1'], total: '1', i: '1', out: '', explain: '<strong>Line 3:</strong> total = total + i → total = 0 + 1 = 1. We substitute actual values — never leave it as "total + i".' },
+    { active: 'e1l1', done: ['e1l0'], total: '1', i: '2', out: '', explain: '<strong>Line 2 (iteration 2):</strong> Back to the for loop. Next value: i = 2. Is there a next value? Yes.' },
+    { active: 'e1l2', done: ['e1l0','e1l1'], total: '3', i: '2', out: '', explain: '<strong>Line 3:</strong> total = total + i → total = 1 + 2 = 3. total grows.' },
+    { active: 'e1l1', done: ['e1l0'], total: '3', i: '3', out: '', explain: '<strong>Line 2 (iteration 3):</strong> Next value: i = 3. Yes, continue.' },
+    { active: 'e1l2', done: ['e1l0','e1l1'], total: '6', i: '3', out: '', explain: '<strong>Line 3:</strong> total = 3 + 3 = 6.' },
+    { active: 'e1l1', done: ['e1l0'], total: '6', i: '4', out: '', explain: '<strong>Line 2 (iteration 4):</strong> Next value: i = 4. Last value in range(1,5).' },
+    { active: 'e1l2', done: ['e1l0','e1l1'], total: '10', i: '4', out: '', explain: '<strong>Line 3:</strong> total = 6 + 4 = 10. All 4 values accumulated.' },
+    { active: 'e1l1', done: ['e1l0'], total: '10', i: '4', out: '', explain: '<strong>Line 2 — loop check:</strong> range exhausted. 5 would be next, but range(1,5) stops before 5. Loop ends.' },
+    { active: 'e1l3', done: ['e1l0','e1l1','e1l2'], total: '10', i: '4', out: '10', explain: '<strong>Line 4:</strong> print(total) → prints 10. Dry run complete! total = 1+2+3+4 = 10 ✅' },
+  ];
+  function e1Next() {
+    if (e1Step >= e1Steps.length) return;
+    const s = e1Steps[e1Step];
+    ['e1l0','e1l1','e1l2','e1l3'].forEach(id => {
+      const el = document.getElementById(id);
+      el.className = 'trace-line ' + (s.done.includes(id) ? 'done' : (id === s.active ? 'active' : 'inactive'));
+    });
+    const tv = document.getElementById('e1-total');
+    tv.querySelector('span').textContent = s.total;
+    const iv = document.getElementById('e1-i');
+    iv.querySelector('span').textContent = s.i;
+    document.getElementById('e1-output').textContent = s.out ? '▶ ' + s.out : '▶ output will appear here...';
+    document.getElementById('e1-explain').innerHTML = s.explain;
+    e1Step++;
+    document.getElementById('e1-counter').textContent = 'Step ' + e1Step + ' / ' + e1Steps.length;
+  }
+  function e1Reset() {
+    e1Step = 0;
+    ['e1l0','e1l1','e1l2','e1l3'].forEach(id => { document.getElementById(id).className = 'trace-line inactive'; });
+    document.getElementById('e1-total').querySelector('span').textContent = '—';
+    document.getElementById('e1-i').querySelector('span').textContent = '—';
+    document.getElementById('e1-output').textContent = '▶ output will appear here...';
+    document.getElementById('e1-explain').innerHTML = 'Press <strong>Next Step</strong> to begin the dry run, one line at a time.';
+    document.getElementById('e1-counter').textContent = 'Step 0 / ' + e1Steps.length;
+  }
+
+  // ── VISUALIZER 2: Nested loop ──
+  let nl2Step = 0;
+  const iActive = { 1:'nl2-i1', 2:'nl2-i2', 3:'nl2-i3' };
+  const jActive = { 1:'nl2-j1', 2:'nl2-j2', 3:'nl2-j3' };
+  let nl2Out = '';
+  let nl2Row = '';
+  const nl2Steps = [
+    { i:1, j:1, explain: '🔵 <strong>Outer i=1:</strong> Outer loop starts. i=1. 🟠 <strong>Inner j=1:</strong> Inner loop starts fresh from j=1. Prints 1×1 = 1.' },
+    { i:1, j:2, explain: '🔵 <strong>Outer still i=1</strong>. 🟠 <strong>Inner j=2:</strong> Prints 1×2 = 2.' },
+    { i:1, j:3, explain: '🔵 <strong>Outer still i=1</strong>. 🟠 <strong>Inner j=3:</strong> Prints 1×3 = 3. Inner loop finishes for i=1. Newline printed.' },
+    { i:2, j:1, explain: '🔵 <strong>Outer i=2:</strong> Outer advances. 🟠 <strong>Inner RESETS to j=1.</strong> This is the critical moment — inner always starts over. Prints 2×1 = 2.' },
+    { i:2, j:2, explain: '🔵 <strong>Outer still i=2</strong>. 🟠 <strong>Inner j=2:</strong> Prints 2×2 = 4.' },
+    { i:2, j:3, explain: '🔵 <strong>Outer still i=2</strong>. 🟠 <strong>Inner j=3:</strong> Prints 2×3 = 6. Newline.' },
+    { i:3, j:1, explain: '🔵 <strong>Outer i=3:</strong> Final outer value. 🟠 <strong>Inner resets to j=1.</strong> Prints 3×1 = 3.' },
+    { i:3, j:2, explain: '🔵 <strong>Outer still i=3</strong>. 🟠 <strong>Inner j=2:</strong> Prints 3×2 = 6.' },
+    { i:3, j:3, explain: '🔵 <strong>Outer still i=3</strong>. 🟠 <strong>Inner j=3:</strong> Prints 3×3 = 9. Newline. Both loops complete! Total: 9 iterations.' },
+  ];
+  const nl2Rows = ['1 2 3', '2 4 6', '3 6 9'];
+  let nl2BuiltRows = [];
+  function nl2Next() {
+    if (nl2Step >= nl2Steps.length) return;
+    const s = nl2Steps[nl2Step];
+    // Reset all
+    [1,2,3].forEach(n => {
+      document.getElementById('nl2-i'+n).style.background = '#fff';
+      document.getElementById('nl2-i'+n).style.borderColor = 'var(--border)';
+      document.getElementById('nl2-i'+n).style.color = 'var(--ink-light)';
+      document.getElementById('nl2-j'+n).style.background = '#fff';
+      document.getElementById('nl2-j'+n).style.borderColor = 'var(--border)';
+      document.getElementById('nl2-j'+n).style.color = 'var(--ink-light)';
+    });
+    document.getElementById('nl2-i'+s.i).style.background = 'var(--primary)';
+    document.getElementById('nl2-i'+s.i).style.borderColor = 'var(--primary)';
+    document.getElementById('nl2-i'+s.i).style.color = 'white';
+    document.getElementById('nl2-j'+s.j).style.background = 'var(--accent)';
+    document.getElementById('nl2-j'+s.j).style.borderColor = 'var(--accent)';
+    document.getElementById('nl2-j'+s.j).style.color = 'white';
+    document.getElementById('nl2-ivar').querySelector('span').textContent = s.i;
+    document.getElementById('nl2-jvar').querySelector('span').textContent = s.j;
+    document.getElementById('nl2-prod').querySelector('span').textContent = s.i * s.j;
+    // Build output row by row
+    if (s.j === 1 && nl2Step > 0) nl2BuiltRows.push(nl2Row.trim()); // save completed row
+    if (s.j === 1) nl2Row = '';
+    nl2Row += (s.i * s.j) + ' ';
+    let outText = '';
+    nl2BuiltRows.forEach(r => { outText += r + '\n'; });
+    outText += nl2Row;
+    document.getElementById('nl2-output').innerHTML = outText.replace(/\n/g,'<br>');
+    document.getElementById('nl2-explain').innerHTML = s.explain;
+    nl2Step++;
+    document.getElementById('nl2-counter').textContent = 'Step ' + nl2Step + ' / ' + nl2Steps.length;
+    if (nl2Step === nl2Steps.length) nl2BuiltRows.push(nl2Row.trim());
+  }
+  function nl2Reset() {
+    nl2Step = 0; nl2Out = ''; nl2Row = ''; nl2BuiltRows = [];
+    [1,2,3].forEach(n => {
+      ['nl2-i','nl2-j'].forEach(p => {
+        document.getElementById(p+n).style.background = '#fff';
+        document.getElementById(p+n).style.borderColor = 'var(--border)';
+        document.getElementById(p+n).style.color = 'var(--ink-light)';
+      });
+    });
+    document.getElementById('nl2-ivar').querySelector('span').textContent = '—';
+    document.getElementById('nl2-jvar').querySelector('span').textContent = '—';
+    document.getElementById('nl2-prod').querySelector('span').textContent = '—';
+    document.getElementById('nl2-output').textContent = '▶ output will appear here...';
+    document.getElementById('nl2-explain').innerHTML = 'Press <strong>Next Step</strong> to begin. Watch the inner loop complete fully before the outer loop moves.';
+    document.getElementById('nl2-counter').textContent = 'Step 0 / ' + nl2Steps.length;
+  }
+</script>
+<script>
+  // ── RIGHT PANEL ──
+  (function() {
+    // --- Scroll Spy ---
+    const links = document.querySelectorAll('#rp-toc a');
+    const ids = Array.from(links).map(a => a.getAttribute('href').slice(1));
+    const sections = ids.map(id => document.getElementById(id)).filter(Boolean);
+
+    function onScroll() {
+      const scrollY = window.scrollY + 130;
+      let active = sections[0];
+      for (const sec of sections) {
+        if (sec && sec.offsetTop <= scrollY) active = sec;
+      }
+      links.forEach(a => {
+        a.classList.toggle('rp-active', a.getAttribute('href') === '#' + (active ? active.id : ''));
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // --- Populate Problems ---
+    const rpList = document.getElementById('rp-problems-list');
+    if (rpList) {
+      const cards = document.querySelectorAll('.problem-card');
+      if (cards.length === 0) {
+        rpList.innerHTML = '<div style="padding:0.5rem;color:var(--muted);font-size:0.75rem">No problems listed.</div>';
+      } else {
+        cards.forEach(card => {
+          const title = card.querySelector('.pc-title')?.textContent || '';
+          const diffEl = card.querySelector('.difficulty-chip');
+          const diff = diffEl ? diffEl.textContent.trim().toLowerCase() : 'easy';
+          const a = document.createElement('a');
+          a.className = 'rp-problem-item';
+          a.href = '#problems';
+          a.innerHTML = '<span class="rp-problem-title">' + title + '</span>' +
+            '<span class="rp-problem-difficulty rp-' + diff + '">' + (diffEl?.textContent || diff) + '</span>';
+          rpList.appendChild(a);
+        });
+      }
+    }
+
+    // --- Quiz label from score store ---
+    const slug = document.querySelector('[data-slug]')?.dataset?.slug ||
+      location.pathname.split('/').pop().replace('.html','');
+    const nameEl = document.getElementById('rp-quiz-topic-name');
+    const subEl  = document.getElementById('rp-quiz-score-sub');
+    if (nameEl && slug) {
+      const saved = localStorage.getItem('dsadhyay_quiz_' + slug);
+      if (saved !== null) {
+        const best = parseInt(saved);
+        if (subEl) subEl.textContent = '5 questions · Best: ' + best + '/5';
+      }
+    }
+  })();
+
+  function toggleRpCard(id) {
+    const card = document.getElementById(id);
+    if (!card) return;
+    card.classList.toggle('open');
+  }
+
+  function scrollToAI() {
+    const ai = document.querySelector('.ai-section') || document.getElementById('ai-chat');
+    if (ai) {
+      ai.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        const inp = document.getElementById('ai-input');
+        if (inp) inp.focus();
+      }, 700);
+    }
+  }
+
+  function launchQuiz() {
+    // features-script.js may not be loaded yet — defer safely
+    function doLaunch() {
+      let quizSec = document.getElementById('quiz-section');
+      if (!quizSec) {
+        if (typeof initQuiz === 'function') {
+          initQuiz();
+          quizSec = document.getElementById('quiz-section');
+        }
+      }
+      if (quizSec) {
+        quizSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    // If initQuiz already available run now, else wait for DOMContentLoaded/load
+    if (typeof initQuiz === 'function') {
+      doLaunch();
+    } else {
+      window.addEventListener('load', doLaunch, { once: true });
+    }
+  }
+
+</script>
+<script src="../assets/features-script.js"></script>
+</body>
+</html>
